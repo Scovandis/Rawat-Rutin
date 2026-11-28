@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
+import 'package:rawat/core/services/notification_service.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
@@ -143,5 +144,25 @@ void main() {
       expect(list.first.id, 'crit_1');
       expect(list.last.id, 'safe_1');
     });
+
+    test(
+      'Notification ID deterministik stabil dan aman dalam batas 32-bit signed int',
+      () {
+        final id1 = LocalNotificationServiceImpl.deterministicBaseId(
+          'seed_cuci_ac',
+        );
+        final id2 = LocalNotificationServiceImpl.deterministicBaseId(
+          'seed_cuci_ac',
+        );
+        final idOther = LocalNotificationServiceImpl.deterministicBaseId(
+          'seed_oli_motor',
+        );
+
+        expect(id1, equals(id2));
+        expect(id1, isNot(equals(idOther)));
+        expect(id1 * 2 + 1, lessThanOrEqualTo(0x7fffffff));
+        expect(id1, greaterThan(0));
+      },
+    );
   });
 }

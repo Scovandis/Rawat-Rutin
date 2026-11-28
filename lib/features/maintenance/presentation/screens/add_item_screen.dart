@@ -267,69 +267,35 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    SegmentedButton<TriggerType>(
-                      segments: const [
-                        ButtonSegment<TriggerType>(
-                          value: TriggerType.time,
-                          icon: Icon(Icons.calendar_today_outlined, size: 16),
-                          label: Text('Waktu (Hari)'),
-                        ),
-                        ButtonSegment<TriggerType>(
-                          value: TriggerType.usage,
-                          icon: Icon(Icons.speed_rounded, size: 16),
-                          label: Text('Angka (Km/Liter)'),
-                        ),
-                      ],
-                      selected: <TriggerType>{_triggerType},
-                      onSelectionChanged: (selection) {
-                        final next = selection.firstOrNull;
-                        if (next == null) {
-                          return;
-                        }
-                        setState(() {
-                          _triggerType = next;
-                          if (next == TriggerType.time) {
-                            _unitCtrl.text = 'hari';
-                          } else if (_unitCtrl.text == 'hari') {
-                            _unitCtrl.text = 'km';
-                          }
-                        });
-                      },
-                    ),
+                    _buildAdaptiveTriggerSelector(context),
                     const SizedBox(height: AppSpacing.sm),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          flex: 2,
-                          child: TextFormField(
-                            controller: _intervalCtrl,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'Setiap (Interval)',
-                              hintText: '90',
-                            ),
-                            validator: (v) {
-                              final parsed = int.tryParse(v?.trim() ?? '');
-                              if (parsed == null || parsed <= 0) {
-                                return 'Harus > 0';
-                              }
-                              return null;
-                            },
-                          ),
+                    _buildAdaptivePairFields(
+                      context: context,
+                      first: TextFormField(
+                        controller: _intervalCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Setiap (Interval)',
+                          hintText: '90',
                         ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Expanded(
-                          child: TextFormField(
-                            controller: _unitCtrl,
-                            enabled: _triggerType == TriggerType.usage,
-                            decoration: const InputDecoration(
-                              labelText: 'Satuan',
-                              hintText: 'km / liter',
-                            ),
-                          ),
+                        validator: (v) {
+                          final parsed = int.tryParse(v?.trim() ?? '');
+                          if (parsed == null || parsed <= 0) {
+                            return 'Harus > 0';
+                          }
+                          return null;
+                        },
+                      ),
+                      second: TextFormField(
+                        controller: _unitCtrl,
+                        enabled: _triggerType == TriggerType.usage,
+                        decoration: const InputDecoration(
+                          labelText: 'Satuan',
+                          hintText: 'km / liter',
                         ),
-                      ],
+                      ),
+                      firstFlex: 2,
+                      secondFlex: 1,
                     ),
                     const SizedBox(height: AppSpacing.md),
 
@@ -350,41 +316,33 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                     ),
                     if (_triggerType == TriggerType.usage) ...[
                       const SizedBox(height: AppSpacing.sm),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: TextFormField(
-                              controller: _lastMeterCtrl,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                labelText: 'Angka Servis Lalu',
-                                suffixText: _unitCtrl.text,
-                              ),
-                            ),
+                      _buildAdaptivePairFields(
+                        context: context,
+                        first: TextFormField(
+                          controller: _lastMeterCtrl,
+                          keyboardType: TextInputType.number,
+                          decoration: InputDecoration(
+                            labelText: 'Angka Servis Lalu',
+                            suffixText: _unitCtrl.text,
                           ),
-                          const SizedBox(width: AppSpacing.xs),
-                          Expanded(
-                            child: TextFormField(
-                              controller: _currentMeterCtrl,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                labelText: 'Angka Sekarang',
-                                suffixText: _unitCtrl.text,
-                              ),
-                              validator: (v) {
-                                final curr = int.tryParse(v?.trim() ?? '') ?? 0;
-                                final last =
-                                    int.tryParse(_lastMeterCtrl.text.trim()) ??
-                                    0;
-                                if (curr < last) {
-                                  return 'Min $last';
-                                }
-                                return null;
-                              },
-                            ),
+                        ),
+                        second: TextFormField(
+                          controller: _currentMeterCtrl,
+                          keyboardType: TextInputType.number,
+                          decoration: InputDecoration(
+                            labelText: 'Angka Sekarang',
+                            suffixText: _unitCtrl.text,
                           ),
-                        ],
+                          validator: (v) {
+                            final curr = int.tryParse(v?.trim() ?? '') ?? 0;
+                            final last =
+                                int.tryParse(_lastMeterCtrl.text.trim()) ?? 0;
+                            if (curr < last) {
+                              return 'Min $last';
+                            }
+                            return null;
+                          },
+                        ),
                       ),
                     ],
                   ],
@@ -409,6 +367,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                     const SizedBox(height: AppSpacing.sm),
                     DropdownButtonFormField<MaintenanceCategory>(
                       initialValue: _category,
+                      isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Kategori / Ruangan',
                       ),
@@ -426,27 +385,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                       },
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    SegmentedButton<MaintenanceScope>(
-                      segments: const [
-                        ButtonSegment<MaintenanceScope>(
-                          value: MaintenanceScope.personal,
-                          icon: Icon(Icons.person_outline_rounded, size: 16),
-                          label: Text('Pribadi'),
-                        ),
-                        ButtonSegment<MaintenanceScope>(
-                          value: MaintenanceScope.household,
-                          icon: Icon(Icons.home_outlined, size: 16),
-                          label: Text('Berbagi Rumah'),
-                        ),
-                      ],
-                      selected: <MaintenanceScope>{_scope},
-                      onSelectionChanged: (s) {
-                        final next = s.firstOrNull;
-                        if (next != null) {
-                          setState(() => _scope = next);
-                        }
-                      },
-                    ),
+                    _buildAdaptiveScopeSelector(context),
                     if (_scope == MaintenanceScope.household) ...[
                       const SizedBox(height: AppSpacing.sm),
                       TextFormField(
@@ -484,6 +423,154 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  void _selectTriggerType(TriggerType next) {
+    setState(() {
+      _triggerType = next;
+      if (next == TriggerType.time) {
+        _unitCtrl.text = 'hari';
+      } else if (_unitCtrl.text == 'hari') {
+        _unitCtrl.text = 'km';
+      }
+    });
+  }
+
+  Widget _buildAdaptiveTriggerSelector(BuildContext context) {
+    final textScaler = MediaQuery.textScalerOf(context);
+    final scaled = textScaler.scale(14) / 14;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 310 || scaled >= 1.35) {
+          return Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              ChoiceChip(
+                avatar: const Icon(Icons.calendar_today_outlined, size: 16),
+                label: const Text('Waktu (Hari)'),
+                selected: _triggerType == TriggerType.time,
+                onSelected: (_) => _selectTriggerType(TriggerType.time),
+              ),
+              ChoiceChip(
+                avatar: const Icon(Icons.speed_rounded, size: 16),
+                label: const Text('Angka (Km/Liter)'),
+                selected: _triggerType == TriggerType.usage,
+                onSelected: (_) => _selectTriggerType(TriggerType.usage),
+              ),
+            ],
+          );
+        }
+
+        return SegmentedButton<TriggerType>(
+          segments: const [
+            ButtonSegment<TriggerType>(
+              value: TriggerType.time,
+              icon: Icon(Icons.calendar_today_outlined, size: 16),
+              label: Text('Waktu (Hari)'),
+            ),
+            ButtonSegment<TriggerType>(
+              value: TriggerType.usage,
+              icon: Icon(Icons.speed_rounded, size: 16),
+              label: Text('Angka (Km/Liter)'),
+            ),
+          ],
+          selected: <TriggerType>{_triggerType},
+          onSelectionChanged: (selection) {
+            final next = selection.firstOrNull;
+            if (next != null) {
+              _selectTriggerType(next);
+            }
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildAdaptiveScopeSelector(BuildContext context) {
+    final textScaler = MediaQuery.textScalerOf(context);
+    final scaled = textScaler.scale(14) / 14;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 310 || scaled >= 1.35) {
+          return Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              ChoiceChip(
+                avatar: const Icon(Icons.person_outline_rounded, size: 16),
+                label: const Text('Pribadi'),
+                selected: _scope == MaintenanceScope.personal,
+                onSelected: (_) =>
+                    setState(() => _scope = MaintenanceScope.personal),
+              ),
+              ChoiceChip(
+                avatar: const Icon(Icons.home_outlined, size: 16),
+                label: const Text('Berbagi Rumah'),
+                selected: _scope == MaintenanceScope.household,
+                onSelected: (_) =>
+                    setState(() => _scope = MaintenanceScope.household),
+              ),
+            ],
+          );
+        }
+
+        return SegmentedButton<MaintenanceScope>(
+          segments: const [
+            ButtonSegment<MaintenanceScope>(
+              value: MaintenanceScope.personal,
+              icon: Icon(Icons.person_outline_rounded, size: 16),
+              label: Text('Pribadi'),
+            ),
+            ButtonSegment<MaintenanceScope>(
+              value: MaintenanceScope.household,
+              icon: Icon(Icons.home_outlined, size: 16),
+              label: Text('Berbagi Rumah'),
+            ),
+          ],
+          selected: <MaintenanceScope>{_scope},
+          onSelectionChanged: (s) {
+            final next = s.firstOrNull;
+            if (next != null) {
+              setState(() => _scope = next);
+            }
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildAdaptivePairFields({
+    required BuildContext context,
+    required Widget first,
+    required Widget second,
+    int firstFlex = 1,
+    int secondFlex = 1,
+  }) {
+    final textScaler = MediaQuery.textScalerOf(context);
+    final scaled = textScaler.scale(14) / 14;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 300 || scaled >= 1.35) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              first,
+              const SizedBox(height: AppSpacing.sm),
+              second,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: firstFlex, child: first),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(flex: secondFlex, child: second),
+          ],
+        );
+      },
     );
   }
 }

@@ -7,11 +7,11 @@ import 'package:rawat/main.dart';
 
 DateTime _testClock() => DateTime(2026, 11, 25);
 
-Widget _buildTestApp() {
+Widget _buildTestApp({InMemoryMaintenanceRepository? repo}) {
   return ProviderScope(
     overrides: [
       maintenanceRepositoryProvider.overrideWithValue(
-        InMemoryMaintenanceRepository(),
+        repo ?? InMemoryMaintenanceRepository(),
       ),
       shoppingRepositoryProvider.overrideWithValue(
         InMemoryShoppingRepository(),
@@ -32,7 +32,8 @@ void main() {
   testWidgets(
     'Beranda menampilkan daftar urut urgensi, 1-Tap Selesai Hari Ini + Undo, dan pindah tab',
     (WidgetTester tester) async {
-      await tester.pumpWidget(_buildTestApp());
+      final repo = InMemoryMaintenanceRepository();
+      await tester.pumpWidget(_buildTestApp(repo: repo));
       await tester.pumpAndSettle();
 
       // Pastikan judul aplikasi dan item Pribadi muncul
@@ -71,7 +72,7 @@ void main() {
   );
 
   testWidgets(
-    'Audit Responsif UI: bebas RenderFlex overflow pada layar sempit 320x568 + skala font 1.5x',
+    'Audit Responsif UI: seluruh layar bebas RenderFlex overflow pada 320x568 + font 1.5x',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(320, 568);
       tester.view.devicePixelRatio = 1.0;
@@ -86,13 +87,88 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      // Cek juga mode Rumah (dengan 4 metadata badge + tombol meter)
-      await tester.tap(find.text('Rumah'));
+      // Aktifkan _CompletionFeedbackCard di 320dp + 1.5x font untuk memastikan bebas overflow
+      final completeBtn = find.text('Selesai Hari Ini').first;
+      await tester.ensureVisible(completeBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(completeBtn);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      // Cek tab Belanja di 320dp + 1.5x font
+      // Cek mode Rumah (4 metadata badge + tombol meter)
+      final rumahBtn = find.text('Rumah');
+      await tester.ensureVisible(rumahBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(rumahBtn);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      // Buka layar Detail Barang di 320dp + 1.5x font
+      final filterRo = find.text('Ganti Filter Air RO Dapur');
+      await tester.ensureVisible(filterRo);
+      await tester.pumpAndSettle();
+      await tester.tap(filterRo);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      // Kembali lalu buka layar Tambah Barang (uji Segmented/ChoiceChip & field meter)
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final usageBtn = find.text('Angka (Km/Liter)');
+      await tester.scrollUntilVisible(
+        usageBtn,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(usageBtn);
+      await tester.pumpAndSettle();
+      final householdBtn = find.text('Berbagi Rumah');
+      await tester.scrollUntilVisible(
+        householdBtn,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(householdBtn);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      // Kembali lalu uji tab Belanja & Backup di 320dp + 1.5x font
+      await tester.pageBack();
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Belanja'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('Backup'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Audit Responsif UI: bebas RenderFlex overflow pada Landscape (640x320) & Tablet (1024x768)',
+    (WidgetTester tester) async {
+      // 1. Landscape HP sempit (tinggi hanya 320dp)
+      tester.view.physicalSize = const Size(640, 320);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      // 2. Layar Tablet 1024x768
+      tester.view.physicalSize = const Size(1024, 768);
+      await tester.pumpWidget(_buildTestApp());
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     },

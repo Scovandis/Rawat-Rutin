@@ -120,50 +120,57 @@ class DashboardScreen extends ConsumerWidget {
 
                     // 3. Daftar Kartu Perawatan Urut Urgensi
                     Expanded(
-                      child: state.visibleItems.isEmpty
-                          ? EmptyStateView(
-                              icon: Icons.check_circle_outline_rounded,
-                              title: state.selectedCategory != null
-                                  ? 'Belum Ada Barang di Kategori Ini'
-                                  : 'Belum Ada Jadwal ${state.selectedScope.label}',
-                              description:
-                                  'Tambahkan barang dari template populer (AC, Motor, Filter Air, Akuarium, Vitamin) hanya dengan 3 kolom singkat.',
-                              actionLabel: 'Tambah Barang',
-                              onAction: onOpenAddItem,
-                            )
-                          : ListView.separated(
-                              padding: const EdgeInsets.fromLTRB(
-                                AppSpacing.md,
-                                AppSpacing.md,
-                                AppSpacing.md,
-                                104,
-                              ),
-                              itemCount: state.visibleItems.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: AppSpacing.sm),
-                              itemBuilder: (context, index) {
-                                final item = state.visibleItems[index];
-                                return MaintenanceCard(
-                                  item: item,
-                                  referenceDate: state.referenceDate,
-                                  isBusy: state.busyItemIds.contains(item.id),
-                                  onTapCard: () => onOpenDetail(item.id),
-                                  onCompleteToday: () => _handleCompleteToday(
-                                    context,
-                                    ref,
-                                    item,
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 760),
+                          child: state.visibleItems.isEmpty
+                              ? EmptyStateView(
+                                  icon: Icons.check_circle_outline_rounded,
+                                  title: state.selectedCategory != null
+                                      ? 'Belum Ada Barang di Kategori Ini'
+                                      : 'Belum Ada Jadwal ${state.selectedScope.label}',
+                                  description:
+                                      'Tambahkan barang dari template populer (AC, Motor, Filter Air, Akuarium, Vitamin) hanya dengan 3 kolom singkat.',
+                                  actionLabel: 'Tambah Barang',
+                                  onAction: onOpenAddItem,
+                                )
+                              : ListView.separated(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    AppSpacing.md,
+                                    AppSpacing.md,
+                                    AppSpacing.md,
+                                    104,
                                   ),
-                                  onUpdateMeter:
-                                      item.triggerType == TriggerType.usage
-                                      ? () => _handleUpdateMeter(
-                                          context,
-                                          ref,
-                                          item,
-                                        )
-                                      : null,
-                                );
-                              },
-                            ),
+                                  itemCount: state.visibleItems.length,
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(height: AppSpacing.sm),
+                                  itemBuilder: (context, index) {
+                                    final item = state.visibleItems[index];
+                                    return MaintenanceCard(
+                                      item: item,
+                                      referenceDate: state.referenceDate,
+                                      isBusy: state.busyItemIds.contains(item.id),
+                                      onTapCard: () => onOpenDetail(item.id),
+                                      onCompleteToday: () =>
+                                          _handleCompleteToday(
+                                            context,
+                                            ref,
+                                            item,
+                                          ),
+                                      onUpdateMeter:
+                                          item.triggerType == TriggerType.usage
+                                          ? () => _handleUpdateMeter(
+                                              context,
+                                              ref,
+                                              item,
+                                            )
+                                          : null,
+                                    );
+                                  },
+                                ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -529,8 +536,10 @@ class _CompletionFeedbackCard extends StatelessWidget {
                 ),
               ],
             ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 2,
+              runSpacing: 2,
               children: [
                 TextButton(
                   onPressed: onAddNote,
