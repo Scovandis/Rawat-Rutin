@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rawat/features/maintenance/domain/repositories/maintenance_repository.dart';
 import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
@@ -49,6 +50,18 @@ final dataRevisionProvider = NotifierProvider<DataRevisionNotifier, int>(
 /// Penanda khusus saat pemulihan backup JSON selesai agar Dashboard memuat ulang dari DB.
 final backupRestoreRevisionProvider =
     NotifierProvider<DataRevisionNotifier, int>(DataRevisionNotifier.new);
+
+/// Mengatur bahasa aplikasi (null = ikuti sistem perangkat, 'id', atau 'en').
+class AppLocaleNotifier extends Notifier<Locale?> {
+  @override
+  Locale? build() => null;
+
+  void setLocale(Locale? locale) => state = locale;
+}
+
+final appLocaleProvider = NotifierProvider<AppLocaleNotifier, Locale?>(
+  AppLocaleNotifier.new,
+);
 
 // UseCase Providers (Pure Domain Wiring)
 final getSortedDashboardItemsProvider = Provider<GetSortedDashboardItems>((

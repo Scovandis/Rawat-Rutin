@@ -1,0 +1,545 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'RawatRutin';
+
+  @override
+  String get localBadge => '✓ Local';
+
+  @override
+  String get scopePersonal => 'Personal';
+
+  @override
+  String get scopeHousehold => 'Home';
+
+  @override
+  String get scopeHouseholdFull => 'Shared Home';
+
+  @override
+  String get catAll => 'All';
+
+  @override
+  String get catVehicle => 'Vehicle';
+
+  @override
+  String get catHomeElectronics => 'Home Electronics';
+
+  @override
+  String get catHobby => 'Hobby';
+
+  @override
+  String get catPersonalHealth => 'Personal Health';
+
+  @override
+  String get triggerTime => 'Time-Based';
+
+  @override
+  String get triggerUsage => 'Usage / Meter-Based';
+
+  @override
+  String get triggerTimeShort => 'Time (Days)';
+
+  @override
+  String get triggerUsageShort => 'Meter (Km/Liters)';
+
+  @override
+  String get statusOverdue => 'Overdue';
+
+  @override
+  String get statusCritical => 'Critical';
+
+  @override
+  String get statusSoon => 'Soon';
+
+  @override
+  String get statusSafe => 'Safe';
+
+  @override
+  String healthSemantics(int percent) {
+    return 'Maintenance condition $percent percent';
+  }
+
+  @override
+  String get unitDays => 'days';
+
+  @override
+  String intervalEvery(String value, String unit) {
+    return 'Every $value $unit';
+  }
+
+  @override
+  String remainingDaysOverdue(String count) {
+    return '$count days overdue';
+  }
+
+  @override
+  String get remainingDaysToday => 'Due today';
+
+  @override
+  String remainingDaysLeft(String count) {
+    return '$count days left';
+  }
+
+  @override
+  String remainingUsageOverdue(String count, String unit) {
+    return '$count $unit overdue';
+  }
+
+  @override
+  String get remainingUsageDue => 'Service limit reached';
+
+  @override
+  String remainingUsageLeft(String count, String unit) {
+    return '$count $unit left';
+  }
+
+  @override
+  String targetMeterLabel(String value, String unit) {
+    return 'Target $value $unit';
+  }
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navShopping => 'Shopping';
+
+  @override
+  String get navBackup => 'Backup';
+
+  @override
+  String dashboardAttention(String date, int count) {
+    return '$date • $count need attention';
+  }
+
+  @override
+  String dashboardSortUrgency(String date) {
+    return '$date • By Urgency';
+  }
+
+  @override
+  String get addItemTooltip => 'Add Item';
+
+  @override
+  String get loadErrorTitle => 'Failed to Load Schedule';
+
+  @override
+  String get reloadAction => 'Reload';
+
+  @override
+  String get emptyCategoryTitle => 'No Items in This Category';
+
+  @override
+  String emptyScopeTitle(String scope) {
+    return 'No $scope Schedules Yet';
+  }
+
+  @override
+  String get emptyDashboardDesc =>
+      'Add items from popular templates (AC, Motorbike, Water Filter, Aquarium, Vitamins) in just 3 quick fields.';
+
+  @override
+  String get addItemButton => 'Add Item';
+
+  @override
+  String get completeTodayButton => 'Done Today';
+
+  @override
+  String resetToastMessage(String itemName) {
+    return '$itemName reset to 100%';
+  }
+
+  @override
+  String get addNoteShort => '+ Note';
+
+  @override
+  String get undoAction => 'Undo';
+
+  @override
+  String updateMeterTitle(String unit) {
+    return 'Update $unit Reading';
+  }
+
+  @override
+  String updateMeterSubtitle(String itemName, String target, String unit) {
+    return '$itemName • Service target: $target $unit';
+  }
+
+  @override
+  String currentReadingLabel(String unit) {
+    return 'Current reading ($unit)';
+  }
+
+  @override
+  String get invalidNumberError => 'Enter a valid number.';
+
+  @override
+  String minMeterError(String min, String unit) {
+    return 'Minimum $min $unit (last service reading).';
+  }
+
+  @override
+  String get saveCurrentReading => 'Save Current Reading';
+
+  @override
+  String get techNoteTitle => 'Technical Service Note';
+
+  @override
+  String get techNoteHint =>
+      'Example: Shell 10W-40 oil, AC technician phone, service cost';
+
+  @override
+  String get saveNoteButton => 'Save Note';
+
+  @override
+  String get editItemTitle => 'Edit Item';
+
+  @override
+  String get addItemTitle => 'Add Item';
+
+  @override
+  String get saveChangesButton => 'Save Changes';
+
+  @override
+  String get startTrackingButton => 'Start Tracking';
+
+  @override
+  String get templatesHeading => 'Ready Templates (1-Tap Auto-Fill)';
+
+  @override
+  String get requiredInfoHeading => 'Required Info (3 Steps)';
+
+  @override
+  String get fieldItemNameLabel => '1. Item / Maintenance Name';
+
+  @override
+  String get fieldItemNameHint => 'e.g. Bedroom AC Cleaning';
+
+  @override
+  String get fieldItemNameError => 'Item name is required';
+
+  @override
+  String get fieldTriggerLabel => '2. Trigger & Maintenance Cycle';
+
+  @override
+  String get fieldIntervalLabel => 'Every (Interval)';
+
+  @override
+  String get fieldIntervalError => 'Must be > 0';
+
+  @override
+  String get intervalSnackError => 'Cycle interval must be a number > 0.';
+
+  @override
+  String get fieldUnitLabel => 'Unit';
+
+  @override
+  String get fieldUnitHint => 'km / liters';
+
+  @override
+  String get fieldLastServicedLabel => '3. When Was It Last Serviced?';
+
+  @override
+  String datePrefixLabel(String date) {
+    return 'Date: $date';
+  }
+
+  @override
+  String get fieldLastMeterLabel => 'Last Service Meter';
+
+  @override
+  String get fieldCurrentMeterLabel => 'Current Meter';
+
+  @override
+  String fieldCurrentMeterMinError(int min) {
+    return 'Min $min';
+  }
+
+  @override
+  String get optionalSectionHeading => 'Category, Home & Specs (Optional)';
+
+  @override
+  String get fieldCategoryLabel => 'Category / Room';
+
+  @override
+  String get fieldAssigneeLabel => 'Household Assignee';
+
+  @override
+  String get fieldAssigneeHint => 'e.g. Alex / Spouse';
+
+  @override
+  String get fieldSparePartLabel => 'Spare Parts / Supplies to Buy';
+
+  @override
+  String get fieldSparePartHint => 'Auto-added to Shopping tab before service';
+
+  @override
+  String get fieldTechSpecLabel => 'Specs / Technician Contact Note';
+
+  @override
+  String get fieldTechSpecHint =>
+      'e.g. 10-inch filter, 10W-40 oil, technician phone';
+
+  @override
+  String get detailFallbackTitle => 'Item Details';
+
+  @override
+  String get itemNotFoundTitle => 'Item Not Found';
+
+  @override
+  String get editItemTooltip => 'Edit Item';
+
+  @override
+  String get deleteItemTooltip => 'Delete Item';
+
+  @override
+  String get recordServiceCta => 'Log Service & Reset 100%';
+
+  @override
+  String get deleteDialogTitle => 'Delete Item?';
+
+  @override
+  String deleteDialogBody(String name) {
+    return 'All schedules and history for \"$name\" will be permanently deleted.';
+  }
+
+  @override
+  String get cancelButton => 'Cancel';
+
+  @override
+  String get deleteButton => 'Delete';
+
+  @override
+  String snoozedMessage(int days) {
+    return 'Reminder snoozed for $days days.';
+  }
+
+  @override
+  String get cycleStatusLabel => 'Cycle Status';
+
+  @override
+  String get lastServicedLabel => 'Last Serviced';
+
+  @override
+  String get nextTargetLabel => 'Next Target';
+
+  @override
+  String get snooze1Day => 'Snooze 1 Day';
+
+  @override
+  String get snooze3Days => 'Snooze 3 Days';
+
+  @override
+  String updateReadingButton(String reading, String unit) {
+    return 'Update Reading ($reading $unit)';
+  }
+
+  @override
+  String get techSpecsCardTitle => 'Technical Specs & Supplies';
+
+  @override
+  String get techSpecsEmpty =>
+      'No technical specs yet (tap the edit icon above to add oil type, filter size, or technician contact).';
+
+  @override
+  String routineSparePartLabel(String part) {
+    return 'Routine spare part: $part';
+  }
+
+  @override
+  String historyHeading(int count) {
+    return 'Service History ($count)';
+  }
+
+  @override
+  String get historyEmpty =>
+      'No service history logs recorded for this item yet.';
+
+  @override
+  String historyAtMeter(String date, String meter, String unit) {
+    return '$date • At $meter $unit';
+  }
+
+  @override
+  String get historyTapToAddNote => 'Tap edit icon to add service note';
+
+  @override
+  String get editNoteTooltip => 'Edit Note';
+
+  @override
+  String get saveNoteFailed => 'Failed to save service note.';
+
+  @override
+  String get shoppingTitle => 'Spare Parts Shopping List';
+
+  @override
+  String get shoppingLoadError => 'Failed to Load Shopping List';
+
+  @override
+  String get shoppingEmptyTitle => 'No Spare Parts Needed Right Now';
+
+  @override
+  String get shoppingEmptyDesc =>
+      'When maintenance is within 7 days or below 25% health, required spare parts appear here automatically.';
+
+  @override
+  String get shoppingBanner =>
+      'Automatically gathered from items nearing service (within 7 days / <= 25% health).';
+
+  @override
+  String shoppingForItem(String itemName, String urgency) {
+    return 'For: $itemName • $urgency';
+  }
+
+  @override
+  String shoppingSpecs(String spec) {
+    return 'Specs: $spec';
+  }
+
+  @override
+  String get viewItemButton => 'View Item';
+
+  @override
+  String get backupTitle => 'Local Storage & Backup';
+
+  @override
+  String get languageCardTitle => 'App Language';
+
+  @override
+  String get languageCardDesc =>
+      'Switch RawatRutin interface language immediately.';
+
+  @override
+  String get languageSystem => 'System Default';
+
+  @override
+  String get languageIndonesian => 'Indonesian';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get offlineCardTitle => '100% Offline-First & Private';
+
+  @override
+  String get offlineCardDesc =>
+      'All schedules and service logs are stored locally on your device so it opens instantly in a garage or basement without internet.';
+
+  @override
+  String get exportJsonButton => 'Export & Copy JSON Backup';
+
+  @override
+  String get importJsonButton => 'Import / Restore from JSON';
+
+  @override
+  String get exportSuccessToast => 'JSON backup created & copied to Clipboard!';
+
+  @override
+  String restoreSuccessToast(int items, int logs) {
+    return 'Restored $items items & $logs service logs!';
+  }
+
+  @override
+  String summaryCounts(int items, int logs) {
+    return '$items Items • $logs Service Logs';
+  }
+
+  @override
+  String lastProcessedLabel(String date) {
+    return 'Last processed: $date';
+  }
+
+  @override
+  String get jsonPreviewTitle => 'JSON Preview (Copied to Clipboard)';
+
+  @override
+  String get restoreSheetTitle => 'Restore JSON Backup';
+
+  @override
+  String get restoreSheetDesc =>
+      'Paste your RawatRutin JSON backup text below to restore all schedules and history.';
+
+  @override
+  String get restoreNowButton => 'Restore Now';
+
+  @override
+  String get tplAcName => 'Living Room AC Wash';
+
+  @override
+  String get tplAcSpec =>
+      'Clean indoor/outdoor evaporator & check refrigerant pressure';
+
+  @override
+  String get tplMotorOilName => 'Motorbike Oil Change';
+
+  @override
+  String get tplMotorOilSpec =>
+      'Oil type: SAE 10W-40 Synthetic • 0.8L capacity';
+
+  @override
+  String get tplMotorOilPart => 'Motorbike Engine Oil 10W-40';
+
+  @override
+  String get tplWaterFilterName => 'RO Water Filter Change';
+
+  @override
+  String get tplWaterFilterSpec =>
+      'Filter size: 10 inch • 5-micron PP sediment';
+
+  @override
+  String get tplWaterFilterPart => '10-inch Water Filter Cartridge';
+
+  @override
+  String get tplFridgeName => 'Clean Fridge Condenser';
+
+  @override
+  String get tplFridgeSpec =>
+      'Clean rear condenser dust & inspect door gasket seal';
+
+  @override
+  String get tplAquariumName => 'Aquarium Water Change';
+
+  @override
+  String get tplAquariumSpec =>
+      'Change 30% water + dechlorinator & rinse filter media';
+
+  @override
+  String get tplAquariumPart => 'Aquarium Dechlorinator Liquid';
+
+  @override
+  String get tplPlantName => 'Fertilize Houseplants';
+
+  @override
+  String get tplPlantSpec =>
+      'Light organic/NPK liquid fertilizer in the morning';
+
+  @override
+  String get tplPlantPart => 'Liquid Plant Fertilizer';
+
+  @override
+  String get tplToothbrushName => 'Replace Toothbrush';
+
+  @override
+  String get tplToothbrushSpec => 'Soft bristle brush head';
+
+  @override
+  String get tplToothbrushPart => 'New Soft Toothbrush';
+
+  @override
+  String get tplVitaminName => 'Daily Vitamins';
+
+  @override
+  String get tplVitaminSpec => '1 capsule after breakfast';
+
+  @override
+  String get tplVitaminPart => 'Daily Vitamin Supplement';
+}

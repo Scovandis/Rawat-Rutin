@@ -15,6 +15,7 @@ import 'package:rawat/features/maintenance/data/repositories/maintenance_reposit
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/settings/data/repositories/backup_repository_impl.dart';
 import 'package:rawat/features/shopping/data/repositories/shopping_repository_impl.dart';
+import 'package:rawat/l10n/app_localizations.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -64,11 +65,15 @@ class RawatRutinApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
+    final locale = ref.watch(appLocaleProvider);
     return MaterialApp.router(
       title: AppEnv.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
     );
   }

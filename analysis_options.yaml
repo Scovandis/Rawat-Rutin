@@ -12,6 +12,7 @@ analyzer:
   exclude:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
+    - "lib/l10n/app_localizations*.dart"
     - ".widget_preview/**"
     - build/**
     - android/**

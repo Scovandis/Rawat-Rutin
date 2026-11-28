@@ -1,0 +1,547 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Indonesian (`id`).
+class AppLocalizationsId extends AppLocalizations {
+  AppLocalizationsId([String locale = 'id']) : super(locale);
+
+  @override
+  String get appTitle => 'RawatRutin';
+
+  @override
+  String get localBadge => '✓ Lokal';
+
+  @override
+  String get scopePersonal => 'Pribadi';
+
+  @override
+  String get scopeHousehold => 'Rumah';
+
+  @override
+  String get scopeHouseholdFull => 'Berbagi Rumah';
+
+  @override
+  String get catAll => 'Semua';
+
+  @override
+  String get catVehicle => 'Kendaraan';
+
+  @override
+  String get catHomeElectronics => 'Elektronik Rumah';
+
+  @override
+  String get catHobby => 'Hobi';
+
+  @override
+  String get catPersonalHealth => 'Kesehatan Personal';
+
+  @override
+  String get triggerTime => 'Berdasarkan Waktu';
+
+  @override
+  String get triggerUsage => 'Berdasarkan Penggunaan / Angka';
+
+  @override
+  String get triggerTimeShort => 'Waktu (Hari)';
+
+  @override
+  String get triggerUsageShort => 'Angka (Km/Liter)';
+
+  @override
+  String get statusOverdue => 'Lewat';
+
+  @override
+  String get statusCritical => 'Kritis';
+
+  @override
+  String get statusSoon => 'Segera';
+
+  @override
+  String get statusSafe => 'Aman';
+
+  @override
+  String healthSemantics(int percent) {
+    return 'Kondisi perawatan $percent persen';
+  }
+
+  @override
+  String get unitDays => 'hari';
+
+  @override
+  String intervalEvery(String value, String unit) {
+    return 'Tiap $value $unit';
+  }
+
+  @override
+  String remainingDaysOverdue(String count) {
+    return 'Terlambat $count hari';
+  }
+
+  @override
+  String get remainingDaysToday => 'Jatuh tempo hari ini';
+
+  @override
+  String remainingDaysLeft(String count) {
+    return 'Sisa $count hari lagi';
+  }
+
+  @override
+  String remainingUsageOverdue(String count, String unit) {
+    return 'Lewat $count $unit';
+  }
+
+  @override
+  String get remainingUsageDue => 'Tepat batas servis';
+
+  @override
+  String remainingUsageLeft(String count, String unit) {
+    return 'Sisa $count $unit';
+  }
+
+  @override
+  String targetMeterLabel(String value, String unit) {
+    return 'Target $value $unit';
+  }
+
+  @override
+  String get navHome => 'Beranda';
+
+  @override
+  String get navShopping => 'Belanja';
+
+  @override
+  String get navBackup => 'Backup';
+
+  @override
+  String dashboardAttention(String date, int count) {
+    return '$date • $count perlu perhatian';
+  }
+
+  @override
+  String dashboardSortUrgency(String date) {
+    return '$date • Urut Urgensi';
+  }
+
+  @override
+  String get addItemTooltip => 'Tambah Barang';
+
+  @override
+  String get loadErrorTitle => 'Gagal Memuat Jadwal';
+
+  @override
+  String get reloadAction => 'Muat Ulang';
+
+  @override
+  String get emptyCategoryTitle => 'Belum Ada Barang di Kategori Ini';
+
+  @override
+  String emptyScopeTitle(String scope) {
+    return 'Belum Ada Jadwal $scope';
+  }
+
+  @override
+  String get emptyDashboardDesc =>
+      'Tambahkan barang dari template populer (AC, Motor, Filter Air, Akuarium, Vitamin) hanya dengan 3 kolom singkat.';
+
+  @override
+  String get addItemButton => 'Tambah Barang';
+
+  @override
+  String get completeTodayButton => 'Selesai Hari Ini';
+
+  @override
+  String resetToastMessage(String itemName) {
+    return '$itemName direset ke 100%';
+  }
+
+  @override
+  String get addNoteShort => '+ Catatan';
+
+  @override
+  String get undoAction => 'Urungkan';
+
+  @override
+  String updateMeterTitle(String unit) {
+    return 'Perbarui Angka $unit';
+  }
+
+  @override
+  String updateMeterSubtitle(String itemName, String target, String unit) {
+    return '$itemName • Target servis: $target $unit';
+  }
+
+  @override
+  String currentReadingLabel(String unit) {
+    return 'Angka saat ini ($unit)';
+  }
+
+  @override
+  String get invalidNumberError => 'Masukkan angka yang valid.';
+
+  @override
+  String minMeterError(String min, String unit) {
+    return 'Minimal $min $unit (angka servis terakhir).';
+  }
+
+  @override
+  String get saveCurrentReading => 'Simpan Angka Terkini';
+
+  @override
+  String get techNoteTitle => 'Catatan Teknis Perawatan';
+
+  @override
+  String get techNoteHint =>
+      'Contoh: Oli Shell 10W-40, Teknisi AC Pak Budi (WA 0812...), biaya Rp 85.000';
+
+  @override
+  String get saveNoteButton => 'Simpan Catatan';
+
+  @override
+  String get editItemTitle => 'Edit Barang';
+
+  @override
+  String get addItemTitle => 'Tambah Barang';
+
+  @override
+  String get saveChangesButton => 'Simpan Perubahan';
+
+  @override
+  String get startTrackingButton => 'Mulai Pantau Perawatan';
+
+  @override
+  String get templatesHeading => 'Template Siap Pakai (1-Ketuk Isi Otomatis)';
+
+  @override
+  String get requiredInfoHeading => 'Informasi Wajib (3 Langkah)';
+
+  @override
+  String get fieldItemNameLabel => '1. Nama Barang / Perawatan';
+
+  @override
+  String get fieldItemNameHint => 'Misal: Cuci AC Kamar Utama';
+
+  @override
+  String get fieldItemNameError => 'Nama barang wajib diisi';
+
+  @override
+  String get fieldTriggerLabel => '2. Pemicu & Siklus Perawatan';
+
+  @override
+  String get fieldIntervalLabel => 'Setiap (Interval)';
+
+  @override
+  String get fieldIntervalError => 'Harus > 0';
+
+  @override
+  String get intervalSnackError => 'Interval siklus harus berupa angka > 0.';
+
+  @override
+  String get fieldUnitLabel => 'Satuan';
+
+  @override
+  String get fieldUnitHint => 'km / liter';
+
+  @override
+  String get fieldLastServicedLabel => '3. Terakhir Dirawat Kapan?';
+
+  @override
+  String datePrefixLabel(String date) {
+    return 'Tanggal: $date';
+  }
+
+  @override
+  String get fieldLastMeterLabel => 'Angka Servis Lalu';
+
+  @override
+  String get fieldCurrentMeterLabel => 'Angka Sekarang';
+
+  @override
+  String fieldCurrentMeterMinError(int min) {
+    return 'Min $min';
+  }
+
+  @override
+  String get optionalSectionHeading =>
+      'Kategori, Rumah & Spesifikasi (Opsional)';
+
+  @override
+  String get fieldCategoryLabel => 'Kategori / Ruangan';
+
+  @override
+  String get fieldAssigneeLabel => 'PIC Anggota Keluarga';
+
+  @override
+  String get fieldAssigneeHint => 'Misal: Andri / Istri';
+
+  @override
+  String get fieldSparePartLabel => 'Sparepart / Bahan yang Perlu Dibeli';
+
+  @override
+  String get fieldSparePartHint =>
+      'Otomatis masuk tab Belanja saat mendekati servis';
+
+  @override
+  String get fieldTechSpecLabel => 'Catatan Spesifikasi / Kontak Teknisi';
+
+  @override
+  String get fieldTechSpecHint =>
+      'Contoh: Ukuran filter 10 inch, Tipe oli 10W-40, WA Teknisi';
+
+  @override
+  String get detailFallbackTitle => 'Detail Barang';
+
+  @override
+  String get itemNotFoundTitle => 'Barang Tidak Ditemukan';
+
+  @override
+  String get editItemTooltip => 'Edit Barang';
+
+  @override
+  String get deleteItemTooltip => 'Hapus Barang';
+
+  @override
+  String get recordServiceCta => 'Catat Perawatan & Reset 100%';
+
+  @override
+  String get deleteDialogTitle => 'Hapus Barang?';
+
+  @override
+  String deleteDialogBody(String name) {
+    return 'Seluruh jadwal dan riwayat \"$name\" akan dihapus permanen.';
+  }
+
+  @override
+  String get cancelButton => 'Batal';
+
+  @override
+  String get deleteButton => 'Hapus';
+
+  @override
+  String snoozedMessage(int days) {
+    return 'Pengingat ditunda $days hari ke depan.';
+  }
+
+  @override
+  String get cycleStatusLabel => 'Status Siklus';
+
+  @override
+  String get lastServicedLabel => 'Terakhir Dirawat';
+
+  @override
+  String get nextTargetLabel => 'Target Berikutnya';
+
+  @override
+  String get snooze1Day => 'Tunda 1 Hari';
+
+  @override
+  String get snooze3Days => 'Tunda 3 Hari';
+
+  @override
+  String updateReadingButton(String reading, String unit) {
+    return 'Perbarui Angka ($reading $unit)';
+  }
+
+  @override
+  String get techSpecsCardTitle => 'Spesifikasi Teknis & Kebutuhan';
+
+  @override
+  String get techSpecsEmpty =>
+      'Belum ada catatan spesifikasi (klik ikon pensil di kanan atas untuk mengisi tipe oli / ukuran filter / nomor WA teknisi).';
+
+  @override
+  String routineSparePartLabel(String part) {
+    return 'Sparepart rutin: $part';
+  }
+
+  @override
+  String historyHeading(int count) {
+    return 'Riwayat Perawatan ($count)';
+  }
+
+  @override
+  String get historyEmpty =>
+      'Belum ada catatan riwayat servis untuk barang ini.';
+
+  @override
+  String historyAtMeter(String date, String meter, String unit) {
+    return '$date • Pada $meter $unit';
+  }
+
+  @override
+  String get historyTapToAddNote => 'Ketuk pensil untuk tambah catatan servis';
+
+  @override
+  String get editNoteTooltip => 'Ubah Catatan';
+
+  @override
+  String get saveNoteFailed => 'Gagal menyimpan catatan servis.';
+
+  @override
+  String get shoppingTitle => 'Daftar Belanja Sparepart';
+
+  @override
+  String get shoppingLoadError => 'Gagal Memuat Daftar Belanja';
+
+  @override
+  String get shoppingEmptyTitle => 'Belum Ada Sparepart yang Perlu Dibeli';
+
+  @override
+  String get shoppingEmptyDesc =>
+      'Saat jadwal perawatan mendekati H-7 atau kondisi di bawah 25%, kebutuhan sparepart otomatis muncul di sini.';
+
+  @override
+  String get shoppingBanner =>
+      'Otomatis dikumpulkan dari barang yang mendekati jadwal servis (H-7 / kondisi <= 25%).';
+
+  @override
+  String shoppingForItem(String itemName, String urgency) {
+    return 'Untuk: $itemName • $urgency';
+  }
+
+  @override
+  String shoppingSpecs(String spec) {
+    return 'Spesifikasi: $spec';
+  }
+
+  @override
+  String get viewItemButton => 'Lihat Barang';
+
+  @override
+  String get backupTitle => 'Penyimpanan Lokal & Backup';
+
+  @override
+  String get languageCardTitle => 'Bahasa Aplikasi';
+
+  @override
+  String get languageCardDesc =>
+      'Pilih bahasa antarmuka RawatRutin secara langsung.';
+
+  @override
+  String get languageSystem => 'Ikuti Sistem';
+
+  @override
+  String get languageIndonesian => 'Indonesia';
+
+  @override
+  String get languageEnglish => 'Inggris';
+
+  @override
+  String get offlineCardTitle => '100% Offline-First & Privasi Terjaga';
+
+  @override
+  String get offlineCardDesc =>
+      'Seluruh jadwal perawatan dan catatan teknis tersimpan lokal di perangkat Anda sehingga tetap instan dibuka di garasi atau ruang mesin tanpa sinyal internet.';
+
+  @override
+  String get exportJsonButton => 'Ekspor & Salin Cadangan JSON';
+
+  @override
+  String get importJsonButton => 'Impor / Pulihkan dari JSON';
+
+  @override
+  String get exportSuccessToast =>
+      'Cadangan JSON berhasil dibuat & disalin ke Clipboard!';
+
+  @override
+  String restoreSuccessToast(int items, int logs) {
+    return 'Berhasil memulihkan $items barang & $logs riwayat!';
+  }
+
+  @override
+  String summaryCounts(int items, int logs) {
+    return '$items Barang • $logs Riwayat Servis';
+  }
+
+  @override
+  String lastProcessedLabel(String date) {
+    return 'Terakhir diproses: $date';
+  }
+
+  @override
+  String get jsonPreviewTitle =>
+      'Pratinjau Data JSON (Sudah Tersalin ke Clipboard)';
+
+  @override
+  String get restoreSheetTitle => 'Pulihkan Cadangan JSON';
+
+  @override
+  String get restoreSheetDesc =>
+      'Tempel (Paste) teks cadangan JSON RawatRutin di bawah ini untuk memulihkan seluruh jadwal & riwayat.';
+
+  @override
+  String get restoreNowButton => 'Pulihkan Sekarang';
+
+  @override
+  String get tplAcName => 'Cuci AC Ruang Tamu';
+
+  @override
+  String get tplAcSpec => 'Cuci evaporator indoor/outdoor & cek tekanan freon';
+
+  @override
+  String get tplMotorOilName => 'Ganti Oli Motor';
+
+  @override
+  String get tplMotorOilSpec =>
+      'Tipe oli: SAE 10W-40 Sintetik • Kapasitas 0.8L';
+
+  @override
+  String get tplMotorOilPart => 'Oli Mesin Motor 10W-40';
+
+  @override
+  String get tplWaterFilterName => 'Ganti Filter Air RO';
+
+  @override
+  String get tplWaterFilterSpec =>
+      'Ukuran filter: 10 inch • Sedimen PP 5 mikron';
+
+  @override
+  String get tplWaterFilterPart => 'Cartridge Filter Air 10 inch';
+
+  @override
+  String get tplFridgeName => 'Bersihkan Kondensor Kulkas';
+
+  @override
+  String get tplFridgeSpec =>
+      'Bersihkan debu kisi belakang & cek karet seal pintu';
+
+  @override
+  String get tplAquariumName => 'Kuras Akuarium';
+
+  @override
+  String get tplAquariumSpec =>
+      'Ganti 30% air + antiklorin & bilas media filter';
+
+  @override
+  String get tplAquariumPart => 'Cairan Antiklorin Akuarium';
+
+  @override
+  String get tplPlantName => 'Pupuk Tanaman Hias';
+
+  @override
+  String get tplPlantSpec => 'Pupuk organik/NPK cair dosis ringan pagi hari';
+
+  @override
+  String get tplPlantPart => 'Pupuk Cair Tanaman';
+
+  @override
+  String get tplToothbrushName => 'Ganti Sikat Gigi';
+
+  @override
+  String get tplToothbrushSpec => 'Kepala sikat bulu halus (soft)';
+
+  @override
+  String get tplToothbrushPart => 'Sikat Gigi Soft Baru';
+
+  @override
+  String get tplVitaminName => 'Minum Vitamin Harian';
+
+  @override
+  String get tplVitaminSpec => '1 kapsul setelah sarapan pagi';
+
+  @override
+  String get tplVitaminPart => 'Suplemen Vitamin Harian';
+}
