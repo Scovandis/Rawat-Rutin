@@ -267,6 +267,12 @@ class InMemoryReminderScheduler implements MaintenanceReminderScheduler {
 
   @override
   Future<void> reconcileAll(List<MaintenanceItem> items) async {}
+
+  @override
+  Future<bool> sendTestNotification() async => true;
+
+  @override
+  Future<int> pendingCount() async => 6;
 }
 
 class InMemoryShoppingRepository implements ShoppingRepository {

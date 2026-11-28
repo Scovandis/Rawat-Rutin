@@ -675,4 +675,34 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get errBackupRestoreFailed =>
       'Gagal memulihkan data. Pastikan teks JSON utuh dan benar.';
+
+  @override
+  String get notifCardTitle => 'Pengingat & Notifikasi';
+
+  @override
+  String get notifCardDesc =>
+      'Pengingat lokal dijadwalkan pukul 08:30 pada H-3 persiapan dan Hari-H.';
+
+  @override
+  String notifPendingCount(int count) {
+    return '$count pengingat terjadwal aktif';
+  }
+
+  @override
+  String get notifTestButton => 'Kirim Notifikasi Uji';
+
+  @override
+  String get notifTestTitle => 'Uji Pengingat RawatRutin';
+
+  @override
+  String get notifTestBody =>
+      'Notifikasi lokal dan saluran pengingat berjalan lancar di perangkat ini.';
+
+  @override
+  String get notifTestSuccess =>
+      'Notifikasi uji dikirim! Periksa bilah status perangkat.';
+
+  @override
+  String get notifTestDenied =>
+      'Izin notifikasi belum aktif. Aktifkan di Pengaturan sistem.';
 }

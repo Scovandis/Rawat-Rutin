@@ -161,8 +161,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
+      // Uji Pengaturan & Uji Notifikasi di 320dp + 1.5x font
       await tester.tap(find.text('Pengaturan'));
       await tester.pumpAndSettle();
+      final testNotifBtn = find.text('Kirim Notifikasi Uji');
+      await tester.ensureVisible(testNotifBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(testNotifBtn);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Notifikasi uji dikirim! Periksa bilah status perangkat.'),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );

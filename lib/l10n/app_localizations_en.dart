@@ -672,4 +672,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errBackupRestoreFailed =>
       'Failed to restore data. Ensure the JSON payload is complete and valid.';
+
+  @override
+  String get notifCardTitle => 'Reminders & Notifications';
+
+  @override
+  String get notifCardDesc =>
+      'Local reminders are scheduled at 08:30 AM on 3-day prep and due day.';
+
+  @override
+  String notifPendingCount(int count) {
+    return '$count active scheduled reminders';
+  }
+
+  @override
+  String get notifTestButton => 'Send Test Notification';
+
+  @override
+  String get notifTestTitle => 'RawatRutin Reminder Test';
+
+  @override
+  String get notifTestBody =>
+      'Local notifications and reminder channels are working properly on this device.';
+
+  @override
+  String get notifTestSuccess =>
+      'Test notification sent! Check your device status bar.';
+
+  @override
+  String get notifTestDenied =>
+      'Notification permission is disabled. Enable it in system Settings.';
 }

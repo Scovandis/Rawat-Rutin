@@ -11,6 +11,8 @@ abstract interface class MaintenanceReminderScheduler {
   Future<void> scheduleForItem(MaintenanceItem item);
   Future<void> cancelForItem(String itemId);
   Future<void> reconcileAll(List<MaintenanceItem> items);
+  Future<bool> sendTestNotification();
+  Future<int> pendingCount();
 }
 
 class GetSortedDashboardItems {

@@ -204,5 +204,14 @@
   "errBackupInvalidEntry": "Invalid item entry found inside JSON backup.",
   "errBackupCorruptColumns": "Required item fields (id/name/cycle/date) are missing or corrupted.",
   "errBackupMalformedJson": "Malformed JSON text. Please check brackets or quotes.",
-  "errBackupRestoreFailed": "Failed to restore data. Ensure the JSON payload is complete and valid."
+  "errBackupRestoreFailed": "Failed to restore data. Ensure the JSON payload is complete and valid.",
+
+  "notifCardTitle": "Reminders & Notifications",
+  "notifCardDesc": "Local reminders are scheduled at 08:30 AM on 3-day prep and due day.",
+  "notifPendingCount": "{count} active scheduled reminders",
+  "notifTestButton": "Send Test Notification",
+  "notifTestTitle": "RawatRutin Reminder Test",
+  "notifTestBody": "Local notifications and reminder channels are working properly on this device.",
+  "notifTestSuccess": "Test notification sent! Check your device status bar.",
+  "notifTestDenied": "Notification permission is disabled. Enable it in system Settings."
 }

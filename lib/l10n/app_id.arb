@@ -384,5 +384,19 @@
   "errBackupInvalidEntry": "Terdapat entri barang tidak valid di dalam JSON.",
   "errBackupCorruptColumns": "Kolom wajib barang (id/nama/siklus/tanggal) ada yang rusak atau hilang.",
   "errBackupMalformedJson": "Teks JSON tidak valid. Periksa kembali tanda kurung atau kutip.",
-  "errBackupRestoreFailed": "Gagal memulihkan data. Pastikan teks JSON utuh dan benar."
+  "errBackupRestoreFailed": "Gagal memulihkan data. Pastikan teks JSON utuh dan benar.",
+
+  "notifCardTitle": "Pengingat & Notifikasi",
+  "notifCardDesc": "Pengingat lokal dijadwalkan pukul 08:30 pada H-3 persiapan dan Hari-H.",
+  "notifPendingCount": "{count} pengingat terjadwal aktif",
+  "@notifPendingCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "notifTestButton": "Kirim Notifikasi Uji",
+  "notifTestTitle": "Uji Pengingat RawatRutin",
+  "notifTestBody": "Notifikasi lokal dan saluran pengingat berjalan lancar di perangkat ini.",
+  "notifTestSuccess": "Notifikasi uji dikirim! Periksa bilah status perangkat.",
+  "notifTestDenied": "Izin notifikasi belum aktif. Aktifkan di Pengaturan sistem."
 }

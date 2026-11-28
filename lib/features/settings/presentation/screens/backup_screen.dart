@@ -22,6 +22,46 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   String? _exportedJson;
   BackupSummary? _lastSummary;
   bool _isWorking = false;
+  int? _pendingNotifCount;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshPendingCount();
+  }
+
+  Future<void> _refreshPendingCount() async {
+    final count = await ref.read(reminderSchedulerProvider).pendingCount();
+    if (mounted) {
+      setState(() => _pendingNotifCount = count);
+    }
+  }
+
+  Future<void> _sendTestNotification() async {
+    if (_isWorking) {
+      return;
+    }
+    setState(() => _isWorking = true);
+    try {
+      final l10n = context.l10n;
+      final scheduler = ref.read(reminderSchedulerProvider);
+      final ok = await scheduler.sendTestNotification();
+      final count = await scheduler.pendingCount();
+      if (!mounted) {
+        return;
+      }
+      setState(() => _pendingNotifCount = count);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(ok ? l10n.notifTestSuccess : l10n.notifTestDenied),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isWorking = false);
+      }
+    }
+  }
 
   Future<void> _exportData() async {
     if (_isWorking) {
@@ -198,7 +238,67 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
 
-              // 2. Kartu Backup Offline-First
+              // 2. Pengingat & Uji Notifikasi
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.notifications_active_outlined,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              l10n.notifCardTitle,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        l10n.notifCardDesc,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.72,
+                          ),
+                        ),
+                      ),
+                      if (_pendingNotifCount != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          l10n.notifPendingCount(_pendingNotifCount!),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: _isWorking ? null : _sendTestNotification,
+                          icon: const Icon(
+                            Icons.notification_important_outlined,
+                          ),
+                          label: Text(l10n.notifTestButton),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+
+              // 3. Kartu Backup Offline-First
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
@@ -389,6 +489,9 @@ Widget backupScreenPreview() {
   return ProviderScope(
     overrides: [
       backupRepositoryProvider.overrideWithValue(InMemoryBackupRepository()),
+      reminderSchedulerProvider.overrideWithValue(
+        const InMemoryReminderScheduler(),
+      ),
       clockProvider.overrideWithValue(_backupPreviewClock),
     ],
     child: const BackupScreen(),

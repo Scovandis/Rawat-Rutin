@@ -1237,6 +1237,54 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal memulihkan data. Pastikan teks JSON utuh dan benar.'**
   String get errBackupRestoreFailed;
+
+  /// No description provided for @notifCardTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengingat & Notifikasi'**
+  String get notifCardTitle;
+
+  /// No description provided for @notifCardDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengingat lokal dijadwalkan pukul 08:30 pada H-3 persiapan dan Hari-H.'**
+  String get notifCardDesc;
+
+  /// No description provided for @notifPendingCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} pengingat terjadwal aktif'**
+  String notifPendingCount(int count);
+
+  /// No description provided for @notifTestButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim Notifikasi Uji'**
+  String get notifTestButton;
+
+  /// No description provided for @notifTestTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Uji Pengingat RawatRutin'**
+  String get notifTestTitle;
+
+  /// No description provided for @notifTestBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Notifikasi lokal dan saluran pengingat berjalan lancar di perangkat ini.'**
+  String get notifTestBody;
+
+  /// No description provided for @notifTestSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Notifikasi uji dikirim! Periksa bilah status perangkat.'**
+  String get notifTestSuccess;
+
+  /// No description provided for @notifTestDenied.
+  ///
+  /// In id, this message translates to:
+  /// **'Izin notifikasi belum aktif. Aktifkan di Pengaturan sistem.'**
+  String get notifTestDenied;
 }
 
 class _AppLocalizationsDelegate

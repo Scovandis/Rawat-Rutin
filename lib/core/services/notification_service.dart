@@ -24,6 +24,12 @@ class NoopReminderScheduler implements MaintenanceReminderScheduler {
 
   @override
   Future<void> reconcileAll(List<MaintenanceItem> items) async {}
+
+  @override
+  Future<bool> sendTestNotification() async => true;
+
+  @override
+  Future<int> pendingCount() async => 0;
 }
 
 /// Implementasi pengingat bertahap H-3 (persiapan) & Hari-H (eksekusi) via LocalNotifications.
@@ -31,10 +37,13 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
   LocalNotificationServiceImpl([FlutterLocalNotificationsPlugin? plugin])
       : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
+  static const String _channelId = 'rawat_maintenance_channel';
+
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
   bool _permissionRequested = false;
   String? _preferredLanguageCode;
+  Future<void> _reconcileQueue = Future<void>.value();
 
   @override
   void setPreferredLanguageCode(String? languageCode) {
@@ -75,7 +84,7 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
     try {
       tz_data.initializeTimeZones();
       const androidSettings = AndroidInitializationSettings(
-        '@mipmap/ic_launcher',
+        '@drawable/ic_stat_rawat',
       );
       const darwinSettings = DarwinInitializationSettings();
       const initSettings = InitializationSettings(
@@ -83,10 +92,28 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
         iOS: darwinSettings,
       );
       await _plugin.initialize(settings: initSettings);
+      await _ensureChannelCreated(resolveLocalizations(_preferredLanguageCode));
       _initialized = true;
     } on Object catch (e) {
       debugPrint('Notification init skipped: $e');
       _initialized = false;
+    }
+  }
+
+  Future<void> _ensureChannelCreated(AppLocalizations l10n) async {
+    try {
+      final androidImpl = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      await androidImpl?.createNotificationChannel(
+        AndroidNotificationChannel(
+          _channelId,
+          l10n.notifChannelName,
+          description: l10n.notifChannelDesc,
+          importance: Importance.high,
+        ),
+      );
+    } on Object catch (e) {
+      debugPrint('Notification channel creation skipped: $e');
     }
   }
 
@@ -139,19 +166,80 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
   }
 
   @override
-  Future<void> reconcileAll(List<MaintenanceItem> items) async {
+  Future<void> reconcileAll(List<MaintenanceItem> items) {
+    _reconcileQueue = _reconcileQueue.then((_) async {
+      await ensureInitialized();
+      if (!_initialized) {
+        return;
+      }
+      await _requestPermissionOnce();
+      await _ensureChannelCreated(resolveLocalizations(_preferredLanguageCode));
+      try {
+        await _plugin.cancelAll();
+      } on Object catch (e) {
+        debugPrint('Notification cancelAll failed: $e');
+      }
+      for (final item in items) {
+        await scheduleForItem(item);
+      }
+    });
+    return _reconcileQueue;
+  }
+
+  NotificationDetails _buildNotificationDetails(AppLocalizations l10n) {
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        _channelId,
+        l10n.notifChannelName,
+        channelDescription: l10n.notifChannelDesc,
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+      iOS: const DarwinNotificationDetails(),
+    );
+  }
+
+  @override
+  Future<bool> sendTestNotification() async {
     await ensureInitialized();
     if (!_initialized) {
-      return;
+      return false;
     }
-    await _requestPermissionOnce();
     try {
-      await _plugin.cancelAll();
+      final androidImpl = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      await androidImpl?.requestNotificationsPermission();
+      final enabled = await androidImpl?.areNotificationsEnabled();
+      if (enabled == false) {
+        return false;
+      }
+      final l10n = resolveLocalizations(_preferredLanguageCode);
+      await _ensureChannelCreated(l10n);
+      await _plugin.show(
+        id: 999999999,
+        title: l10n.notifTestTitle,
+        body: l10n.notifTestBody,
+        notificationDetails: _buildNotificationDetails(l10n),
+      );
+      return true;
     } on Object catch (e) {
-      debugPrint('Notification cancelAll failed: $e');
+      debugPrint('Test notification failed: $e');
+      return false;
     }
-    for (final item in items) {
-      await scheduleForItem(item);
+  }
+
+  @override
+  Future<int> pendingCount() async {
+    await ensureInitialized();
+    if (!_initialized) {
+      return 0;
+    }
+    try {
+      final requests = await _plugin.pendingNotificationRequests();
+      return requests.length;
+    } on Object catch (e) {
+      debugPrint('Pending notification query failed: $e');
+      return 0;
     }
   }
 
@@ -171,17 +259,7 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
 
     final l10n = resolveLocalizations(_preferredLanguageCode);
     final content = buildNotificationContent(item, l10n);
-
-    final details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        'rawat_maintenance_channel',
-        l10n.notifChannelName,
-        channelDescription: l10n.notifChannelDesc,
-        importance: Importance.high,
-        priority: Priority.high,
-      ),
-      iOS: const DarwinNotificationDetails(),
-    );
+    final details = _buildNotificationDetails(l10n);
 
     final baseId = deterministicBaseId(item.id);
 
