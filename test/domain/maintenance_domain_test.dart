@@ -1,0 +1,147 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rawat/core/error/result.dart';
+import 'package:rawat/core/providers/preview_fakes.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
+import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
+
+void main() {
+  group('Interval-Based Reset & Dual Trigger Domain Rules', () {
+    test(
+      'Time-Based: terlambat 14 hari lalu Selesai Hari Ini menggeser siklus 90 hari dari tanggal aktual pengerjaan',
+      () async {
+        // Jadwal awal: terakhir cuci 10 Agu 2026 (interval 90 hari -> jatuh tempo lama 8 Nov 2026)
+        final acItem = MaintenanceItem(
+          id: 'ac_1',
+          name: 'Cuci AC Ruang Tamu',
+          category: MaintenanceCategory.homeElectronics,
+          scope: MaintenanceScope.personal,
+          triggerType: TriggerType.time,
+          intervalValue: 90,
+          unitLabel: 'hari',
+          lastCompletedAt: DateTime(2026, 8, 10),
+        );
+
+        // Pengguna terlambat 14 hari (baru dikerjakan 22 Nov 2026)
+        final actualCompletionDate = DateTime(2026, 11, 22);
+        expect(acItem.isOverdue(actualCompletionDate), isTrue);
+        expect(acItem.healthRatio(actualCompletionDate), 0.0);
+
+        final repo = InMemoryMaintenanceRepository(
+          initialItems: <MaintenanceItem>[acItem],
+          initialLogs: const <MaintenanceLog>[],
+        );
+        final completeUseCase = CompleteMaintenanceToday(
+          repo,
+          const InMemoryReminderScheduler(),
+        );
+
+        final res = await completeUseCase(
+          itemId: 'ac_1',
+          completedAt: actualCompletionDate,
+          note: 'Cuci oleh Pak Budi',
+        );
+
+        expect(res.isSuccess, isTrue);
+        final (updatedItem, createdLog) =
+            (res as Success<(MaintenanceItem, MaintenanceLog)>).data;
+
+        // Health kembali 100% dan jadwal berikutnya 90 hari dari 22 Nov 2026 (= 20 Feb 2027)
+        expect(updatedItem.healthRatio(actualCompletionDate), 1.0);
+        expect(updatedItem.effectiveDueDate, DateTime(2027, 2, 20));
+        expect(createdLog.note, 'Cuci oleh Pak Budi');
+
+        // Verifikasi 1-Tap Undo mengembalikan jadwal lama secara utuh
+        final undoRes = await repo.undoCompletion(createdLog);
+        expect(undoRes.isSuccess, isTrue);
+        final restored = (undoRes as Success<MaintenanceItem>).data;
+        expect(restored.lastCompletedAt, DateTime(2026, 8, 10));
+      },
+    );
+
+    test(
+      'Usage/Meter-Based: menghitung sisa liter, validasi meter mundur, dan reset target baru',
+      () async {
+        final filterItem = MaintenanceItem(
+          id: 'ro_1',
+          name: 'Ganti Filter Air RO',
+          category: MaintenanceCategory.homeElectronics,
+          scope: MaintenanceScope.household,
+          triggerType: TriggerType.usage,
+          intervalValue: 1000,
+          unitLabel: 'liter',
+          lastCompletedAt: DateTime(2026, 10, 20),
+          lastCompletedMeter: 4000,
+          currentMeter: 4620,
+          sparePartName: 'Cartridge RO 10 inch',
+        );
+
+        final now = DateTime(2026, 11, 25);
+        expect(filterItem.targetMeter, 5000);
+        expect(filterItem.remainingUnits(now), 380);
+        expect(filterItem.healthRatio(now), closeTo(0.38, 0.001));
+        expect(filterItem.healthLevel(now), HealthLevel.soon);
+
+        final repo = InMemoryMaintenanceRepository(
+          initialItems: <MaintenanceItem>[filterItem],
+          initialLogs: const <MaintenanceLog>[],
+        );
+        final updateMeterUseCase = UpdateUsageMeter(repo);
+
+        // Angka meter lebih kecil dari servis terakhir wajib ditolak
+        final invalidRes = await updateMeterUseCase(
+          item: filterItem,
+          newMeterReading: 3900,
+        );
+        expect(invalidRes.isError, isTrue);
+
+        // Update ke 4800 liter -> sisa 200 liter (20% -> Kritis & otomatis masuk Belanja)
+        final validRes = await updateMeterUseCase(
+          item: filterItem,
+          newMeterReading: 4800,
+        );
+        final updated = (validRes as Success<MaintenanceItem>).data;
+        expect(updated.healthRatio(now), closeTo(0.20, 0.001));
+        expect(updated.needsSparePartPurchase(now), isTrue);
+      },
+    );
+
+    test('Dashboard mengurutkan barang paling mendesak di posisi teratas', () async {
+      final now = DateTime(2026, 11, 25);
+      final safeItem = MaintenanceItem(
+        id: 'safe_1',
+        name: 'Barang Hijau Aman',
+        category: MaintenanceCategory.hobby,
+        scope: MaintenanceScope.personal,
+        triggerType: TriggerType.time,
+        intervalValue: 30,
+        unitLabel: 'hari',
+        lastCompletedAt: DateTime(2026, 11, 23),
+      );
+      final criticalItem = MaintenanceItem(
+        id: 'crit_1',
+        name: 'Barang Merah Kritis',
+        category: MaintenanceCategory.vehicle,
+        scope: MaintenanceScope.personal,
+        triggerType: TriggerType.time,
+        intervalValue: 30,
+        unitLabel: 'hari',
+        lastCompletedAt: DateTime(2026, 10, 28),
+      );
+
+      final repo = InMemoryMaintenanceRepository(
+        initialItems: <MaintenanceItem>[safeItem, criticalItem],
+      );
+      final getSorted = GetSortedDashboardItems(repo);
+      final res = await getSorted(
+        now: now,
+        scopeFilter: MaintenanceScope.personal,
+      );
+
+      final list = (res as Success<List<MaintenanceItem>>).data;
+      expect(list.first.id, 'crit_1');
+      expect(list.last.id, 'safe_1');
+    });
+  });
+}

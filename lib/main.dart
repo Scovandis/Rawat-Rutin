@@ -1,0 +1,62 @@
+import 'dart:ui';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rawat/core/constants/app_env.dart';
+import 'package:rawat/core/database/app_database.dart';
+import 'package:rawat/core/providers/domain_providers.dart';
+import 'package:rawat/core/router/app_router.dart';
+import 'package:rawat/core/services/notification_service.dart';
+import 'package:rawat/core/theme/app_theme.dart';
+import 'package:rawat/features/maintenance/data/datasources/maintenance_local_datasource.dart';
+import 'package:rawat/features/maintenance/data/repositories/maintenance_repository_impl.dart';
+import 'package:rawat/features/settings/data/repositories/backup_repository_impl.dart';
+import 'package:rawat/features/shopping/data/repositories/shopping_repository_impl.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+  };
+
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    debugPrint('Unhandled platform error: $error\n$stack');
+    return true;
+  };
+
+  final database = AppDatabase();
+  final localDataSource = MaintenanceLocalDataSource(database);
+  final maintenanceRepository = MaintenanceRepositoryImpl(localDataSource);
+  final shoppingRepository = ShoppingRepositoryImpl(database);
+  final backupRepository = BackupRepositoryImpl(database);
+  final notificationService = LocalNotificationServiceImpl();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        maintenanceRepositoryProvider.overrideWithValue(maintenanceRepository),
+        shoppingRepositoryProvider.overrideWithValue(shoppingRepository),
+        backupRepositoryProvider.overrideWithValue(backupRepository),
+        reminderSchedulerProvider.overrideWithValue(notificationService),
+      ],
+      child: const RawatRutinApp(),
+    ),
+  );
+}
+
+class RawatRutinApp extends ConsumerWidget {
+  const RawatRutinApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(appRouterProvider);
+    return MaterialApp.router(
+      title: AppEnv.appTitle,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      routerConfig: router,
+    );
+  }
+}

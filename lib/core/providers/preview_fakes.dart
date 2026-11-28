@@ -1,0 +1,272 @@
+import 'package:rawat/core/error/failures.dart';
+import 'package:rawat/core/error/result.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
+import 'package:rawat/features/maintenance/domain/repositories/maintenance_repository.dart';
+import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
+import 'package:rawat/features/settings/domain/entities/backup_summary.dart';
+import 'package:rawat/features/shopping/domain/entities/shopping_entry.dart';
+
+/// Repository in-memory murni (bebas dart:io & dart:ffi) untuk @Preview dan Widget Test.
+class InMemoryMaintenanceRepository implements MaintenanceRepository {
+  InMemoryMaintenanceRepository({
+    List<MaintenanceItem>? initialItems,
+    List<MaintenanceLog>? initialLogs,
+  }) : _items = List<MaintenanceItem>.of(initialItems ?? samplePreviewItems()),
+       _logs = List<MaintenanceLog>.of(initialLogs ?? samplePreviewLogs());
+
+  final List<MaintenanceItem> _items;
+  final List<MaintenanceLog> _logs;
+  int _counter = 100;
+
+  static List<MaintenanceItem> samplePreviewItems() {
+    return <MaintenanceItem>[
+      MaintenanceItem(
+        id: 'seed_cuci_ac',
+        name: 'Cuci AC Ruang Tamu',
+        category: MaintenanceCategory.homeElectronics,
+        scope: MaintenanceScope.personal,
+        triggerType: TriggerType.time,
+        intervalValue: 90,
+        unitLabel: 'hari',
+        lastCompletedAt: DateTime(2026, 9, 24),
+        techSpecNote: 'AC 1 PK Inverter • Teknisi Pak Budi (WA: 0812-3456-7890)',
+      ),
+      MaintenanceItem(
+        id: 'seed_oli_motor',
+        name: 'Ganti Oli Motor Harian',
+        category: MaintenanceCategory.vehicle,
+        scope: MaintenanceScope.personal,
+        triggerType: TriggerType.usage,
+        intervalValue: 2000,
+        unitLabel: 'km',
+        lastCompletedAt: DateTime(2026, 10, 10),
+        lastCompletedMeter: 12000,
+        currentMeter: 13700,
+        techSpecNote: 'Tipe oli: SAE 10W-40 Sintetik • 0.8L',
+        sparePartName: 'Oli Mesin SAE 10W-40 (0.8L)',
+      ),
+      MaintenanceItem(
+        id: 'seed_filter_ro',
+        name: 'Ganti Filter Air RO Dapur',
+        category: MaintenanceCategory.homeElectronics,
+        scope: MaintenanceScope.household,
+        assigneeName: 'Istri',
+        triggerType: TriggerType.usage,
+        intervalValue: 1000,
+        unitLabel: 'liter',
+        lastCompletedAt: DateTime(2026, 10, 20),
+        lastCompletedMeter: 4000,
+        currentMeter: 4620,
+        techSpecNote: 'Ukuran filter: 10 inch • Sedimen PP 5 mikron',
+        sparePartName: 'Cartridge Filter Air 10 inch',
+      ),
+      MaintenanceItem(
+        id: 'seed_token_listrik',
+        name: 'Isi Token Listrik Utama',
+        category: MaintenanceCategory.homeElectronics,
+        scope: MaintenanceScope.household,
+        assigneeName: 'Andri',
+        triggerType: TriggerType.time,
+        intervalValue: 30,
+        unitLabel: 'hari',
+        lastCompletedAt: DateTime(2026, 11, 18),
+        techSpecNote: 'ID Pelanggan PLN: 54120099881',
+      ),
+    ];
+  }
+
+  static List<MaintenanceLog> samplePreviewLogs() {
+    return <MaintenanceLog>[
+      MaintenanceLog(
+        id: 'log_1',
+        itemId: 'seed_cuci_ac',
+        completedAt: DateTime(2026, 9, 24),
+        note: 'Cuci steam indoor + outdoor oleh Pak Budi, freon aman.',
+        previousLastCompletedAt: DateTime(2026, 6, 25),
+      ),
+    ];
+  }
+
+  @override
+  Future<Result<List<MaintenanceItem>>> getAllItems() async {
+    return Success(List<MaintenanceItem>.unmodifiable(_items));
+  }
+
+  @override
+  Future<Result<MaintenanceItem>> getItemById(String id) async {
+    final index = _items.indexWhere((e) => e.id == id);
+    if (index == -1) {
+      return const Error(DatabaseFailure('Barang tidak ditemukan.'));
+    }
+    return Success(_items[index]);
+  }
+
+  @override
+  Future<Result<List<MaintenanceLog>>> getLogsForItem(String itemId) async {
+    final matching = _logs.where((l) => l.itemId == itemId).toList()
+      ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
+    return Success(matching);
+  }
+
+  @override
+  Future<Result<MaintenanceItem>> saveItem(MaintenanceItem item) async {
+    final index = _items.indexWhere((e) => e.id == item.id);
+    if (index == -1) {
+      _items.add(item);
+    } else {
+      _items[index] = item;
+    }
+    return Success(item);
+  }
+
+  @override
+  Future<Result<void>> deleteItem(String id) async {
+    _items.removeWhere((e) => e.id == id);
+    _logs.removeWhere((l) => l.itemId == id);
+    return const Success(null);
+  }
+
+  @override
+  Future<Result<(MaintenanceItem, MaintenanceLog)>> completeToday({
+    required String itemId,
+    required DateTime completedAt,
+    int? meterReading,
+    String note = '',
+  }) async {
+    final index = _items.indexWhere((e) => e.id == itemId);
+    if (index == -1) {
+      return const Error(DatabaseFailure('Barang tidak ditemukan.'));
+    }
+    final old = _items[index];
+    final resolvedMeter = meterReading ?? old.currentMeter;
+    _counter++;
+    final log = MaintenanceLog(
+      id: 'mem_log_$_counter',
+      itemId: itemId,
+      completedAt: completedAt,
+      meterReading: old.triggerType == TriggerType.usage ? resolvedMeter : null,
+      note: note,
+      previousLastCompletedAt: old.lastCompletedAt,
+      previousLastCompletedMeter: old.lastCompletedMeter,
+    );
+    final updated = old.copyWith(
+      lastCompletedAt: completedAt,
+      lastCompletedMeter:
+          old.triggerType == TriggerType.usage ? resolvedMeter : 0,
+      currentMeter: old.triggerType == TriggerType.usage ? resolvedMeter : 0,
+      clearSnooze: true,
+    );
+    _items[index] = updated;
+    _logs.insert(0, log);
+    return Success((updated, log));
+  }
+
+  @override
+  Future<Result<MaintenanceItem>> undoCompletion(MaintenanceLog log) async {
+    final index = _items.indexWhere((e) => e.id == log.itemId);
+    if (index == -1) {
+      return const Error(DatabaseFailure('Barang tidak ditemukan.'));
+    }
+    final current = _items[index];
+    final restored = current.copyWith(
+      lastCompletedAt: log.previousLastCompletedAt,
+      lastCompletedMeter: log.previousLastCompletedMeter,
+    );
+    _items[index] = restored;
+    _logs.removeWhere((l) => l.id == log.id);
+    return Success(restored);
+  }
+
+  @override
+  Future<Result<MaintenanceLog>> updateLogNote({
+    required String logId,
+    required String note,
+  }) async {
+    final index = _logs.indexWhere((l) => l.id == logId);
+    if (index == -1) {
+      return const Error(DatabaseFailure('Riwayat tidak ditemukan.'));
+    }
+    final updated = _logs[index].copyWith(note: note);
+    _logs[index] = updated;
+    return Success(updated);
+  }
+
+  @override
+  Future<Result<MaintenanceItem>> updateCurrentMeter({
+    required String itemId,
+    required int currentMeter,
+  }) async {
+    final index = _items.indexWhere((e) => e.id == itemId);
+    if (index == -1) {
+      return const Error(DatabaseFailure('Barang tidak ditemukan.'));
+    }
+    final updated = _items[index].copyWith(currentMeter: currentMeter);
+    _items[index] = updated;
+    return Success(updated);
+  }
+
+  @override
+  Future<Result<MaintenanceItem>> snoozeItem({
+    required String itemId,
+    required DateTime snoozedUntil,
+  }) async {
+    final index = _items.indexWhere((e) => e.id == itemId);
+    if (index == -1) {
+      return const Error(DatabaseFailure('Barang tidak ditemukan.'));
+    }
+    final updated = _items[index].copyWith(snoozedUntil: snoozedUntil);
+    _items[index] = updated;
+    return Success(updated);
+  }
+}
+
+class InMemoryReminderScheduler implements MaintenanceReminderScheduler {
+  const InMemoryReminderScheduler();
+
+  @override
+  Future<void> cancelForItem(String itemId) async {}
+
+  @override
+  Future<void> scheduleForItem(MaintenanceItem item) async {}
+}
+
+class InMemoryShoppingRepository implements ShoppingRepository {
+  final Set<String> _purchased = <String>{};
+
+  @override
+  Future<Result<Set<String>>> getPurchasedItemIds() async {
+    return Success(Set<String>.unmodifiable(_purchased));
+  }
+
+  @override
+  Future<Result<void>> togglePurchased({
+    required String itemId,
+    required bool isPurchased,
+  }) async {
+    if (isPurchased) {
+      _purchased.add(itemId);
+    } else {
+      _purchased.remove(itemId);
+    }
+    return const Success(null);
+  }
+}
+
+class InMemoryBackupRepository implements BackupRepository {
+  @override
+  Future<Result<(String, BackupSummary)>> exportBackupJson(DateTime now) async {
+    return Success((
+      '{\n  "app": "RawatRutin",\n  "schema_version": 1,\n  "items": []\n}',
+      BackupSummary(exportedAt: now, itemCount: 4, logCount: 1),
+    ));
+  }
+
+  @override
+  Future<Result<BackupSummary>> importBackupJson(String jsonPayload) async {
+    return Success(
+      BackupSummary(exportedAt: DateTime(2026, 11, 25), itemCount: 4, logCount: 1),
+    );
+  }
+}

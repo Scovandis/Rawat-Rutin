@@ -1,0 +1,337 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rawat/core/error/result.dart';
+import 'package:rawat/core/providers/domain_providers.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
+
+class RecentCompletionToast extends Equatable {
+  const RecentCompletionToast({
+    required this.itemName,
+    required this.log,
+  });
+
+  final String itemName;
+  final MaintenanceLog log;
+
+  @override
+  List<Object?> get props => [itemName, log];
+}
+
+class DashboardState extends Equatable {
+  const DashboardState({
+    required this.visibleItems,
+    required this.allItems,
+    required this.selectedScope,
+    required this.referenceDate,
+    this.selectedCategory,
+    this.recentCompletion,
+    this.actionErrorMessage,
+  });
+
+  final List<MaintenanceItem> visibleItems;
+  final List<MaintenanceItem> allItems;
+  final MaintenanceScope selectedScope;
+  final MaintenanceCategory? selectedCategory;
+  final DateTime referenceDate;
+  final RecentCompletionToast? recentCompletion;
+  final String? actionErrorMessage;
+
+  int get urgentCountInScope => allItems
+      .where(
+        (i) =>
+            i.scope == selectedScope &&
+            i.healthLevel(referenceDate) != HealthLevel.safe,
+      )
+      .length;
+
+  int get shoppingAlertCount =>
+      allItems.where((i) => i.needsSparePartPurchase(referenceDate)).length;
+
+  DashboardState copyWith({
+    List<MaintenanceItem>? visibleItems,
+    List<MaintenanceItem>? allItems,
+    MaintenanceScope? selectedScope,
+    MaintenanceCategory? selectedCategory,
+    bool clearCategory = false,
+    DateTime? referenceDate,
+    RecentCompletionToast? recentCompletion,
+    bool clearRecentCompletion = false,
+    String? actionErrorMessage,
+    bool clearError = false,
+  }) {
+    return DashboardState(
+      visibleItems: visibleItems ?? this.visibleItems,
+      allItems: allItems ?? this.allItems,
+      selectedScope: selectedScope ?? this.selectedScope,
+      selectedCategory: clearCategory
+          ? null
+          : (selectedCategory ?? this.selectedCategory),
+      referenceDate: referenceDate ?? this.referenceDate,
+      recentCompletion: clearRecentCompletion
+          ? null
+          : (recentCompletion ?? this.recentCompletion),
+      actionErrorMessage: clearError
+          ? null
+          : (actionErrorMessage ?? this.actionErrorMessage),
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+        visibleItems,
+        allItems,
+        selectedScope,
+        selectedCategory,
+        referenceDate,
+        recentCompletion,
+        actionErrorMessage,
+      ];
+}
+
+class DashboardNotifier extends AsyncNotifier<DashboardState> {
+  MaintenanceScope _scope = MaintenanceScope.personal;
+  MaintenanceCategory? _category;
+
+  @override
+  Future<DashboardState> build() async {
+    ref.watch(backupRestoreRevisionProvider);
+    return _loadDashboard();
+  }
+
+  Future<DashboardState> _loadDashboard({
+    RecentCompletionToast? toast,
+    String? errorMsg,
+  }) async {
+    final now = ref.read(clockProvider)();
+    final repo = ref.read(maintenanceRepositoryProvider);
+    final useCase = ref.read(getSortedDashboardItemsProvider);
+
+    final allResult = await repo.getAllItems();
+    final sortedResult = await useCase(
+      now: now,
+      scopeFilter: _scope,
+      categoryFilter: _category,
+    );
+
+    return switch ((allResult, sortedResult)) {
+      (Error<List<MaintenanceItem>>(:final failure), _) =>
+        throw Exception(failure.message),
+      (_, Error<List<MaintenanceItem>>(:final failure)) =>
+        throw Exception(failure.message),
+      (
+        Success<List<MaintenanceItem>>(data: final allItems),
+        Success<List<MaintenanceItem>>(data: final visible),
+      ) =>
+        DashboardState(
+          visibleItems: visible,
+          allItems: allItems,
+          selectedScope: _scope,
+          selectedCategory: _category,
+          referenceDate: now,
+          recentCompletion: toast,
+          actionErrorMessage: errorMsg,
+        ),
+    };
+  }
+
+  Future<void> setScope(MaintenanceScope scope) async {
+    if (_scope == scope) {
+      return;
+    }
+    _scope = scope;
+    state = AsyncData(await _loadDashboard());
+  }
+
+  Future<void> setCategory(MaintenanceCategory? category) async {
+    _category = category;
+    state = AsyncData(await _loadDashboard());
+  }
+
+  Future<void> refresh() async {
+    state = AsyncData(await _loadDashboard());
+  }
+
+  void dismissToast() {
+    final current = state.value;
+    if (current != null) {
+      state = AsyncData(
+        current.copyWith(clearRecentCompletion: true, clearError: true),
+      );
+    }
+  }
+
+  Future<MaintenanceLog?> completeItemToday(
+    MaintenanceItem item, {
+    int? meterReading,
+    String note = '',
+  }) async {
+    final now = ref.read(clockProvider)();
+    final completeUseCase = ref.read(completeMaintenanceTodayProvider);
+    final result = await completeUseCase(
+      itemId: item.id,
+      completedAt: now,
+      meterReading: meterReading,
+      note: note,
+    );
+
+    return switch (result) {
+      Error<(MaintenanceItem, MaintenanceLog)>(:final failure) => () {
+        final current = state.value;
+        if (current != null) {
+          state = AsyncData(
+            current.copyWith(actionErrorMessage: failure.message),
+          );
+        }
+        return null;
+      }(),
+      Success<(MaintenanceItem, MaintenanceLog)>(:final data) => () async {
+        final log = data.$2;
+        ref.read(dataRevisionProvider.notifier).bump();
+        state = AsyncData(
+          await _loadDashboard(
+            toast: RecentCompletionToast(itemName: item.name, log: log),
+          ),
+        );
+        return log;
+      }(),
+    };
+  }
+
+  Future<void> undoRecentCompletion(MaintenanceLog log) async {
+    final repo = ref.read(maintenanceRepositoryProvider);
+    final result = await repo.undoCompletion(log);
+    switch (result) {
+      case Error<MaintenanceItem>(:final failure):
+        final current = state.value;
+        if (current != null) {
+          state = AsyncData(
+            current.copyWith(actionErrorMessage: failure.message),
+          );
+        }
+      case Success<MaintenanceItem>():
+        ref.read(dataRevisionProvider.notifier).bump();
+        state = AsyncData(await _loadDashboard());
+    }
+  }
+
+  Future<bool> saveLogNote({
+    required String logId,
+    required String note,
+  }) async {
+    final repo = ref.read(maintenanceRepositoryProvider);
+    final result = await repo.updateLogNote(logId: logId, note: note.trim());
+    if (result.isError) {
+      return false;
+    }
+    state = AsyncData(await _loadDashboard());
+    return true;
+  }
+
+  Future<String?> updateMeter({
+    required MaintenanceItem item,
+    required int newMeter,
+  }) async {
+    final useCase = ref.read(updateUsageMeterProvider);
+    final result = await useCase(item: item, newMeterReading: newMeter);
+    return switch (result) {
+      Error<MaintenanceItem>(:final failure) => failure.message,
+      Success<MaintenanceItem>() => () async {
+        ref.read(dataRevisionProvider.notifier).bump();
+        state = AsyncData(await _loadDashboard());
+        return null;
+      }(),
+    };
+  }
+
+  Future<String?> saveItem(MaintenanceItem item) async {
+    final useCase = ref.read(saveMaintenanceItemProvider);
+    final result = await useCase(item);
+    return switch (result) {
+      Error<MaintenanceItem>(:final failure) => failure.message,
+      Success<MaintenanceItem>(:final data) => () async {
+        _scope = data.scope;
+        ref.read(dataRevisionProvider.notifier).bump();
+        state = AsyncData(await _loadDashboard());
+        return null;
+      }(),
+    };
+  }
+
+  Future<String?> deleteItem(String itemId) async {
+    final repo = ref.read(maintenanceRepositoryProvider);
+    final scheduler = ref.read(reminderSchedulerProvider);
+    await scheduler.cancelForItem(itemId);
+    final result = await repo.deleteItem(itemId);
+    return switch (result) {
+      Error<void>(:final failure) => failure.message,
+      Success<void>() => () async {
+        state = AsyncData(await _loadDashboard());
+        return null;
+      }(),
+    };
+  }
+
+  Future<String?> snoozeItem({
+    required MaintenanceItem item,
+    required int days,
+  }) async {
+    final now = ref.read(clockProvider)();
+    final useCase = ref.read(snoozeMaintenanceReminderProvider);
+    final result = await useCase(item: item, now: now, snoozeDays: days);
+    return switch (result) {
+      Error<MaintenanceItem>(:final failure) => failure.message,
+      Success<MaintenanceItem>() => () async {
+        ref.read(dataRevisionProvider.notifier).bump();
+        state = AsyncData(await _loadDashboard());
+        return null;
+      }(),
+    };
+  }
+}
+
+final dashboardNotifierProvider =
+    AsyncNotifierProvider<DashboardNotifier, DashboardState>(
+      DashboardNotifier.new,
+    );
+
+class ItemDetailBundle extends Equatable {
+  const ItemDetailBundle({
+    required this.item,
+    required this.logs,
+    required this.referenceDate,
+  });
+
+  final MaintenanceItem item;
+  final List<MaintenanceLog> logs;
+  final DateTime referenceDate;
+
+  @override
+  List<Object?> get props => [item, logs, referenceDate];
+}
+
+final itemDetailProvider = FutureProvider.family<ItemDetailBundle, String>((
+  ref,
+  itemId,
+) async {
+  // Ikut perbarui otomatis setiap kali dashboard berubah.
+  ref.watch(dashboardNotifierProvider);
+  final repo = ref.watch(maintenanceRepositoryProvider);
+  final now = ref.watch(clockProvider)();
+
+  final itemRes = await repo.getItemById(itemId);
+  final logsRes = await repo.getLogsForItem(itemId);
+
+  return switch ((itemRes, logsRes)) {
+    (Error<MaintenanceItem>(:final failure), _) =>
+      throw Exception(failure.message),
+    (_, Error<List<MaintenanceLog>>(:final failure)) =>
+      throw Exception(failure.message),
+    (
+      Success<MaintenanceItem>(data: final item),
+      Success<List<MaintenanceLog>>(data: final logs),
+    ) =>
+      ItemDetailBundle(item: item, logs: logs, referenceDate: now),
+  };
+});

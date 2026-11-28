@@ -1,0 +1,450 @@
+import 'package:flutter/widget_previews.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rawat/core/constants/rawat_formatters.dart';
+import 'package:rawat/core/constants/spacing_tokens.dart';
+import 'package:rawat/core/providers/domain_providers.dart';
+import 'package:rawat/core/providers/preview_fakes.dart';
+import 'package:rawat/core/theme/app_theme.dart';
+import 'package:rawat/core/widgets/empty_state_view.dart';
+import 'package:rawat/core/widgets/health_progress_bar.dart';
+import 'package:rawat/core/widgets/status_badge.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
+import 'package:rawat/features/maintenance/presentation/providers/maintenance_providers.dart';
+import 'package:rawat/features/maintenance/presentation/widgets/maintenance_sheets.dart';
+
+class ItemDetailScreen extends ConsumerWidget {
+  const ItemDetailScreen({
+    required this.itemId,
+    required this.onEditItem,
+    required this.onDeleted,
+    super.key,
+  });
+
+  final String itemId;
+  final ValueChanged<MaintenanceItem> onEditItem;
+  final VoidCallback onDeleted;
+
+  Future<void> _recordServiceWithNote(
+    BuildContext context,
+    WidgetRef ref,
+    MaintenanceItem item,
+  ) async {
+    int? meterReading;
+    if (item.triggerType == TriggerType.usage) {
+      meterReading = await showUpdateMeterSheet(context, item: item);
+      if (meterReading == null || !context.mounted) {
+        return;
+      }
+    }
+
+    final note = await showLogNoteSheet(context, itemName: item.name);
+    if (!context.mounted) {
+      return;
+    }
+
+    await ref.read(dashboardNotifierProvider.notifier).completeItemToday(
+          item,
+          meterReading: meterReading,
+          note: note ?? '',
+        );
+  }
+
+  Future<void> _snooze(
+    BuildContext context,
+    WidgetRef ref,
+    MaintenanceItem item,
+    int days,
+  ) async {
+    final err = await ref
+        .read(dashboardNotifierProvider.notifier)
+        .snoozeItem(item: item, days: days);
+    if (!context.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(err ?? 'Pengingat ditunda $days hari ke depan.'),
+      ),
+    );
+  }
+
+  Future<void> _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    MaintenanceItem item,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus Barang?'),
+        content: Text(
+          'Seluruh jadwal dan riwayat "${item.name}" akan dihapus permanen.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) {
+      return;
+    }
+    final err =
+        await ref.read(dashboardNotifierProvider.notifier).deleteItem(item.id);
+    if (!context.mounted) {
+      return;
+    }
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+      return;
+    }
+    onDeleted();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final detailAsync = ref.watch(itemDetailProvider(itemId));
+    final theme = Theme.of(context);
+
+    return detailAsync.when(
+      loading: () => Scaffold(
+        appBar: AppBar(title: const Text('Detail Barang')),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
+      error: (err, _) => Scaffold(
+        appBar: AppBar(title: const Text('Detail Barang')),
+        body: EmptyStateView(
+          icon: Icons.error_outline_rounded,
+          title: 'Barang Tidak Ditemukan',
+          description: err.toString(),
+        ),
+      ),
+      data: (bundle) {
+        final item = bundle.item;
+        final now = bundle.referenceDate;
+        final ratio = item.healthRatio(now);
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(item.name),
+            actions: [
+              IconButton(
+                tooltip: 'Edit Barang',
+                onPressed: () => onEditItem(item),
+                icon: const Icon(Icons.edit_outlined),
+              ),
+              IconButton(
+                tooltip: 'Hapus Barang',
+                onPressed: () => _confirmDelete(context, ref, item),
+                icon: const Icon(Icons.delete_outline_rounded),
+              ),
+            ],
+          ),
+          bottomNavigationBar: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: FilledButton.icon(
+                onPressed: () => _recordServiceWithNote(context, ref, item),
+                icon: const Icon(Icons.check_circle_outline_rounded),
+                label: const Text('Catat Perawatan & Reset 100%'),
+              ),
+            ),
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            children: [
+              // 1. Kartu Ringkasan Kondisi
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          StatusBadge(
+                            ratio: ratio,
+                            isOverdue: item.isOverdue(now),
+                          ),
+                          Chip(label: Text(item.category.label)),
+                          Chip(
+                            label: Text(RawatFormatters.intervalChipLabel(item)),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      HealthProgressBar(ratio: ratio, height: 10),
+                      const SizedBox(height: AppSpacing.md),
+                      _InfoRow(
+                        label: 'Status Siklus',
+                        value: RawatFormatters.remainingPrimaryLabel(item, now),
+                      ),
+                      const SizedBox(height: 6),
+                      _InfoRow(
+                        label: 'Terakhir Dirawat',
+                        value: item.triggerType == TriggerType.usage
+                            ? '${RawatFormatters.shortDate(item.lastCompletedAt)} (${RawatFormatters.number(item.lastCompletedMeter)} ${item.unitLabel})'
+                            : RawatFormatters.shortDate(item.lastCompletedAt),
+                      ),
+                      const SizedBox(height: 6),
+                      _InfoRow(
+                        label: 'Target Berikutnya',
+                        value: RawatFormatters.targetSecondaryLabel(item),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      if (item.triggerType == TriggerType.time)
+                        Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
+                          children: [
+                            OutlinedButton.icon(
+                              onPressed: () => _snooze(context, ref, item, 1),
+                              icon: const Icon(Icons.snooze_rounded, size: 17),
+                              label: const Text('Tunda 1 Hari'),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: () => _snooze(context, ref, item, 3),
+                              icon: const Icon(Icons.snooze_rounded, size: 17),
+                              label: const Text('Tunda 3 Hari'),
+                            ),
+                          ],
+                        )
+                      else
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            final nextMeter = await showUpdateMeterSheet(
+                              context,
+                              item: item,
+                            );
+                            if (nextMeter != null) {
+                              await ref
+                                  .read(dashboardNotifierProvider.notifier)
+                                  .updateMeter(item: item, newMeter: nextMeter);
+                            }
+                          },
+                          icon: const Icon(Icons.speed_rounded, size: 18),
+                          label: Text(
+                            'Perbarui Angka (${RawatFormatters.number(item.currentMeter)} ${item.unitLabel})',
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+
+              // 2. Kartu Catatan Spesifikasi & Sparepart
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Spesifikasi Teknis & Kebutuhan',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        item.techSpecNote.isEmpty
+                            ? 'Belum ada catatan spesifikasi (klik ikon pensil di kanan atas untuk mengisi tipe oli / ukuran filter / nomor WA teknisi).'
+                            : item.techSpecNote,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      if (item.sparePartName != null &&
+                          item.sparePartName!.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.shopping_bag_outlined,
+                              size: 16,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Sparepart rutin: ${item.sparePartName}',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+
+              // 3. Riwayat Perawatan
+              Text(
+                'Riwayat Perawatan (${bundle.logs.length})',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              if (bundle.logs.isEmpty)
+                const Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(AppSpacing.md),
+                    child: Text(
+                      'Belum ada catatan riwayat servis untuk barang ini.',
+                    ),
+                  ),
+                )
+              else
+                for (final log in bundle.logs) ...[
+                  _LogHistoryCard(
+                    log: log,
+                    unitLabel: item.unitLabel,
+                    onEditNote: () async {
+                      final updatedNote = await showLogNoteSheet(
+                        context,
+                        itemName: item.name,
+                        initialNote: log.note,
+                      );
+                      if (updatedNote != null) {
+                        await ref
+                            .read(dashboardNotifierProvider.notifier)
+                            .saveLogNote(logId: log.id, note: updatedNote);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 2,
+          child: Text(
+            label,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          flex: 3,
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LogHistoryCard extends StatelessWidget {
+  const _LogHistoryCard({
+    required this.log,
+    required this.unitLabel,
+    required this.onEditNote,
+  });
+
+  final MaintenanceLog log;
+  final String unitLabel;
+  final VoidCallback onEditNote;
+
+  @override
+  Widget build(BuildContext context) {
+    final subtitle = log.meterReading != null
+        ? '${RawatFormatters.shortDate(log.completedAt)} • Pada ${RawatFormatters.number(log.meterReading!)} $unitLabel'
+        : RawatFormatters.shortDate(log.completedAt);
+
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.history_rounded),
+        title: Text(
+          subtitle,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+        ),
+        subtitle: Text(
+          log.note.isEmpty ? 'Ketuk pensil untuk tambah catatan servis' : log.note,
+        ),
+        trailing: IconButton(
+          tooltip: 'Ubah Catatan',
+          onPressed: onEditNote,
+          icon: const Icon(Icons.edit_note_rounded),
+        ),
+      ),
+    );
+  }
+}
+
+void _noopEdit(MaintenanceItem _) {}
+void _noopDeleted() {}
+DateTime _detailPreviewClock() => DateTime(2026, 11, 25);
+
+@Preview(
+  name: 'Detail Barang & Riwayat - Light',
+  group: 'Screens',
+  size: Size(390, 844),
+  brightness: Brightness.light,
+  wrapper: rawatScreenPreviewHost,
+)
+@Preview(
+  name: 'Detail Barang & Riwayat - Dark',
+  group: 'Screens',
+  size: Size(390, 844),
+  brightness: Brightness.dark,
+  wrapper: rawatScreenPreviewHost,
+)
+Widget itemDetailScreenPreview() {
+  return ProviderScope(
+    overrides: [
+      maintenanceRepositoryProvider.overrideWithValue(
+        InMemoryMaintenanceRepository(),
+      ),
+      reminderSchedulerProvider.overrideWithValue(
+        const InMemoryReminderScheduler(),
+      ),
+      clockProvider.overrideWithValue(_detailPreviewClock),
+    ],
+    child: const ItemDetailScreen(
+      itemId: 'seed_cuci_ac',
+      onEditItem: _noopEdit,
+      onDeleted: _noopDeleted,
+    ),
+  );
+}

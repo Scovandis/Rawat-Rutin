@@ -1,0 +1,195 @@
+import 'package:rawat/core/error/failures.dart';
+import 'package:rawat/core/error/result.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
+import 'package:rawat/features/maintenance/domain/repositories/maintenance_repository.dart';
+
+/// Kontrak pengingat lintas-platform di level domain (bebas ketergantungan plugin UI/OS).
+abstract interface class MaintenanceReminderScheduler {
+  Future<void> scheduleForItem(MaintenanceItem item);
+  Future<void> cancelForItem(String itemId);
+}
+
+class GetSortedDashboardItems {
+  const GetSortedDashboardItems(this._repository);
+
+  final MaintenanceRepository _repository;
+
+  Future<Result<List<MaintenanceItem>>> call({
+    required DateTime now,
+    MaintenanceScope? scopeFilter,
+    MaintenanceCategory? categoryFilter,
+  }) async {
+    final result = await _repository.getAllItems();
+    return switch (result) {
+      Error<List<MaintenanceItem>>(:final failure) => Error(failure),
+      Success<List<MaintenanceItem>>(:final data) => Success(
+          _filterAndSort(
+            items: data,
+            now: now,
+            scopeFilter: scopeFilter,
+            categoryFilter: categoryFilter,
+          ),
+        ),
+    };
+  }
+
+  List<MaintenanceItem> _filterAndSort({
+    required List<MaintenanceItem> items,
+    required DateTime now,
+    MaintenanceScope? scopeFilter,
+    MaintenanceCategory? categoryFilter,
+  }) {
+    final filtered = items.where((item) {
+      final matchScope = scopeFilter == null || item.scope == scopeFilter;
+      final matchCat =
+          categoryFilter == null || item.category == categoryFilter;
+      return matchScope && matchCat;
+    }).toList();
+
+    // Urutkan paling mendesak di atas (overdue dahulu, lalu healthRatio terendah).
+    filtered.sort((a, b) {
+      final aOverdue = a.isOverdue(now);
+      final bOverdue = b.isOverdue(now);
+      if (aOverdue != bOverdue) {
+        return aOverdue ? -1 : 1;
+      }
+      final ratioCompare = a.healthRatio(now).compareTo(b.healthRatio(now));
+      if (ratioCompare != 0) {
+        return ratioCompare;
+      }
+      return a.remainingUnits(now).compareTo(b.remainingUnits(now));
+    });
+
+    return filtered;
+  }
+}
+
+class CompleteMaintenanceToday {
+  const CompleteMaintenanceToday(
+    this._repository,
+    this._reminderScheduler,
+  );
+
+  final MaintenanceRepository _repository;
+  final MaintenanceReminderScheduler _reminderScheduler;
+
+  Future<Result<(MaintenanceItem, MaintenanceLog)>> call({
+    required String itemId,
+    required DateTime completedAt,
+    int? meterReading,
+    String note = '',
+  }) async {
+    final result = await _repository.completeToday(
+      itemId: itemId,
+      completedAt: completedAt,
+      meterReading: meterReading,
+      note: note.trim(),
+    );
+
+    if (result case Success<(MaintenanceItem, MaintenanceLog)>(:final data)) {
+      await _reminderScheduler.scheduleForItem(data.$1);
+    }
+    return result;
+  }
+}
+
+class UpdateUsageMeter {
+  const UpdateUsageMeter(this._repository);
+
+  final MaintenanceRepository _repository;
+
+  Future<Result<MaintenanceItem>> call({
+    required MaintenanceItem item,
+    required int newMeterReading,
+  }) async {
+    if (newMeterReading < item.lastCompletedMeter) {
+      return Error(
+        ValidationFailure(
+          'Angka meter tidak boleh lebih kecil dari servis terakhir (${item.lastCompletedMeter} ${item.unitLabel}).',
+        ),
+      );
+    }
+    return _repository.updateCurrentMeter(
+      itemId: item.id,
+      currentMeter: newMeterReading,
+    );
+  }
+}
+
+class SaveMaintenanceItem {
+  const SaveMaintenanceItem(
+    this._repository,
+    this._reminderScheduler,
+  );
+
+  final MaintenanceRepository _repository;
+  final MaintenanceReminderScheduler _reminderScheduler;
+
+  Future<Result<MaintenanceItem>> call(MaintenanceItem item) async {
+    final trimmedName = item.name.trim();
+    if (trimmedName.isEmpty) {
+      return const Error(ValidationFailure('Nama barang wajib diisi.'));
+    }
+    if (item.intervalValue <= 0) {
+      return const Error(
+        ValidationFailure('Siklus perawatan harus lebih dari 0.'),
+      );
+    }
+    if (item.triggerType == TriggerType.usage &&
+        item.currentMeter < item.lastCompletedMeter) {
+      return const Error(
+        ValidationFailure(
+          'Angka meter saat ini tidak boleh kurang dari angka saat terakhir dirawat.',
+        ),
+      );
+    }
+
+    final normalized = item.copyWith(
+      name: trimmedName,
+      unitLabel: item.unitLabel.trim().isEmpty ? 'hari' : item.unitLabel.trim(),
+      techSpecNote: item.techSpecNote.trim(),
+    );
+
+    final result = await _repository.saveItem(normalized);
+    if (result case Success<MaintenanceItem>(:final data)) {
+      await _reminderScheduler.scheduleForItem(data);
+    }
+    return result;
+  }
+}
+
+class SnoozeMaintenanceReminder {
+  const SnoozeMaintenanceReminder(
+    this._repository,
+    this._reminderScheduler,
+  );
+
+  final MaintenanceRepository _repository;
+  final MaintenanceReminderScheduler _reminderScheduler;
+
+  Future<Result<MaintenanceItem>> call({
+    required MaintenanceItem item,
+    required DateTime now,
+    required int snoozeDays,
+  }) async {
+    if (snoozeDays < 1 || snoozeDays > 7) {
+      return const Error(
+        ValidationFailure('Durasi tunda harus antara 1 sampai 7 hari.'),
+      );
+    }
+    final base = item.effectiveDueDate.isAfter(now) ? item.effectiveDueDate : now;
+    final targetDate = DateTime(base.year, base.month, base.day)
+        .add(Duration(days: snoozeDays));
+
+    final result = await _repository.snoozeItem(
+      itemId: item.id,
+      snoozedUntil: targetDate,
+    );
+    if (result case Success<MaintenanceItem>(:final data)) {
+      await _reminderScheduler.scheduleForItem(data);
+    }
+    return result;
+  }
+}
