@@ -15,10 +15,11 @@ import 'package:rawat/features/maintenance/data/datasources/maintenance_local_da
 import 'package:rawat/features/maintenance/data/repositories/maintenance_repository_impl.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/settings/data/repositories/backup_repository_impl.dart';
+import 'package:rawat/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:rawat/features/shopping/data/repositories/shopping_repository_impl.dart';
 import 'package:rawat/l10n/app_localizations.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   FlutterError.onError = (FlutterErrorDetails details) {
@@ -34,8 +35,15 @@ void main() {
   final localDataSource = MaintenanceLocalDataSource(database);
   final maintenanceRepository = MaintenanceRepositoryImpl(localDataSource);
   final shoppingRepository = ShoppingRepositoryImpl(database);
+  final settingsRepository = SettingsRepositoryImpl(database);
   final notificationService = LocalNotificationServiceImpl();
   final backupRepository = BackupRepositoryImpl(database, notificationService);
+
+  final savedLocaleCode = await settingsRepository.getSavedLocaleCode();
+  final initialLocale = switch (savedLocaleCode) {
+    'id' || 'en' => Locale(savedLocaleCode!),
+    _ => null,
+  };
 
   // Rekonsiliasi pengingat aktif secara non-blocking setelah frame pertama
   // agar tahan terhadap OEM task killer (OneUI / HyperOS) maupun reboot.
@@ -53,6 +61,8 @@ void main() {
         maintenanceRepositoryProvider.overrideWithValue(maintenanceRepository),
         shoppingRepositoryProvider.overrideWithValue(shoppingRepository),
         backupRepositoryProvider.overrideWithValue(backupRepository),
+        settingsRepositoryProvider.overrideWithValue(settingsRepository),
+        initialAppLocaleProvider.overrideWithValue(initialLocale),
         reminderSchedulerProvider.overrideWithValue(notificationService),
       ],
       child: const RawatRutinApp(),

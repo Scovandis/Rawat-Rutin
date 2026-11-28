@@ -6,6 +6,7 @@ import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart'
 import 'package:rawat/features/maintenance/domain/repositories/maintenance_repository.dart';
 import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
 import 'package:rawat/features/settings/domain/entities/backup_summary.dart';
+import 'package:rawat/features/settings/domain/repositories/settings_repository.dart';
 import 'package:rawat/features/shopping/domain/entities/shopping_entry.dart';
 
 /// Repository in-memory murni (bebas dart:io & dart:ffi) untuk @Preview dan Widget Test.
@@ -271,5 +272,19 @@ class InMemoryBackupRepository implements BackupRepository {
     return Success(
       BackupSummary(exportedAt: DateTime(2026, 11, 25), itemCount: 4, logCount: 1),
     );
+  }
+}
+
+class InMemorySettingsRepository implements SettingsRepository {
+  InMemorySettingsRepository([this._savedLocaleCode]);
+
+  String? _savedLocaleCode;
+
+  @override
+  Future<String?> getSavedLocaleCode() async => _savedLocaleCode;
+
+  @override
+  Future<void> saveLocaleCode(String? languageCode) async {
+    _savedLocaleCode = languageCode;
   }
 }

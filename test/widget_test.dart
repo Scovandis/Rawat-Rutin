@@ -7,7 +7,11 @@ import 'package:rawat/main.dart';
 
 DateTime _testClock() => DateTime(2026, 11, 25);
 
-Widget _buildTestApp({InMemoryMaintenanceRepository? repo}) {
+Widget _buildTestApp({
+  InMemoryMaintenanceRepository? repo,
+  InMemorySettingsRepository? settingsRepo,
+  Locale? initialLocale,
+}) {
   return ProviderScope(
     overrides: [
       maintenanceRepositoryProvider.overrideWithValue(
@@ -19,6 +23,10 @@ Widget _buildTestApp({InMemoryMaintenanceRepository? repo}) {
       backupRepositoryProvider.overrideWithValue(
         InMemoryBackupRepository(),
       ),
+      settingsRepositoryProvider.overrideWithValue(
+        settingsRepo ?? InMemorySettingsRepository(),
+      ),
+      initialAppLocaleProvider.overrideWithValue(initialLocale),
       reminderSchedulerProvider.overrideWithValue(
         const InMemoryReminderScheduler(),
       ),
@@ -198,7 +206,8 @@ void main() {
         tester.platformDispatcher.clearLocalesTestValue();
       });
 
-      await tester.pumpWidget(_buildTestApp());
+      final settingsRepo = InMemorySettingsRepository();
+      await tester.pumpWidget(_buildTestApp(settingsRepo: settingsRepo));
       await tester.pumpAndSettle();
       expect(find.text('Selesai Hari Ini'), findsWidgets);
 
@@ -212,10 +221,26 @@ void main() {
       expect(find.text('Local Storage & Backup'), findsOneWidget);
       expect(find.text('Home'), findsOneWidget);
       expect(find.text('Shopping'), findsOneWidget);
+      expect(await settingsRepo.getSavedLocaleCode(), 'en');
       expect(tester.takeException(), isNull);
 
       // Kembali ke Home dalam Bahasa Inggris di 320dp + 1.5x font
       await tester.tap(find.text('Home'));
+      await tester.pumpAndSettle();
+      expect(find.text('Done Today'), findsWidgets);
+      expect(tester.takeException(), isNull);
+
+      // Simulasikan restart aplikasi dengan membaca kembali kode bahasa tersimpan
+      final savedCode = await settingsRepo.getSavedLocaleCode();
+      expect(savedCode, 'en');
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _buildTestApp(
+          settingsRepo: settingsRepo,
+          initialLocale: Locale(savedCode!),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Done Today'), findsWidgets);
       expect(tester.takeException(), isNull);

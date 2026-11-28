@@ -7,7 +7,7 @@ class AppDatabase extends GeneratedDatabase {
       : super(executor ?? driftDatabase(name: AppEnv.dbName));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -58,9 +58,24 @@ class AppDatabase extends GeneratedDatabase {
             )
           ''');
 
+          await _createSettingsTable();
           await _seedInitialData();
         },
+        onUpgrade: (Migrator m, int from, int to) async {
+          if (from < 2) {
+            await _createSettingsTable();
+          }
+        },
       );
+
+  Future<void> _createSettingsTable() async {
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS app_settings (
+        key TEXT PRIMARY KEY NOT NULL,
+        value TEXT
+      )
+    ''');
+  }
 
   Future<void> _seedInitialData() async {
     final now = DateTime.now();

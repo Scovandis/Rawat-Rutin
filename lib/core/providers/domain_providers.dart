@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/features/maintenance/domain/repositories/maintenance_repository.dart';
 import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
 import 'package:rawat/features/settings/domain/entities/backup_summary.dart';
+import 'package:rawat/features/settings/domain/repositories/settings_repository.dart';
 import 'package:rawat/features/shopping/domain/entities/shopping_entry.dart';
 
 /// Kontrak repository & scheduler yang di-override pada main.dart (atau di @Preview / Test).
@@ -31,6 +33,12 @@ final backupRepositoryProvider = Provider<BackupRepository>((ref) {
   );
 });
 
+final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
+  return InMemorySettingsRepository();
+});
+
+final initialAppLocaleProvider = Provider<Locale?>((ref) => null);
+
 /// Provider waktu saat ini agar perhitungan Health Bar mudah diuji secara deterministik.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
@@ -51,12 +59,18 @@ final dataRevisionProvider = NotifierProvider<DataRevisionNotifier, int>(
 final backupRestoreRevisionProvider =
     NotifierProvider<DataRevisionNotifier, int>(DataRevisionNotifier.new);
 
-/// Mengatur bahasa aplikasi (null = ikuti sistem perangkat, 'id', atau 'en').
+/// Mengatur bahasa aplikasi (null = ikuti sistem perangkat, 'id', atau 'en')
+/// serta menyimpannya secara persisten ke database lokal.
 class AppLocaleNotifier extends Notifier<Locale?> {
   @override
-  Locale? build() => null;
+  Locale? build() => ref.watch(initialAppLocaleProvider);
 
-  void setLocale(Locale? locale) => state = locale;
+  Future<void> setLocale(Locale? locale) async {
+    state = locale;
+    await ref
+        .read(settingsRepositoryProvider)
+        .saveLocaleCode(locale?.languageCode);
+  }
 }
 
 final appLocaleProvider = NotifierProvider<AppLocaleNotifier, Locale?>(
