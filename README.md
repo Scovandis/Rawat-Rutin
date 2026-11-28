@@ -173,7 +173,7 @@ sequenceDiagram
 ### E. Alur Otomatisasi Daftar Belanja (`Shopping Flow`)
 
 Sebuah barang otomatis masuk ke Daftar Belanja (`needsSparePartPurchase`) apabila memiliki `sparePartName` tidak kosong **dan** memenuhi salah satu syarat berikut:
-- Berbasis Waktu (`TriggerType.time`): Sisa waktu `<= 7 hari` (H-7).
+- Berbasis Waktu (`TriggerType.time`): Sudah *overdue* atau sisa waktu `<= 7 hari` (H-7) **dan** rasio kondisi `<= 45%` (mencegah barang bersiklus pendek `<= 7 hari` terus masuk daftar belanja saat kondisinya baru saja dirawat/aman).
 - Berbasis Pemakaian (`TriggerType.usage`): Rasio kondisi `<= 25%` atau sudah *overdue*.
 
 Status centang "sudah dibeli" disimpan secara persisten di tabel `shopping_checks` melalui `ShoppingRepositoryImpl`.
@@ -185,18 +185,19 @@ Status centang "sudah dibeli" disimpan secara persisten di tabel `shopping_check
    - Memvalidasi ukuran payload (maksimal **5 MB**), tag aplikasi (`RawatRutin`), dan kecocokan `schema_version == 1`.
    - Decoding JSON dijalankan di `Isolate.run`.
    - Seluruh item dan log divalidasi secara menyeluruh di memori terlebih dahulu sebelum menyentuh database.
-   - Penghapusan data lama dan penyisipan data baru dieksekusi secara atomik di dalam satu blok `_db.transaction(...)`.
+   - Penghapusan data lama dan penyisipan data baru dieksekusi secara atomik di dalam satu blok `_db.transaction(...)` tanpa menghapus preferensi aplikasi perangkat (`app_settings`).
    - Rekonsiliasi ulang seluruh jadwal notifikasi (`reconcileAll`) dijalankan **hanya setelah** transaksi SQLite berhasil *commit*, diikuti pemanggilan `backupRestoreRevisionProvider.notifier.bump()`.
 
 ---
 
 ## 5. Skema Database Lokal (SQLite / Drift)
 
-Database mengaktifkan `PRAGMA foreign_keys = ON` setiap kali koneksi dibuka dan memiliki 3 tabel utama (beserta 5 item *seed data* awal saat instalasi baru):
+Database berada pada **`schemaVersion: 2`**, mengaktifkan `PRAGMA foreign_keys = ON` setiap kali koneksi dibuka, dan memiliki 4 tabel utama (beserta 5 item *seed data* awal saat instalasi baru):
 
 1. **`maintenance_items`**: Menyimpan definisi barang, kategori (`vehicle`, `homeElectronics`, `hobby`, `personalHealth`), cakupan (`personal`, `household`), penanggung jawab (`assignee_name`), jenis pemicu (`time`, `usage`), interval siklus, catatan spesifikasi teknis (`tech_spec_note`), nama suku cadang (`spare_part_name`), serta cap waktu perawatan/snooze.
 2. **`maintenance_logs`**: Menyimpan riwayat servis per barang (`FOREIGN KEY (item_id) REFERENCES maintenance_items(id) ON DELETE CASCADE`), pembacaan meter, catatan pengerjaan, serta snapshot nilai sebelumnya untuk kebutuhan *Undo*.
 3. **`shopping_checks`**: Menyimpan status centang pembelian suku cadang (`item_id` & `is_purchased`).
+4. **`app_settings`**: Menyimpan preferensi lokal aplikasi berbasis `key`-`value` (seperti kode bahasa pilihan `app_locale` yang bertahan antar-restart aplikasi).
 
 ---
 

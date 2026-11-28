@@ -19,6 +19,18 @@ class BackupRepositoryImpl implements BackupRepository {
   final AppDatabase _db;
   final MaintenanceReminderScheduler? _reminderScheduler;
 
+  static Future<String> _encodePayloadInIsolate(
+    Map<String, Object?> payloadMap,
+  ) {
+    return Isolate.run<String>(
+      () => const JsonEncoder.withIndent('  ').convert(payloadMap),
+    );
+  }
+
+  static Future<Object?> _decodePayloadInIsolate(String trimmedJson) {
+    return Isolate.run<Object?>(() => jsonDecode(trimmedJson));
+  }
+
   @override
   Future<Result<(String jsonPayload, BackupSummary summary)>> exportBackupJson(
     DateTime now,
@@ -38,14 +50,18 @@ class BackupRepositoryImpl implements BackupRepository {
         'app': 'RawatRutin',
         'schema_version': _supportedSchemaVersion,
         'exported_at_ms': now.millisecondsSinceEpoch,
-        'items': itemRows.map((r) => r.data).toList(growable: false),
-        'logs': logRows.map((r) => r.data).toList(growable: false),
-        'shopping_checks': checkRows.map((r) => r.data).toList(growable: false),
+        'items': itemRows
+            .map((r) => Map<String, Object?>.of(r.data))
+            .toList(growable: false),
+        'logs': logRows
+            .map((r) => Map<String, Object?>.of(r.data))
+            .toList(growable: false),
+        'shopping_checks': checkRows
+            .map((r) => Map<String, Object?>.of(r.data))
+            .toList(growable: false),
       };
 
-      final jsonString = await Isolate.run(
-        () => const JsonEncoder.withIndent('  ').convert(payloadMap),
-      );
+      final jsonString = await _encodePayloadInIsolate(payloadMap);
       final summary = BackupSummary(
         exportedAt: now,
         itemCount: itemRows.length,
@@ -85,9 +101,7 @@ class BackupRepositoryImpl implements BackupRepository {
         );
       }
 
-      final Object? decoded = await Isolate.run<Object?>(
-        () => jsonDecode(trimmed),
-      );
+      final Object? decoded = await _decodePayloadInIsolate(trimmed);
       if (decoded is! Map<String, Object?>) {
         return const Error(
           BackupFailure(
