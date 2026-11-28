@@ -75,7 +75,7 @@
 
   "navHome": "Beranda",
   "navShopping": "Belanja",
-  "navBackup": "Backup",
+  "navBackup": "Pengaturan",
 
   "dashboardAttention": "{date} • {count} perlu perhatian",
   "@dashboardAttention": {
@@ -263,7 +263,7 @@
   },
   "viewItemButton": "Lihat Barang",
 
-  "backupTitle": "Penyimpanan Lokal & Backup",
+  "backupTitle": "Pengaturan & Backup",
   "languageCardTitle": "Bahasa Aplikasi",
   "languageCardDesc": "Pilih bahasa antarmuka RawatRutin secara langsung.",
   "languageSystem": "Ikuti Sistem",

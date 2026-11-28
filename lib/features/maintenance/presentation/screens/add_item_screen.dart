@@ -235,19 +235,23 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  for (final tpl in ItemTemplateCatalog.popular)
-                    ChoiceChip(
-                      label: Text(tpl.localizedName(l10n)),
-                      selected: _selectedTemplateId == tpl.id,
-                      onSelected: (_) => _applyTemplate(tpl, l10n),
-                    ),
-                ],
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final tpl in ItemTemplateCatalog.popular)
+                      Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.xs),
+                        child: ChoiceChip(
+                          label: Text(tpl.localizedName(l10n)),
+                          selected: _selectedTemplateId == tpl.id,
+                          onSelected: (_) => _applyTemplate(tpl, l10n),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.md),
             ],
 
             // 2. Tiga Kolom Wajib Inti
@@ -493,12 +497,22 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
             ButtonSegment<TriggerType>(
               value: TriggerType.time,
               icon: const Icon(Icons.calendar_today_outlined, size: 16),
-              label: Text(l10n.triggerTimeShort),
+              label: Text(
+                l10n.triggerTimeShort,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             ButtonSegment<TriggerType>(
               value: TriggerType.usage,
               icon: const Icon(Icons.speed_rounded, size: 16),
-              label: Text(l10n.triggerUsageShort),
+              label: Text(
+                l10n.triggerUsageShort,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
           selected: <TriggerType>{_triggerType},

@@ -114,7 +114,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get navShopping => 'Belanja';
 
   @override
-  String get navBackup => 'Backup';
+  String get navBackup => 'Pengaturan';
 
   @override
   String dashboardAttention(String date, int count) {
@@ -411,7 +411,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get viewItemButton => 'Lihat Barang';
 
   @override
-  String get backupTitle => 'Penyimpanan Lokal & Backup';
+  String get backupTitle => 'Pengaturan & Backup';
 
   @override
   String get languageCardTitle => 'Bahasa Aplikasi';

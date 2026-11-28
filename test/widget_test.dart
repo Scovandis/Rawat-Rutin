@@ -77,9 +77,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Daftar Belanja Sparepart'), findsOneWidget);
 
-      await tester.tap(find.text('Backup'));
+      await tester.tap(find.text('Pengaturan'));
       await tester.pumpAndSettle();
-      expect(find.text('Penyimpanan Lokal & Backup'), findsOneWidget);
+      expect(find.text('Pengaturan & Backup'), findsOneWidget);
     },
   );
 
@@ -161,7 +161,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.text('Backup'));
+      await tester.tap(find.text('Pengaturan'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     },
@@ -211,14 +211,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Selesai Hari Ini'), findsWidgets);
 
-      // Buka tab Backup & ubah bahasa ke Inggris
-      await tester.tap(find.text('Backup'));
+      // Buka tab Pengaturan & ubah bahasa ke Inggris
+      await tester.tap(find.text('Pengaturan'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Inggris'));
       await tester.pumpAndSettle();
 
-      // Label navigasi & layar Backup langsung berubah ke Bahasa Inggris
-      expect(find.text('Local Storage & Backup'), findsOneWidget);
+      // Label navigasi & layar Pengaturan langsung berubah ke Bahasa Inggris
+      expect(find.text('Settings & Backup'), findsOneWidget);
       expect(find.text('Home'), findsOneWidget);
       expect(find.text('Shopping'), findsOneWidget);
       expect(await settingsRepo.getSavedLocaleCode(), 'en');

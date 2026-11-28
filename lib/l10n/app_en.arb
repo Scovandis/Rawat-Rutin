@@ -16,7 +16,7 @@
   "triggerTime": "Time-Based",
   "triggerUsage": "Usage / Meter-Based",
   "triggerTimeShort": "Time (Days)",
-  "triggerUsageShort": "Meter (Km/Liters)",
+  "triggerUsageShort": "Meter (Km/L)",
 
   "statusOverdue": "Overdue",
   "statusCritical": "Critical",
@@ -36,7 +36,7 @@
 
   "navHome": "Home",
   "navShopping": "Shopping",
-  "navBackup": "Backup",
+  "navBackup": "Settings",
 
   "dashboardAttention": "{date} • {count} need attention",
   "dashboardSortUrgency": "{date} • By Urgency",
@@ -126,7 +126,7 @@
   "shoppingSpecs": "Specs: {spec}",
   "viewItemButton": "View Item",
 
-  "backupTitle": "Local Storage & Backup",
+  "backupTitle": "Settings & Backup",
   "languageCardTitle": "App Language",
   "languageCardDesc": "Switch RawatRutin interface language immediately.",
   "languageSystem": "System Default",

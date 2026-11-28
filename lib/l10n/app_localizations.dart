@@ -281,7 +281,7 @@ abstract class AppLocalizations {
   /// No description provided for @navBackup.
   ///
   /// In id, this message translates to:
-  /// **'Backup'**
+  /// **'Pengaturan'**
   String get navBackup;
 
   /// No description provided for @dashboardAttention.
@@ -785,7 +785,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupTitle.
   ///
   /// In id, this message translates to:
-  /// **'Penyimpanan Lokal & Backup'**
+  /// **'Pengaturan & Backup'**
   String get backupTitle;
 
   /// No description provided for @languageCardTitle.

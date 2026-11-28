@@ -49,7 +49,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get triggerTimeShort => 'Time (Days)';
 
   @override
-  String get triggerUsageShort => 'Meter (Km/Liters)';
+  String get triggerUsageShort => 'Meter (Km/L)';
 
   @override
   String get statusOverdue => 'Overdue';
@@ -114,7 +114,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navShopping => 'Shopping';
 
   @override
-  String get navBackup => 'Backup';
+  String get navBackup => 'Settings';
 
   @override
   String dashboardAttention(String date, int count) {
@@ -409,7 +409,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewItemButton => 'View Item';
 
   @override
-  String get backupTitle => 'Local Storage & Backup';
+  String get backupTitle => 'Settings & Backup';
 
   @override
   String get languageCardTitle => 'App Language';

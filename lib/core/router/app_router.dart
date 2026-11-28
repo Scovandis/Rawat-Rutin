@@ -174,8 +174,8 @@ class _MainNavigationShell extends ConsumerWidget {
             label: l10n.navShopping,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.storage_outlined),
-            selectedIcon: const Icon(Icons.storage_rounded),
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings_rounded),
             label: l10n.navBackup,
           ),
         ],
