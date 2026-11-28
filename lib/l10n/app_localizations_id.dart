@@ -544,4 +544,135 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tplVitaminPart => 'Suplemen Vitamin Harian';
+
+  @override
+  String get notifChannelName => 'Pengingat Perawatan Barang';
+
+  @override
+  String get notifChannelDesc =>
+      'Pengingat bertahap H-3 persiapan dan Hari-H jadwal perawatan barang.';
+
+  @override
+  String notifPrepTitle(String itemName) {
+    return 'Persiapan H-3: $itemName';
+  }
+
+  @override
+  String notifPrepBodyWithPart(String part) {
+    return '3 hari lagi jadwal perawatan. Siapkan $part!';
+  }
+
+  @override
+  String get notifPrepBodyNoPart =>
+      '3 hari lagi waktunya perawatan. Siapkan jadwal/teknisi dari sekarang.';
+
+  @override
+  String notifDueTitle(String itemName) {
+    return 'Waktunya Rawat: $itemName';
+  }
+
+  @override
+  String notifDueBody(String itemName) {
+    return 'Hari ini jadwal perawatan $itemName. Ketuk \"Selesai Hari Ini\" setelah dikerjakan.';
+  }
+
+  @override
+  String get errDatabaseLoadItems => 'Gagal memuat daftar perawatan barang.';
+
+  @override
+  String get errItemNotFound => 'Data barang tidak ditemukan.';
+
+  @override
+  String get errDatabaseLoadDetail => 'Gagal memuat detail barang.';
+
+  @override
+  String get errDatabaseLoadLogs => 'Gagal memuat riwayat servis.';
+
+  @override
+  String get errDatabaseSaveItem => 'Gagal menyimpan data barang.';
+
+  @override
+  String get errDatabaseDeleteItem => 'Gagal menghapus barang.';
+
+  @override
+  String get errDatabaseComplete => 'Gagal mencatat penyelesaian perawatan.';
+
+  @override
+  String get errDatabaseUndo => 'Gagal membatalkan pencatatan servis.';
+
+  @override
+  String get errDatabaseUpdateNote => 'Gagal memperbarui catatan servis.';
+
+  @override
+  String get errDatabaseUpdateMeter => 'Gagal memperbarui angka meter.';
+
+  @override
+  String get errDatabaseSnooze => 'Gagal menunda pengingat perawatan.';
+
+  @override
+  String get errLogNotFound => 'Riwayat tidak ditemukan.';
+
+  @override
+  String get errShoppingLoad => 'Gagal memuat status daftar belanja.';
+
+  @override
+  String get errShoppingToggle => 'Gagal memperbarui status belanja.';
+
+  @override
+  String errValidMeterBelowLast(String min, String unit) {
+    return 'Angka meter tidak boleh lebih kecil dari servis terakhir ($min $unit).';
+  }
+
+  @override
+  String get errValidNameRequired => 'Nama barang wajib diisi.';
+
+  @override
+  String get errValidIntervalPositive => 'Siklus perawatan harus lebih dari 0.';
+
+  @override
+  String get errValidCurrentMeterBelowLast =>
+      'Angka meter saat ini tidak boleh kurang dari angka saat terakhir dirawat.';
+
+  @override
+  String get errValidSnoozeRange =>
+      'Durasi tunda harus antara 1 sampai 7 hari.';
+
+  @override
+  String get errBackupExport => 'Gagal mengekspor cadangan data JSON.';
+
+  @override
+  String get errBackupEmpty =>
+      'Data JSON kosong. Tempel isi cadangan terlebih dahulu.';
+
+  @override
+  String get errBackupTooLarge =>
+      'Ukuran berkas cadangan melebihi batas aman 5 MB.';
+
+  @override
+  String get errBackupInvalidObject =>
+      'Format JSON tidak dikenali sebagai cadangan RawatRutin.';
+
+  @override
+  String get errBackupWrongApp =>
+      'Cadangan bukan berasal dari aplikasi RawatRutin.';
+
+  @override
+  String get errBackupUnsupportedSchema =>
+      'Struktur cadangan tidak lengkap atau versi skema tidak didukung.';
+
+  @override
+  String get errBackupInvalidEntry =>
+      'Terdapat entri barang tidak valid di dalam JSON.';
+
+  @override
+  String get errBackupCorruptColumns =>
+      'Kolom wajib barang (id/nama/siklus/tanggal) ada yang rusak atau hilang.';
+
+  @override
+  String get errBackupMalformedJson =>
+      'Teks JSON tidak valid. Periksa kembali tanda kurung atau kutip.';
+
+  @override
+  String get errBackupRestoreFailed =>
+      'Gagal memulihkan data. Pastikan teks JSON utuh dan benar.';
 }

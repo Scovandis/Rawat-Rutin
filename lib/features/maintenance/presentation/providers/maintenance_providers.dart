@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
@@ -123,9 +124,9 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
 
     return switch ((allResult, sortedResult)) {
       (Error<List<MaintenanceItem>>(:final failure), _) =>
-        throw Exception(failure.message),
+        throw FailureException(failure),
       (_, Error<List<MaintenanceItem>>(:final failure)) =>
-        throw Exception(failure.message),
+        throw FailureException(failure),
       (
         Success<List<MaintenanceItem>>(data: final allItems),
         Success<List<MaintenanceItem>>(data: final visible),
@@ -269,14 +270,14 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
     return true;
   }
 
-  Future<String?> updateMeter({
+  Future<Failure?> updateMeter({
     required MaintenanceItem item,
     required int newMeter,
   }) async {
     final useCase = ref.read(updateUsageMeterProvider);
     final result = await useCase(item: item, newMeterReading: newMeter);
     return switch (result) {
-      Error<MaintenanceItem>(:final failure) => failure.message,
+      Error<MaintenanceItem>(:final failure) => failure,
       Success<MaintenanceItem>() => () async {
         ref.read(dataRevisionProvider.notifier).bump();
         state = AsyncData(await _loadDashboard());
@@ -285,11 +286,11 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
     };
   }
 
-  Future<String?> saveItem(MaintenanceItem item) async {
+  Future<Failure?> saveItem(MaintenanceItem item) async {
     final useCase = ref.read(saveMaintenanceItemProvider);
     final result = await useCase(item);
     return switch (result) {
-      Error<MaintenanceItem>(:final failure) => failure.message,
+      Error<MaintenanceItem>(:final failure) => failure,
       Success<MaintenanceItem>(:final data) => () async {
         _scope = data.scope;
         ref.read(dataRevisionProvider.notifier).bump();
@@ -299,13 +300,13 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
     };
   }
 
-  Future<String?> deleteItem(String itemId) async {
+  Future<Failure?> deleteItem(String itemId) async {
     final repo = ref.read(maintenanceRepositoryProvider);
     final scheduler = ref.read(reminderSchedulerProvider);
     await scheduler.cancelForItem(itemId);
     final result = await repo.deleteItem(itemId);
     return switch (result) {
-      Error<void>(:final failure) => failure.message,
+      Error<void>(:final failure) => failure,
       Success<void>() => () async {
         state = AsyncData(await _loadDashboard());
         return null;
@@ -313,7 +314,7 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
     };
   }
 
-  Future<String?> snoozeItem({
+  Future<Failure?> snoozeItem({
     required MaintenanceItem item,
     required int days,
   }) async {
@@ -321,7 +322,7 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
     final useCase = ref.read(snoozeMaintenanceReminderProvider);
     final result = await useCase(item: item, now: now, snoozeDays: days);
     return switch (result) {
-      Error<MaintenanceItem>(:final failure) => failure.message,
+      Error<MaintenanceItem>(:final failure) => failure,
       Success<MaintenanceItem>() => () async {
         ref.read(dataRevisionProvider.notifier).bump();
         state = AsyncData(await _loadDashboard());
@@ -365,9 +366,9 @@ final itemDetailProvider = FutureProvider.family<ItemDetailBundle, String>((
 
   return switch ((itemRes, logsRes)) {
     (Error<MaintenanceItem>(:final failure), _) =>
-      throw Exception(failure.message),
+      throw FailureException(failure),
     (_, Error<List<MaintenanceLog>>(:final failure)) =>
-      throw Exception(failure.message),
+      throw FailureException(failure),
     (
       Success<MaintenanceItem>(data: final item),
       Success<List<MaintenanceLog>>(data: final logs),

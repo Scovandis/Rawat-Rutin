@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/rawat_formatters.dart';
 import 'package:rawat/core/constants/spacing_tokens.dart';
+import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
@@ -42,12 +43,13 @@ class DashboardScreen extends ConsumerWidget {
     if (newMeter == null || !context.mounted) {
       return;
     }
+    final l10n = context.l10n;
     final err = await ref
         .read(dashboardNotifierProvider.notifier)
         .updateMeter(item: item, newMeter: newMeter);
     if (err != null && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(err)),
+        SnackBar(content: Text(err.localizedMessage(l10n))),
       );
     }
   }
@@ -90,7 +92,9 @@ class DashboardScreen extends ConsumerWidget {
           error: (error, _) => EmptyStateView(
             icon: Icons.error_outline_rounded,
             title: l10n.loadErrorTitle,
-            description: error.toString(),
+            description: error is FailureException
+                ? error.failure.localizedMessage(l10n)
+                : error.toString(),
             actionLabel: l10n.reloadAction,
             onAction: () =>
                 ref.read(dashboardNotifierProvider.notifier).refresh(),

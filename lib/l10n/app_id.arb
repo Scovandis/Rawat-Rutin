@@ -320,5 +320,69 @@
   "tplToothbrushPart": "Sikat Gigi Soft Baru",
   "tplVitaminName": "Minum Vitamin Harian",
   "tplVitaminSpec": "1 kapsul setelah sarapan pagi",
-  "tplVitaminPart": "Suplemen Vitamin Harian"
+  "tplVitaminPart": "Suplemen Vitamin Harian",
+
+  "notifChannelName": "Pengingat Perawatan Barang",
+  "notifChannelDesc": "Pengingat bertahap H-3 persiapan dan Hari-H jadwal perawatan barang.",
+  "notifPrepTitle": "Persiapan H-3: {itemName}",
+  "@notifPrepTitle": {
+    "placeholders": {
+      "itemName": { "type": "String" }
+    }
+  },
+  "notifPrepBodyWithPart": "3 hari lagi jadwal perawatan. Siapkan {part}!",
+  "@notifPrepBodyWithPart": {
+    "placeholders": {
+      "part": { "type": "String" }
+    }
+  },
+  "notifPrepBodyNoPart": "3 hari lagi waktunya perawatan. Siapkan jadwal/teknisi dari sekarang.",
+  "notifDueTitle": "Waktunya Rawat: {itemName}",
+  "@notifDueTitle": {
+    "placeholders": {
+      "itemName": { "type": "String" }
+    }
+  },
+  "notifDueBody": "Hari ini jadwal perawatan {itemName}. Ketuk \"Selesai Hari Ini\" setelah dikerjakan.",
+  "@notifDueBody": {
+    "placeholders": {
+      "itemName": { "type": "String" }
+    }
+  },
+
+  "errDatabaseLoadItems": "Gagal memuat daftar perawatan barang.",
+  "errItemNotFound": "Data barang tidak ditemukan.",
+  "errDatabaseLoadDetail": "Gagal memuat detail barang.",
+  "errDatabaseLoadLogs": "Gagal memuat riwayat servis.",
+  "errDatabaseSaveItem": "Gagal menyimpan data barang.",
+  "errDatabaseDeleteItem": "Gagal menghapus barang.",
+  "errDatabaseComplete": "Gagal mencatat penyelesaian perawatan.",
+  "errDatabaseUndo": "Gagal membatalkan pencatatan servis.",
+  "errDatabaseUpdateNote": "Gagal memperbarui catatan servis.",
+  "errDatabaseUpdateMeter": "Gagal memperbarui angka meter.",
+  "errDatabaseSnooze": "Gagal menunda pengingat perawatan.",
+  "errLogNotFound": "Riwayat tidak ditemukan.",
+  "errShoppingLoad": "Gagal memuat status daftar belanja.",
+  "errShoppingToggle": "Gagal memperbarui status belanja.",
+  "errValidMeterBelowLast": "Angka meter tidak boleh lebih kecil dari servis terakhir ({min} {unit}).",
+  "@errValidMeterBelowLast": {
+    "placeholders": {
+      "min": { "type": "String" },
+      "unit": { "type": "String" }
+    }
+  },
+  "errValidNameRequired": "Nama barang wajib diisi.",
+  "errValidIntervalPositive": "Siklus perawatan harus lebih dari 0.",
+  "errValidCurrentMeterBelowLast": "Angka meter saat ini tidak boleh kurang dari angka saat terakhir dirawat.",
+  "errValidSnoozeRange": "Durasi tunda harus antara 1 sampai 7 hari.",
+  "errBackupExport": "Gagal mengekspor cadangan data JSON.",
+  "errBackupEmpty": "Data JSON kosong. Tempel isi cadangan terlebih dahulu.",
+  "errBackupTooLarge": "Ukuran berkas cadangan melebihi batas aman 5 MB.",
+  "errBackupInvalidObject": "Format JSON tidak dikenali sebagai cadangan RawatRutin.",
+  "errBackupWrongApp": "Cadangan bukan berasal dari aplikasi RawatRutin.",
+  "errBackupUnsupportedSchema": "Struktur cadangan tidak lengkap atau versi skema tidak didukung.",
+  "errBackupInvalidEntry": "Terdapat entri barang tidak valid di dalam JSON.",
+  "errBackupCorruptColumns": "Kolom wajib barang (id/nama/siklus/tanggal) ada yang rusak atau hilang.",
+  "errBackupMalformedJson": "Teks JSON tidak valid. Periksa kembali tanda kurung atau kutip.",
+  "errBackupRestoreFailed": "Gagal memulihkan data. Pastikan teks JSON utuh dan benar."
 }

@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/repositories/maintenance_repository.dart';
 import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
 import 'package:rawat/features/settings/domain/entities/backup_summary.dart';
@@ -67,9 +71,18 @@ class AppLocaleNotifier extends Notifier<Locale?> {
 
   Future<void> setLocale(Locale? locale) async {
     state = locale;
-    await ref
-        .read(settingsRepositoryProvider)
-        .saveLocaleCode(locale?.languageCode);
+    final langCode = locale?.languageCode;
+    await ref.read(settingsRepositoryProvider).saveLocaleCode(langCode);
+    final scheduler = ref.read(reminderSchedulerProvider);
+    scheduler.setPreferredLanguageCode(langCode);
+    final maintRepo = ref.read(maintenanceRepositoryProvider);
+    unawaited(
+      maintRepo.getAllItems().then((result) async {
+        if (result case Success<List<MaintenanceItem>>(:final data)) {
+          await scheduler.reconcileAll(data);
+        }
+      }),
+    );
   }
 }
 

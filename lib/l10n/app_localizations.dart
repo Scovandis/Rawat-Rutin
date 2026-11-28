@@ -1021,6 +1021,222 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Suplemen Vitamin Harian'**
   String get tplVitaminPart;
+
+  /// No description provided for @notifChannelName.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengingat Perawatan Barang'**
+  String get notifChannelName;
+
+  /// No description provided for @notifChannelDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengingat bertahap H-3 persiapan dan Hari-H jadwal perawatan barang.'**
+  String get notifChannelDesc;
+
+  /// No description provided for @notifPrepTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Persiapan H-3: {itemName}'**
+  String notifPrepTitle(String itemName);
+
+  /// No description provided for @notifPrepBodyWithPart.
+  ///
+  /// In id, this message translates to:
+  /// **'3 hari lagi jadwal perawatan. Siapkan {part}!'**
+  String notifPrepBodyWithPart(String part);
+
+  /// No description provided for @notifPrepBodyNoPart.
+  ///
+  /// In id, this message translates to:
+  /// **'3 hari lagi waktunya perawatan. Siapkan jadwal/teknisi dari sekarang.'**
+  String get notifPrepBodyNoPart;
+
+  /// No description provided for @notifDueTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktunya Rawat: {itemName}'**
+  String notifDueTitle(String itemName);
+
+  /// No description provided for @notifDueBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Hari ini jadwal perawatan {itemName}. Ketuk \"Selesai Hari Ini\" setelah dikerjakan.'**
+  String notifDueBody(String itemName);
+
+  /// No description provided for @errDatabaseLoadItems.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat daftar perawatan barang.'**
+  String get errDatabaseLoadItems;
+
+  /// No description provided for @errItemNotFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Data barang tidak ditemukan.'**
+  String get errItemNotFound;
+
+  /// No description provided for @errDatabaseLoadDetail.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat detail barang.'**
+  String get errDatabaseLoadDetail;
+
+  /// No description provided for @errDatabaseLoadLogs.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat riwayat servis.'**
+  String get errDatabaseLoadLogs;
+
+  /// No description provided for @errDatabaseSaveItem.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menyimpan data barang.'**
+  String get errDatabaseSaveItem;
+
+  /// No description provided for @errDatabaseDeleteItem.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menghapus barang.'**
+  String get errDatabaseDeleteItem;
+
+  /// No description provided for @errDatabaseComplete.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mencatat penyelesaian perawatan.'**
+  String get errDatabaseComplete;
+
+  /// No description provided for @errDatabaseUndo.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membatalkan pencatatan servis.'**
+  String get errDatabaseUndo;
+
+  /// No description provided for @errDatabaseUpdateNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memperbarui catatan servis.'**
+  String get errDatabaseUpdateNote;
+
+  /// No description provided for @errDatabaseUpdateMeter.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memperbarui angka meter.'**
+  String get errDatabaseUpdateMeter;
+
+  /// No description provided for @errDatabaseSnooze.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menunda pengingat perawatan.'**
+  String get errDatabaseSnooze;
+
+  /// No description provided for @errLogNotFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat tidak ditemukan.'**
+  String get errLogNotFound;
+
+  /// No description provided for @errShoppingLoad.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat status daftar belanja.'**
+  String get errShoppingLoad;
+
+  /// No description provided for @errShoppingToggle.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memperbarui status belanja.'**
+  String get errShoppingToggle;
+
+  /// No description provided for @errValidMeterBelowLast.
+  ///
+  /// In id, this message translates to:
+  /// **'Angka meter tidak boleh lebih kecil dari servis terakhir ({min} {unit}).'**
+  String errValidMeterBelowLast(String min, String unit);
+
+  /// No description provided for @errValidNameRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama barang wajib diisi.'**
+  String get errValidNameRequired;
+
+  /// No description provided for @errValidIntervalPositive.
+  ///
+  /// In id, this message translates to:
+  /// **'Siklus perawatan harus lebih dari 0.'**
+  String get errValidIntervalPositive;
+
+  /// No description provided for @errValidCurrentMeterBelowLast.
+  ///
+  /// In id, this message translates to:
+  /// **'Angka meter saat ini tidak boleh kurang dari angka saat terakhir dirawat.'**
+  String get errValidCurrentMeterBelowLast;
+
+  /// No description provided for @errValidSnoozeRange.
+  ///
+  /// In id, this message translates to:
+  /// **'Durasi tunda harus antara 1 sampai 7 hari.'**
+  String get errValidSnoozeRange;
+
+  /// No description provided for @errBackupExport.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengekspor cadangan data JSON.'**
+  String get errBackupExport;
+
+  /// No description provided for @errBackupEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Data JSON kosong. Tempel isi cadangan terlebih dahulu.'**
+  String get errBackupEmpty;
+
+  /// No description provided for @errBackupTooLarge.
+  ///
+  /// In id, this message translates to:
+  /// **'Ukuran berkas cadangan melebihi batas aman 5 MB.'**
+  String get errBackupTooLarge;
+
+  /// No description provided for @errBackupInvalidObject.
+  ///
+  /// In id, this message translates to:
+  /// **'Format JSON tidak dikenali sebagai cadangan RawatRutin.'**
+  String get errBackupInvalidObject;
+
+  /// No description provided for @errBackupWrongApp.
+  ///
+  /// In id, this message translates to:
+  /// **'Cadangan bukan berasal dari aplikasi RawatRutin.'**
+  String get errBackupWrongApp;
+
+  /// No description provided for @errBackupUnsupportedSchema.
+  ///
+  /// In id, this message translates to:
+  /// **'Struktur cadangan tidak lengkap atau versi skema tidak didukung.'**
+  String get errBackupUnsupportedSchema;
+
+  /// No description provided for @errBackupInvalidEntry.
+  ///
+  /// In id, this message translates to:
+  /// **'Terdapat entri barang tidak valid di dalam JSON.'**
+  String get errBackupInvalidEntry;
+
+  /// No description provided for @errBackupCorruptColumns.
+  ///
+  /// In id, this message translates to:
+  /// **'Kolom wajib barang (id/nama/siklus/tanggal) ada yang rusak atau hilang.'**
+  String get errBackupCorruptColumns;
+
+  /// No description provided for @errBackupMalformedJson.
+  ///
+  /// In id, this message translates to:
+  /// **'Teks JSON tidak valid. Periksa kembali tanda kurung atau kutip.'**
+  String get errBackupMalformedJson;
+
+  /// No description provided for @errBackupRestoreFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memulihkan data. Pastikan teks JSON utuh dan benar.'**
+  String get errBackupRestoreFailed;
 }
 
 class _AppLocalizationsDelegate

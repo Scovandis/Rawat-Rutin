@@ -542,4 +542,134 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tplVitaminPart => 'Daily Vitamin Supplement';
+
+  @override
+  String get notifChannelName => 'Maintenance Reminders';
+
+  @override
+  String get notifChannelDesc =>
+      'Staged 3-day preparation and due-day maintenance reminders.';
+
+  @override
+  String notifPrepTitle(String itemName) {
+    return '3-Day Prep: $itemName';
+  }
+
+  @override
+  String notifPrepBodyWithPart(String part) {
+    return 'Maintenance in 3 days. Prepare $part!';
+  }
+
+  @override
+  String get notifPrepBodyNoPart =>
+      'Maintenance is due in 3 days. Prepare your schedule or technician now.';
+
+  @override
+  String notifDueTitle(String itemName) {
+    return 'Time for Maintenance: $itemName';
+  }
+
+  @override
+  String notifDueBody(String itemName) {
+    return 'Today is maintenance day for $itemName. Tap \"Done Today\" once completed.';
+  }
+
+  @override
+  String get errDatabaseLoadItems => 'Failed to load maintenance items.';
+
+  @override
+  String get errItemNotFound => 'Item not found.';
+
+  @override
+  String get errDatabaseLoadDetail => 'Failed to load item details.';
+
+  @override
+  String get errDatabaseLoadLogs => 'Failed to load service history.';
+
+  @override
+  String get errDatabaseSaveItem => 'Failed to save item data.';
+
+  @override
+  String get errDatabaseDeleteItem => 'Failed to delete item.';
+
+  @override
+  String get errDatabaseComplete => 'Failed to record completion.';
+
+  @override
+  String get errDatabaseUndo => 'Failed to undo service record.';
+
+  @override
+  String get errDatabaseUpdateNote => 'Failed to update service note.';
+
+  @override
+  String get errDatabaseUpdateMeter => 'Failed to update meter reading.';
+
+  @override
+  String get errDatabaseSnooze => 'Failed to snooze reminder.';
+
+  @override
+  String get errLogNotFound => 'Service history not found.';
+
+  @override
+  String get errShoppingLoad => 'Failed to load shopping list status.';
+
+  @override
+  String get errShoppingToggle => 'Failed to update shopping item status.';
+
+  @override
+  String errValidMeterBelowLast(String min, String unit) {
+    return 'Meter reading cannot be lower than the last service ($min $unit).';
+  }
+
+  @override
+  String get errValidNameRequired => 'Item name is required.';
+
+  @override
+  String get errValidIntervalPositive =>
+      'Maintenance cycle must be greater than 0.';
+
+  @override
+  String get errValidCurrentMeterBelowLast =>
+      'Current meter cannot be lower than the last serviced reading.';
+
+  @override
+  String get errValidSnoozeRange =>
+      'Snooze duration must be between 1 and 7 days.';
+
+  @override
+  String get errBackupExport => 'Failed to export JSON backup.';
+
+  @override
+  String get errBackupEmpty =>
+      'JSON payload is empty. Please paste your backup text first.';
+
+  @override
+  String get errBackupTooLarge => 'Backup payload exceeds the safe 5 MB limit.';
+
+  @override
+  String get errBackupInvalidObject =>
+      'JSON format is not recognized as a RawatRutin backup.';
+
+  @override
+  String get errBackupWrongApp => 'Backup does not belong to RawatRutin.';
+
+  @override
+  String get errBackupUnsupportedSchema =>
+      'Incomplete backup structure or unsupported schema version.';
+
+  @override
+  String get errBackupInvalidEntry =>
+      'Invalid item entry found inside JSON backup.';
+
+  @override
+  String get errBackupCorruptColumns =>
+      'Required item fields (id/name/cycle/date) are missing or corrupted.';
+
+  @override
+  String get errBackupMalformedJson =>
+      'Malformed JSON text. Please check brackets or quotes.';
+
+  @override
+  String get errBackupRestoreFailed =>
+      'Failed to restore data. Ensure the JSON payload is complete and valid.';
 }

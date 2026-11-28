@@ -22,7 +22,11 @@ class ShoppingRepositoryImpl implements ShoppingRepository {
       return Success(ids);
     } on Object catch (e) {
       return Error(
-        DatabaseFailure('Gagal memuat status daftar belanja.', cause: e),
+        DatabaseFailure(
+          'Gagal memuat status daftar belanja.',
+          cause: e,
+          code: FailureCode.shoppingLoad,
+        ),
       );
     }
   }
@@ -44,7 +48,11 @@ class ShoppingRepositoryImpl implements ShoppingRepository {
       return const Success(null);
     } on Object catch (e) {
       return Error(
-        DatabaseFailure('Gagal memperbarui status belanja.', cause: e),
+        DatabaseFailure(
+          'Gagal memperbarui status belanja.',
+          cause: e,
+          code: FailureCode.shoppingToggle,
+        ),
       );
     }
   }

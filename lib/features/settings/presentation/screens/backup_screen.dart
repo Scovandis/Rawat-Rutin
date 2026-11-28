@@ -41,7 +41,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       switch (res) {
         case Error<(String, BackupSummary)>(:final failure):
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(failure.message)),
+            SnackBar(content: Text(failure.localizedMessage(l10n))),
           );
         case Success<(String, BackupSummary)>(:final data):
           setState(() {
@@ -93,7 +93,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       switch (res) {
         case Error<BackupSummary>(:final failure):
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(failure.message)),
+            SnackBar(content: Text(failure.localizedMessage(l10n))),
           );
         case Success<BackupSummary>(:final data):
           ref.read(dataRevisionProvider.notifier).bump();

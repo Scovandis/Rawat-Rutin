@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/core/error/result.dart';
+import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/services/notification_service.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
@@ -195,6 +197,53 @@ void main() {
         expect(
           weeklyAquarium.needsSparePartPurchase(today.add(const Duration(days: 4))),
           isTrue,
+        );
+      },
+    );
+
+    test(
+      'Notifikasi dan Failure terlokalisasi konsisten ke bahasa Indonesia & Inggris',
+      () {
+        final item = MaintenanceItem(
+          id: 'notif_1',
+          name: 'Cuci AC',
+          category: MaintenanceCategory.homeElectronics,
+          scope: MaintenanceScope.personal,
+          triggerType: TriggerType.time,
+          intervalValue: 90,
+          unitLabel: 'hari',
+          lastCompletedAt: DateTime(2026, 11, 1),
+          sparePartName: 'Filter HEPA',
+        );
+
+        final idL10n = LocalNotificationServiceImpl.resolveLocalizations('id');
+        final enL10n = LocalNotificationServiceImpl.resolveLocalizations('en');
+
+        final idNotif = LocalNotificationServiceImpl.buildNotificationContent(
+          item,
+          idL10n,
+        );
+        final enNotif = LocalNotificationServiceImpl.buildNotificationContent(
+          item,
+          enL10n,
+        );
+
+        expect(idNotif.prep.title, 'Persiapan H-3: Cuci AC');
+        expect(enNotif.prep.title, '3-Day Prep: Cuci AC');
+        expect(enNotif.due.title, 'Time for Maintenance: Cuci AC');
+
+        const failure = ValidationFailure(
+          'fallback',
+          code: FailureCode.validMeterBelowLast,
+          params: <String, String>{'min': '12000', 'unit': 'km'},
+        );
+        expect(
+          failure.localizedMessage(idL10n),
+          contains('12000 km'),
+        );
+        expect(
+          failure.localizedMessage(enL10n),
+          'Meter reading cannot be lower than the last service (12000 km).',
         );
       },
     );

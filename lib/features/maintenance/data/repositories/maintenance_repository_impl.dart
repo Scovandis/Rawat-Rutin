@@ -21,7 +21,11 @@ class MaintenanceRepositoryImpl implements MaintenanceRepository {
       );
     } on Object catch (e) {
       return Error(
-        DatabaseFailure('Gagal memuat daftar perawatan barang.', cause: e),
+        DatabaseFailure(
+          'Gagal memuat daftar perawatan barang.',
+          cause: e,
+          code: FailureCode.databaseLoadItems,
+        ),
       );
     }
   }
@@ -32,13 +36,20 @@ class MaintenanceRepositoryImpl implements MaintenanceRepository {
       final model = await _localDataSource.fetchItemById(id);
       if (model == null) {
         return const Error(
-          DatabaseFailure('Data barang tidak ditemukan.'),
+          DatabaseFailure(
+            'Data barang tidak ditemukan.',
+            code: FailureCode.itemNotFound,
+          ),
         );
       }
       return Success(model.toEntity());
     } on Object catch (e) {
       return Error(
-        DatabaseFailure('Gagal memuat detail barang.', cause: e),
+        DatabaseFailure(
+          'Gagal memuat detail barang.',
+          cause: e,
+          code: FailureCode.databaseLoadDetail,
+        ),
       );
     }
   }
@@ -52,7 +63,11 @@ class MaintenanceRepositoryImpl implements MaintenanceRepository {
       );
     } on Object catch (e) {
       return Error(
-        DatabaseFailure('Gagal memuat riwayat servis.', cause: e),
+        DatabaseFailure(
+          'Gagal memuat riwayat servis.',
+          cause: e,
+          code: FailureCode.databaseLoadLogs,
+        ),
       );
     }
   }
@@ -65,7 +80,11 @@ class MaintenanceRepositoryImpl implements MaintenanceRepository {
       return Success(item);
     } on Object catch (e) {
       return Error(
-        DatabaseFailure('Gagal menyimpan data barang.', cause: e),
+        DatabaseFailure(
+          'Gagal menyimpan data barang.',
+          cause: e,
+          code: FailureCode.databaseSaveItem,
+        ),
       );
     }
   }
@@ -77,7 +96,11 @@ class MaintenanceRepositoryImpl implements MaintenanceRepository {
       return const Success(null);
     } on Object catch (e) {
       return Error(
-        DatabaseFailure('Gagal menghapus barang.', cause: e),
+        DatabaseFailure(
+          'Gagal menghapus barang.',
+          cause: e,
+          code: FailureCode.databaseDeleteItem,
+        ),
       );
     }
   }
@@ -99,7 +122,11 @@ class MaintenanceRepositoryImpl implements MaintenanceRepository {
       return Success((itemModel.toEntity(), logModel.toEntity()));
     } on Object catch (e) {
       return Error(
-        DatabaseFailure('Gagal mencatat penyelesaian perawatan.', cause: e),
+        DatabaseFailure(
+          'Gagal mencatat penyelesaian perawatan.',
+          cause: e,
+          code: FailureCode.databaseComplete,
+        ),
       );
     }
   }
@@ -113,7 +140,11 @@ class MaintenanceRepositoryImpl implements MaintenanceRepository {
       return Success(restored.toEntity());
     } on Object catch (e) {
       return Error(
-        DatabaseFailure('Gagal membatalkan pencatatan servis.', cause: e),
+        DatabaseFailure(
+          'Gagal membatalkan pencatatan servis.',
+          cause: e,
+          code: FailureCode.databaseUndo,
+        ),
       );
     }
   }
@@ -131,7 +162,11 @@ class MaintenanceRepositoryImpl implements MaintenanceRepository {
       return Success(updated.toEntity());
     } on Object catch (e) {
       return Error(
-        DatabaseFailure('Gagal memperbarui catatan servis.', cause: e),
+        DatabaseFailure(
+          'Gagal memperbarui catatan servis.',
+          cause: e,
+          code: FailureCode.databaseUpdateNote,
+        ),
       );
     }
   }
@@ -149,7 +184,11 @@ class MaintenanceRepositoryImpl implements MaintenanceRepository {
       return Success(updated.toEntity());
     } on Object catch (e) {
       return Error(
-        DatabaseFailure('Gagal memperbarui angka meter.', cause: e),
+        DatabaseFailure(
+          'Gagal memperbarui angka meter.',
+          cause: e,
+          code: FailureCode.databaseUpdateMeter,
+        ),
       );
     }
   }
@@ -167,7 +206,11 @@ class MaintenanceRepositoryImpl implements MaintenanceRepository {
       return Success(updated.toEntity());
     } on Object catch (e) {
       return Error(
-        DatabaseFailure('Gagal menunda pengingat perawatan.', cause: e),
+        DatabaseFailure(
+          'Gagal menunda pengingat perawatan.',
+          cause: e,
+          code: FailureCode.databaseSnooze,
+        ),
       );
     }
   }

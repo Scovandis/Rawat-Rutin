@@ -54,7 +54,11 @@ class BackupRepositoryImpl implements BackupRepository {
       return Success((jsonString, summary));
     } on Object catch (e) {
       return Error(
-        BackupFailure('Gagal mengekspor cadangan data JSON.', cause: e),
+        BackupFailure(
+          'Gagal mengekspor cadangan data JSON.',
+          cause: e,
+          code: FailureCode.backupExport,
+        ),
       );
     }
   }
@@ -67,13 +71,17 @@ class BackupRepositoryImpl implements BackupRepository {
         return const Error(
           BackupFailure(
             'Data JSON kosong. Tempel isi cadangan terlebih dahulu.',
+            code: FailureCode.backupEmpty,
           ),
         );
       }
 
       if (utf8.encode(trimmed).length > _maxPayloadBytes) {
         return const Error(
-          BackupFailure('Ukuran berkas cadangan melebihi batas aman 5 MB.'),
+          BackupFailure(
+            'Ukuran berkas cadangan melebihi batas aman 5 MB.',
+            code: FailureCode.backupTooLarge,
+          ),
         );
       }
 
@@ -84,6 +92,7 @@ class BackupRepositoryImpl implements BackupRepository {
         return const Error(
           BackupFailure(
             'Format JSON tidak dikenali sebagai cadangan RawatRutin.',
+            code: FailureCode.backupInvalidObject,
           ),
         );
       }
@@ -91,7 +100,10 @@ class BackupRepositoryImpl implements BackupRepository {
       final appTag = decoded['app'];
       if (appTag != null && appTag != 'RawatRutin') {
         return const Error(
-          BackupFailure('Cadangan bukan berasal dari aplikasi RawatRutin.'),
+          BackupFailure(
+            'Cadangan bukan berasal dari aplikasi RawatRutin.',
+            code: FailureCode.backupWrongApp,
+          ),
         );
       }
 
@@ -106,6 +118,7 @@ class BackupRepositoryImpl implements BackupRepository {
         return const Error(
           BackupFailure(
             'Struktur cadangan tidak lengkap atau versi skema tidak didukung.',
+            code: FailureCode.backupUnsupportedSchema,
           ),
         );
       }
@@ -116,7 +129,10 @@ class BackupRepositoryImpl implements BackupRepository {
       for (final entry in rawItems) {
         if (entry is! Map<String, Object?>) {
           return const Error(
-            BackupFailure('Terdapat entri barang tidak valid di dalam JSON.'),
+            BackupFailure(
+              'Terdapat entri barang tidak valid di dalam JSON.',
+              code: FailureCode.backupInvalidEntry,
+            ),
           );
         }
         final model = _parseItemModel(entry);
@@ -124,6 +140,7 @@ class BackupRepositoryImpl implements BackupRepository {
           return const Error(
             BackupFailure(
               'Kolom wajib barang (id/nama/siklus/tanggal) ada yang rusak atau hilang.',
+              code: FailureCode.backupCorruptColumns,
             ),
           );
         }
@@ -245,6 +262,7 @@ class BackupRepositoryImpl implements BackupRepository {
         BackupFailure(
           'Teks JSON tidak valid. Periksa kembali tanda kurung atau kutip.',
           cause: e,
+          code: FailureCode.backupMalformedJson,
         ),
       );
     } on Object catch (e) {
@@ -252,6 +270,7 @@ class BackupRepositoryImpl implements BackupRepository {
         BackupFailure(
           'Gagal memulihkan data. Pastikan teks JSON utuh dan benar.',
           cause: e,
+          code: FailureCode.backupRestoreFailed,
         ),
       );
     }

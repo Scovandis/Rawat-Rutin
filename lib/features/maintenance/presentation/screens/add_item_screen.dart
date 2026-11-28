@@ -181,7 +181,9 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
     setState(() => _isSaving = false);
 
     if (err != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(err.localizedMessage(context.l10n))),
+      );
       return;
     }
     widget.onSaved();

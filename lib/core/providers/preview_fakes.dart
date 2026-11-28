@@ -99,7 +99,12 @@ class InMemoryMaintenanceRepository implements MaintenanceRepository {
   Future<Result<MaintenanceItem>> getItemById(String id) async {
     final index = _items.indexWhere((e) => e.id == id);
     if (index == -1) {
-      return const Error(DatabaseFailure('Barang tidak ditemukan.'));
+      return const Error(
+      DatabaseFailure(
+        'Barang tidak ditemukan.',
+        code: FailureCode.itemNotFound,
+      ),
+    );
     }
     return Success(_items[index]);
   }
@@ -138,7 +143,12 @@ class InMemoryMaintenanceRepository implements MaintenanceRepository {
   }) async {
     final index = _items.indexWhere((e) => e.id == itemId);
     if (index == -1) {
-      return const Error(DatabaseFailure('Barang tidak ditemukan.'));
+      return const Error(
+      DatabaseFailure(
+        'Barang tidak ditemukan.',
+        code: FailureCode.itemNotFound,
+      ),
+    );
     }
     final old = _items[index];
     final resolvedMeter = meterReading ?? old.currentMeter;
@@ -168,7 +178,12 @@ class InMemoryMaintenanceRepository implements MaintenanceRepository {
   Future<Result<MaintenanceItem>> undoCompletion(MaintenanceLog log) async {
     final index = _items.indexWhere((e) => e.id == log.itemId);
     if (index == -1) {
-      return const Error(DatabaseFailure('Barang tidak ditemukan.'));
+      return const Error(
+      DatabaseFailure(
+        'Barang tidak ditemukan.',
+        code: FailureCode.itemNotFound,
+      ),
+    );
     }
     final current = _items[index];
     final restored = current.copyWith(
@@ -187,7 +202,12 @@ class InMemoryMaintenanceRepository implements MaintenanceRepository {
   }) async {
     final index = _logs.indexWhere((l) => l.id == logId);
     if (index == -1) {
-      return const Error(DatabaseFailure('Riwayat tidak ditemukan.'));
+      return const Error(
+        DatabaseFailure(
+          'Riwayat tidak ditemukan.',
+          code: FailureCode.logNotFound,
+        ),
+      );
     }
     final updated = _logs[index].copyWith(note: note);
     _logs[index] = updated;
@@ -201,7 +221,12 @@ class InMemoryMaintenanceRepository implements MaintenanceRepository {
   }) async {
     final index = _items.indexWhere((e) => e.id == itemId);
     if (index == -1) {
-      return const Error(DatabaseFailure('Barang tidak ditemukan.'));
+      return const Error(
+      DatabaseFailure(
+        'Barang tidak ditemukan.',
+        code: FailureCode.itemNotFound,
+      ),
+    );
     }
     final updated = _items[index].copyWith(currentMeter: currentMeter);
     _items[index] = updated;
@@ -215,7 +240,12 @@ class InMemoryMaintenanceRepository implements MaintenanceRepository {
   }) async {
     final index = _items.indexWhere((e) => e.id == itemId);
     if (index == -1) {
-      return const Error(DatabaseFailure('Barang tidak ditemukan.'));
+      return const Error(
+      DatabaseFailure(
+        'Barang tidak ditemukan.',
+        code: FailureCode.itemNotFound,
+      ),
+    );
     }
     final updated = _items[index].copyWith(snoozedUntil: snoozedUntil);
     _items[index] = updated;
@@ -225,6 +255,9 @@ class InMemoryMaintenanceRepository implements MaintenanceRepository {
 
 class InMemoryReminderScheduler implements MaintenanceReminderScheduler {
   const InMemoryReminderScheduler();
+
+  @override
+  void setPreferredLanguageCode(String? languageCode) {}
 
   @override
   Future<void> cancelForItem(String itemId) async {}

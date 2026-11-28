@@ -44,6 +44,7 @@ Future<void> main() async {
     'id' || 'en' => Locale(savedLocaleCode!),
     _ => null,
   };
+  notificationService.setPreferredLanguageCode(initialLocale?.languageCode);
 
   // Rekonsiliasi pengingat aktif secara non-blocking setelah frame pertama
   // agar tahan terhadap OEM task killer (OneUI / HyperOS) maupun reboot.

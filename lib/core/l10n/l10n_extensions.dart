@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart' as cui;
 import 'package:flutter_localizations/flutter_localizations.dart' as fl_l10n;
 import 'package:material_ui/material_ui.dart';
+import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/features/maintenance/domain/entities/item_template.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/l10n/app_localizations.dart';
@@ -78,4 +79,43 @@ extension ItemTemplateL10n on ItemTemplate {
 
   String localizedUnit(AppLocalizations l10n) =>
       triggerType == TriggerType.time ? l10n.unitDays : unitLabel;
+}
+
+extension FailureL10n on Failure {
+  String localizedMessage(AppLocalizations l10n) => switch (code) {
+        FailureCode.databaseLoadItems => l10n.errDatabaseLoadItems,
+        FailureCode.itemNotFound => l10n.errItemNotFound,
+        FailureCode.databaseLoadDetail => l10n.errDatabaseLoadDetail,
+        FailureCode.databaseLoadLogs => l10n.errDatabaseLoadLogs,
+        FailureCode.databaseSaveItem => l10n.errDatabaseSaveItem,
+        FailureCode.databaseDeleteItem => l10n.errDatabaseDeleteItem,
+        FailureCode.databaseComplete => l10n.errDatabaseComplete,
+        FailureCode.databaseUndo => l10n.errDatabaseUndo,
+        FailureCode.databaseUpdateNote => l10n.errDatabaseUpdateNote,
+        FailureCode.databaseUpdateMeter => l10n.errDatabaseUpdateMeter,
+        FailureCode.databaseSnooze => l10n.errDatabaseSnooze,
+        FailureCode.logNotFound => l10n.errLogNotFound,
+        FailureCode.shoppingLoad => l10n.errShoppingLoad,
+        FailureCode.shoppingToggle => l10n.errShoppingToggle,
+        FailureCode.validMeterBelowLast => l10n.errValidMeterBelowLast(
+            params['min'] ?? '0',
+            params['unit'] == 'hari' ? l10n.unitDays : (params['unit'] ?? ''),
+          ),
+        FailureCode.validNameRequired => l10n.errValidNameRequired,
+        FailureCode.validIntervalPositive => l10n.errValidIntervalPositive,
+        FailureCode.validCurrentMeterBelowLast =>
+          l10n.errValidCurrentMeterBelowLast,
+        FailureCode.validSnoozeRange => l10n.errValidSnoozeRange,
+        FailureCode.backupExport => l10n.errBackupExport,
+        FailureCode.backupEmpty => l10n.errBackupEmpty,
+        FailureCode.backupTooLarge => l10n.errBackupTooLarge,
+        FailureCode.backupInvalidObject => l10n.errBackupInvalidObject,
+        FailureCode.backupWrongApp => l10n.errBackupWrongApp,
+        FailureCode.backupUnsupportedSchema => l10n.errBackupUnsupportedSchema,
+        FailureCode.backupInvalidEntry => l10n.errBackupInvalidEntry,
+        FailureCode.backupCorruptColumns => l10n.errBackupCorruptColumns,
+        FailureCode.backupMalformedJson => l10n.errBackupMalformedJson,
+        FailureCode.backupRestoreFailed => l10n.errBackupRestoreFailed,
+        null => message,
+      };
 }

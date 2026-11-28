@@ -1,14 +1,20 @@
+import 'dart:ui';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
+import 'package:rawat/l10n/app_localizations.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 /// Scheduler tanpa efek samping untuk pengujian Unit/Widget Test & Widget Preview.
 class NoopReminderScheduler implements MaintenanceReminderScheduler {
   const NoopReminderScheduler();
+
+  @override
+  void setPreferredLanguageCode(String? languageCode) {}
 
   @override
   Future<void> scheduleForItem(MaintenanceItem item) async {}
@@ -28,6 +34,39 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
   bool _permissionRequested = false;
+  String? _preferredLanguageCode;
+
+  @override
+  void setPreferredLanguageCode(String? languageCode) {
+    _preferredLanguageCode = languageCode;
+  }
+
+  /// Resolves localized notification strings outside widget trees.
+  static AppLocalizations resolveLocalizations(String? overrideLanguageCode) {
+    final code = overrideLanguageCode?.isNotEmpty == true
+        ? overrideLanguageCode!
+        : PlatformDispatcher.instance.locale.languageCode;
+    final matched = AppLocalizations.supportedLocales.any(
+      (l) => l.languageCode == code,
+    );
+    return lookupAppLocalizations(Locale(matched ? code : 'id'));
+  }
+
+  /// Builds localized H-3 prep and due-day notification copy for an item.
+  static ({({String title, String body}) prep, ({String title, String body}) due})
+      buildNotificationContent(MaintenanceItem item, AppLocalizations l10n) {
+    final prepBody = item.sparePartName != null &&
+            item.sparePartName!.trim().isNotEmpty
+        ? l10n.notifPrepBodyWithPart(item.sparePartName!)
+        : l10n.notifPrepBodyNoPart;
+    return (
+      prep: (title: l10n.notifPrepTitle(item.name), body: prepBody),
+      due: (
+        title: l10n.notifDueTitle(item.name),
+        body: l10n.notifDueBody(item.name),
+      ),
+    );
+  }
 
   Future<void> ensureInitialized() async {
     if (_initialized) {
@@ -130,16 +169,18 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
     final dueMorning = DateTime(due.year, due.month, due.day, 8, 30);
     final prepMorning = dueMorning.subtract(const Duration(days: 3));
 
-    const details = NotificationDetails(
+    final l10n = resolveLocalizations(_preferredLanguageCode);
+    final content = buildNotificationContent(item, l10n);
+
+    final details = NotificationDetails(
       android: AndroidNotificationDetails(
         'rawat_maintenance_channel',
-        'Pengingat Perawatan Barang',
-        channelDescription:
-            'Pengingat bertahap H-3 persiapan dan Hari-H jadwal perawatan barang.',
+        l10n.notifChannelName,
+        channelDescription: l10n.notifChannelDesc,
         importance: Importance.high,
         priority: Priority.high,
       ),
-      iOS: DarwinNotificationDetails(),
+      iOS: const DarwinNotificationDetails(),
     );
 
     final baseId = deterministicBaseId(item.id);
@@ -149,10 +190,8 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
       if (prepMorning.isAfter(now) && item.intervalValue >= 5) {
         await _plugin.zonedSchedule(
           id: baseId * 2,
-          title: 'Persiapan H-3: ${item.name}',
-          body: item.sparePartName != null
-              ? '3 hari lagi jadwal perawatan. Siapkan ${item.sparePartName}!'
-              : '3 hari lagi waktunya perawatan. Siapkan jadwal/teknisi dari sekarang.',
+          title: content.prep.title,
+          body: content.prep.body,
           scheduledDate: toSafeUtcSchedule(prepMorning),
           notificationDetails: details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -163,9 +202,8 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
       if (dueMorning.isAfter(now)) {
         await _plugin.zonedSchedule(
           id: baseId * 2 + 1,
-          title: 'Waktunya Rawat: ${item.name}',
-          body:
-              'Hari ini jadwal perawatan ${item.name}. Ketuk "Selesai Hari Ini" setelah dikerjakan.',
+          title: content.due.title,
+          body: content.due.body,
           scheduledDate: toSafeUtcSchedule(dueMorning),
           notificationDetails: details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

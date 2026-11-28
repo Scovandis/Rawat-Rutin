@@ -7,6 +7,7 @@ import 'package:rawat/features/maintenance/domain/repositories/maintenance_repos
 
 /// Kontrak pengingat lintas-platform di level domain (bebas ketergantungan plugin UI/OS).
 abstract interface class MaintenanceReminderScheduler {
+  void setPreferredLanguageCode(String? languageCode);
   Future<void> scheduleForItem(MaintenanceItem item);
   Future<void> cancelForItem(String itemId);
   Future<void> reconcileAll(List<MaintenanceItem> items);
@@ -109,6 +110,11 @@ class UpdateUsageMeter {
       return Error(
         ValidationFailure(
           'Angka meter tidak boleh lebih kecil dari servis terakhir (${item.lastCompletedMeter} ${item.unitLabel}).',
+          code: FailureCode.validMeterBelowLast,
+          params: <String, String>{
+            'min': '${item.lastCompletedMeter}',
+            'unit': item.unitLabel,
+          },
         ),
       );
     }
@@ -131,11 +137,19 @@ class SaveMaintenanceItem {
   Future<Result<MaintenanceItem>> call(MaintenanceItem item) async {
     final trimmedName = item.name.trim();
     if (trimmedName.isEmpty) {
-      return const Error(ValidationFailure('Nama barang wajib diisi.'));
+      return const Error(
+        ValidationFailure(
+          'Nama barang wajib diisi.',
+          code: FailureCode.validNameRequired,
+        ),
+      );
     }
     if (item.intervalValue <= 0) {
       return const Error(
-        ValidationFailure('Siklus perawatan harus lebih dari 0.'),
+        ValidationFailure(
+          'Siklus perawatan harus lebih dari 0.',
+          code: FailureCode.validIntervalPositive,
+        ),
       );
     }
     if (item.triggerType == TriggerType.usage &&
@@ -143,6 +157,7 @@ class SaveMaintenanceItem {
       return const Error(
         ValidationFailure(
           'Angka meter saat ini tidak boleh kurang dari angka saat terakhir dirawat.',
+          code: FailureCode.validCurrentMeterBelowLast,
         ),
       );
     }
@@ -177,7 +192,10 @@ class SnoozeMaintenanceReminder {
   }) async {
     if (snoozeDays < 1 || snoozeDays > 7) {
       return const Error(
-        ValidationFailure('Durasi tunda harus antara 1 sampai 7 hari.'),
+        ValidationFailure(
+          'Durasi tunda harus antara 1 sampai 7 hari.',
+          code: FailureCode.validSnoozeRange,
+        ),
       );
     }
     final base = item.effectiveDueDate.isAfter(now) ? item.effectiveDueDate : now;
