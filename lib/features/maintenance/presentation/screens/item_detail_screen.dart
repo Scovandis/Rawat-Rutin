@@ -132,6 +132,11 @@ class ItemDetailScreen extends ConsumerWidget {
         final item = bundle.item;
         final now = bundle.referenceDate;
         final ratio = item.healthRatio(now);
+        final isBusy = ref.watch(
+          dashboardNotifierProvider.select(
+            (s) => s.value?.busyItemIds.contains(item.id) ?? false,
+          ),
+        );
 
         return Scaffold(
           appBar: AppBar(
@@ -139,12 +144,12 @@ class ItemDetailScreen extends ConsumerWidget {
             actions: [
               IconButton(
                 tooltip: 'Edit Barang',
-                onPressed: () => onEditItem(item),
+                onPressed: isBusy ? null : () => onEditItem(item),
                 icon: const Icon(Icons.edit_outlined),
               ),
               IconButton(
                 tooltip: 'Hapus Barang',
-                onPressed: () => _confirmDelete(context, ref, item),
+                onPressed: isBusy ? null : () => _confirmDelete(context, ref, item),
                 icon: const Icon(Icons.delete_outline_rounded),
               ),
             ],
@@ -153,7 +158,9 @@ class ItemDetailScreen extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: FilledButton.icon(
-                onPressed: () => _recordServiceWithNote(context, ref, item),
+                onPressed: isBusy
+                    ? null
+                    : () => _recordServiceWithNote(context, ref, item),
                 icon: const Icon(Icons.check_circle_outline_rounded),
                 label: const Text('Catat Perawatan & Reset 100%'),
               ),
@@ -210,12 +217,16 @@ class ItemDetailScreen extends ConsumerWidget {
                           runSpacing: AppSpacing.xs,
                           children: [
                             OutlinedButton.icon(
-                              onPressed: () => _snooze(context, ref, item, 1),
+                              onPressed: isBusy
+                                  ? null
+                                  : () => _snooze(context, ref, item, 1),
                               icon: const Icon(Icons.snooze_rounded, size: 17),
                               label: const Text('Tunda 1 Hari'),
                             ),
                             OutlinedButton.icon(
-                              onPressed: () => _snooze(context, ref, item, 3),
+                              onPressed: isBusy
+                                  ? null
+                                  : () => _snooze(context, ref, item, 3),
                               icon: const Icon(Icons.snooze_rounded, size: 17),
                               label: const Text('Tunda 3 Hari'),
                             ),
@@ -223,17 +234,28 @@ class ItemDetailScreen extends ConsumerWidget {
                         )
                       else
                         OutlinedButton.icon(
-                          onPressed: () async {
-                            final nextMeter = await showUpdateMeterSheet(
-                              context,
-                              item: item,
-                            );
-                            if (nextMeter != null) {
-                              await ref
-                                  .read(dashboardNotifierProvider.notifier)
-                                  .updateMeter(item: item, newMeter: nextMeter);
-                            }
-                          },
+                          onPressed: isBusy
+                              ? null
+                              : () async {
+                                  final nextMeter = await showUpdateMeterSheet(
+                                    context,
+                                    item: item,
+                                  );
+                                  if (nextMeter == null || !context.mounted) {
+                                    return;
+                                  }
+                                  final err = await ref
+                                      .read(dashboardNotifierProvider.notifier)
+                                      .updateMeter(
+                                        item: item,
+                                        newMeter: nextMeter,
+                                      );
+                                  if (err != null && context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(err)),
+                                    );
+                                  }
+                                },
                           icon: const Icon(Icons.speed_rounded, size: 18),
                           label: Text(
                             'Perbarui Angka (${RawatFormatters.number(item.currentMeter)} ${item.unitLabel})',
@@ -321,10 +343,18 @@ class ItemDetailScreen extends ConsumerWidget {
                         itemName: item.name,
                         initialNote: log.note,
                       );
-                      if (updatedNote != null) {
-                        await ref
-                            .read(dashboardNotifierProvider.notifier)
-                            .saveLogNote(logId: log.id, note: updatedNote);
+                      if (updatedNote == null || !context.mounted) {
+                        return;
+                      }
+                      final saved = await ref
+                          .read(dashboardNotifierProvider.notifier)
+                          .saveLogNote(logId: log.id, note: updatedNote);
+                      if (!saved && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Gagal menyimpan catatan servis.'),
+                          ),
+                        );
                       }
                     },
                   ),

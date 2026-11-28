@@ -101,10 +101,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: 'edit',
             name: AppRoutes.editItem,
             builder: (context, state) {
-              final item = state.extra as MaintenanceItem?;
-              return AddItemScreen(
-                existingItem: item,
-                onSaved: () => context.pop(),
+              final extraItem = state.extra as MaintenanceItem?;
+              if (extraItem != null) {
+                return AddItemScreen(
+                  existingItem: extraItem,
+                  onSaved: () => context.pop(),
+                );
+              }
+              final itemId = state.pathParameters['id'];
+              return Consumer(
+                builder: (context, ref, _) {
+                  final items = ref.read(dashboardNotifierProvider).value?.allItems;
+                  final resolved = items
+                      ?.where((e) => e.id == itemId)
+                      .firstOrNull;
+                  return AddItemScreen(
+                    existingItem: resolved,
+                    onSaved: () => context.pop(),
+                  );
+                },
               );
             },
           ),

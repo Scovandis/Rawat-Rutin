@@ -114,12 +114,18 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) {
+    if (_isSaving || !_formKey.currentState!.validate()) {
+      return;
+    }
+    final interval = int.tryParse(_intervalCtrl.text.trim());
+    if (interval == null || interval <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Interval siklus harus berupa angka > 0.')),
+      );
       return;
     }
     setState(() => _isSaving = true);
 
-    final interval = int.parse(_intervalCtrl.text.trim());
     final lastMeter = _triggerType == TriggerType.usage
         ? (int.tryParse(_lastMeterCtrl.text.trim()) ?? 0)
         : 0;
@@ -276,7 +282,10 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                       ],
                       selected: <TriggerType>{_triggerType},
                       onSelectionChanged: (selection) {
-                        final next = selection.first;
+                        final next = selection.firstOrNull;
+                        if (next == null) {
+                          return;
+                        }
                         setState(() {
                           _triggerType = next;
                           if (next == TriggerType.time) {
@@ -431,8 +440,12 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                         ),
                       ],
                       selected: <MaintenanceScope>{_scope},
-                      onSelectionChanged: (s) =>
-                          setState(() => _scope = s.first),
+                      onSelectionChanged: (s) {
+                        final next = s.firstOrNull;
+                        if (next != null) {
+                          setState(() => _scope = next);
+                        }
+                      },
                     ),
                     if (_scope == MaintenanceScope.household) ...[
                       const SizedBox(height: AppSpacing.sm),

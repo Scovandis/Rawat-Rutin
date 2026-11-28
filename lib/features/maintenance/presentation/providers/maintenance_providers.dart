@@ -28,6 +28,7 @@ class DashboardState extends Equatable {
     this.selectedCategory,
     this.recentCompletion,
     this.actionErrorMessage,
+    this.busyItemIds = const <String>{},
   });
 
   final List<MaintenanceItem> visibleItems;
@@ -37,6 +38,7 @@ class DashboardState extends Equatable {
   final DateTime referenceDate;
   final RecentCompletionToast? recentCompletion;
   final String? actionErrorMessage;
+  final Set<String> busyItemIds;
 
   int get urgentCountInScope => allItems
       .where(
@@ -60,6 +62,7 @@ class DashboardState extends Equatable {
     bool clearRecentCompletion = false,
     String? actionErrorMessage,
     bool clearError = false,
+    Set<String>? busyItemIds,
   }) {
     return DashboardState(
       visibleItems: visibleItems ?? this.visibleItems,
@@ -75,6 +78,7 @@ class DashboardState extends Equatable {
       actionErrorMessage: clearError
           ? null
           : (actionErrorMessage ?? this.actionErrorMessage),
+      busyItemIds: busyItemIds ?? this.busyItemIds,
     );
   }
 
@@ -87,12 +91,14 @@ class DashboardState extends Equatable {
         referenceDate,
         recentCompletion,
         actionErrorMessage,
+        busyItemIds,
       ];
 }
 
 class DashboardNotifier extends AsyncNotifier<DashboardState> {
   MaintenanceScope _scope = MaintenanceScope.personal;
   MaintenanceCategory? _category;
+  final Set<String> _inFlightItemIds = <String>{};
 
   @override
   Future<DashboardState> build() async {
@@ -162,57 +168,91 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
     }
   }
 
+  void _setBusy(String itemId, bool busy) {
+    if (busy) {
+      _inFlightItemIds.add(itemId);
+    } else {
+      _inFlightItemIds.remove(itemId);
+    }
+    final current = state.value;
+    if (current != null) {
+      state = AsyncData(
+        current.copyWith(busyItemIds: Set<String>.unmodifiable(_inFlightItemIds)),
+      );
+    }
+  }
+
   Future<MaintenanceLog?> completeItemToday(
     MaintenanceItem item, {
     int? meterReading,
     String note = '',
   }) async {
-    final now = ref.read(clockProvider)();
-    final completeUseCase = ref.read(completeMaintenanceTodayProvider);
-    final result = await completeUseCase(
-      itemId: item.id,
-      completedAt: now,
-      meterReading: meterReading,
-      note: note,
-    );
+    if (_inFlightItemIds.contains(item.id)) {
+      return null;
+    }
+    _setBusy(item.id, true);
+    try {
+      final now = ref.read(clockProvider)();
+      final completeUseCase = ref.read(completeMaintenanceTodayProvider);
+      final result = await completeUseCase(
+        itemId: item.id,
+        completedAt: now,
+        meterReading: meterReading,
+        note: note,
+      );
 
-    return switch (result) {
-      Error<(MaintenanceItem, MaintenanceLog)>(:final failure) => () {
-        final current = state.value;
-        if (current != null) {
+      switch (result) {
+        case Error<(MaintenanceItem, MaintenanceLog)>(:final failure):
+          final current = state.value;
+          if (current != null) {
+            state = AsyncData(
+              current.copyWith(actionErrorMessage: failure.message),
+            );
+          }
+          return null;
+        case Success<(MaintenanceItem, MaintenanceLog)>(:final data):
+          final log = data.$2;
+          ref.read(dataRevisionProvider.notifier).bump();
+          _inFlightItemIds.remove(item.id);
           state = AsyncData(
-            current.copyWith(actionErrorMessage: failure.message),
+            await _loadDashboard(
+              toast: RecentCompletionToast(itemName: item.name, log: log),
+            ),
           );
-        }
-        return null;
-      }(),
-      Success<(MaintenanceItem, MaintenanceLog)>(:final data) => () async {
-        final log = data.$2;
-        ref.read(dataRevisionProvider.notifier).bump();
-        state = AsyncData(
-          await _loadDashboard(
-            toast: RecentCompletionToast(itemName: item.name, log: log),
-          ),
-        );
-        return log;
-      }(),
-    };
+          return log;
+      }
+    } finally {
+      if (_inFlightItemIds.contains(item.id)) {
+        _setBusy(item.id, false);
+      }
+    }
   }
 
   Future<void> undoRecentCompletion(MaintenanceLog log) async {
-    final repo = ref.read(maintenanceRepositoryProvider);
-    final result = await repo.undoCompletion(log);
-    switch (result) {
-      case Error<MaintenanceItem>(:final failure):
-        final current = state.value;
-        if (current != null) {
-          state = AsyncData(
-            current.copyWith(actionErrorMessage: failure.message),
-          );
-        }
-      case Success<MaintenanceItem>():
-        ref.read(dataRevisionProvider.notifier).bump();
-        state = AsyncData(await _loadDashboard());
+    if (_inFlightItemIds.contains(log.itemId)) {
+      return;
+    }
+    _setBusy(log.itemId, true);
+    try {
+      final repo = ref.read(maintenanceRepositoryProvider);
+      final result = await repo.undoCompletion(log);
+      switch (result) {
+        case Error<MaintenanceItem>(:final failure):
+          final current = state.value;
+          if (current != null) {
+            state = AsyncData(
+              current.copyWith(actionErrorMessage: failure.message),
+            );
+          }
+        case Success<MaintenanceItem>():
+          ref.read(dataRevisionProvider.notifier).bump();
+          _inFlightItemIds.remove(log.itemId);
+          state = AsyncData(await _loadDashboard());
+      }
+    } finally {
+      if (_inFlightItemIds.contains(log.itemId)) {
+        _setBusy(log.itemId, false);
+      }
     }
   }
 

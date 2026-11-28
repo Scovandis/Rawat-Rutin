@@ -146,6 +146,7 @@ class DashboardScreen extends ConsumerWidget {
                                 return MaintenanceCard(
                                   item: item,
                                   referenceDate: state.referenceDate,
+                                  isBusy: state.busyItemIds.contains(item.id),
                                   onTapCard: () => onOpenDetail(item.id),
                                   onCompleteToday: () => _handleCompleteToday(
                                     context,

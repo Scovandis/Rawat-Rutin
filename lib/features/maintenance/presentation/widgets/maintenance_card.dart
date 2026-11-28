@@ -16,6 +16,7 @@ class MaintenanceCard extends StatelessWidget {
     required this.onCompleteToday,
     super.key,
     this.onUpdateMeter,
+    this.isBusy = false,
   });
 
   final MaintenanceItem item;
@@ -23,6 +24,7 @@ class MaintenanceCard extends StatelessWidget {
   final VoidCallback onTapCard;
   final VoidCallback onCompleteToday;
   final VoidCallback? onUpdateMeter;
+  final bool isBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -164,6 +166,7 @@ class MaintenanceCard extends StatelessWidget {
               // 5. Tombol Aksi Adaptif (/designer 60-30-10 & Anti-Overflow LayoutBuilder)
               _AdaptiveActionButtons(
                 isUrgent: isUrgent,
+                isBusy: isBusy,
                 isUsageBased: item.triggerType == TriggerType.usage,
                 meterButtonLabel:
                     '${RawatFormatters.number(item.currentMeter)} ${item.unitLabel}',
@@ -242,6 +245,7 @@ class _MetaPill extends StatelessWidget {
 class _AdaptiveActionButtons extends StatelessWidget {
   const _AdaptiveActionButtons({
     required this.isUrgent,
+    required this.isBusy,
     required this.isUsageBased,
     required this.meterButtonLabel,
     required this.onCompleteToday,
@@ -249,6 +253,7 @@ class _AdaptiveActionButtons extends StatelessWidget {
   });
 
   final bool isUrgent;
+  final bool isBusy;
   final bool isUsageBased;
   final String meterButtonLabel;
   final VoidCallback onCompleteToday;
@@ -261,7 +266,7 @@ class _AdaptiveActionButtons extends StatelessWidget {
 
     final Widget completeButton = isUrgent
         ? FilledButton.icon(
-            onPressed: onCompleteToday,
+            onPressed: isBusy ? null : onCompleteToday,
             icon: const Icon(Icons.check_rounded, size: 18),
             label: const Text(
               'Selesai Hari Ini',
@@ -270,7 +275,7 @@ class _AdaptiveActionButtons extends StatelessWidget {
             ),
           )
         : OutlinedButton.icon(
-            onPressed: onCompleteToday,
+            onPressed: isBusy ? null : onCompleteToday,
             icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
             label: const Text(
               'Selesai Hari Ini',
@@ -284,7 +289,7 @@ class _AdaptiveActionButtons extends StatelessWidget {
     }
 
     final Widget meterButton = OutlinedButton.icon(
-      onPressed: onUpdateMeter,
+      onPressed: isBusy ? null : onUpdateMeter,
       icon: const Icon(Icons.speed_rounded, size: 17),
       label: Text(
         meterButtonLabel,
