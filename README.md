@@ -226,9 +226,15 @@ flutter run --dart-define=FLAVOR=prod --dart-define=APP_TITLE="RawatRutin"
 3. Jalankan `flutter gen-l10n` dan pastikan `lib/l10n/untranslated.json` tetap kosong (`{}`).
 4. Gunakan teks di layer UI melalui ekstensi `context.l10n.<namaKey>`.
 
-### C. Verifikasi Kualitas Kode & Pengujian
+### C. Verifikasi Kualitas Kode & Pengujian (Satu Perintah)
 
-Sebelum melakukan *commit*, jalankan pemeriksaan statis dan unit/widget test:
+Gunakan skrip satu pintu [verify.ps1](tool/verify.ps1) sebelum melakukan *commit* untuk menjalankan `flutter gen-l10n`, memeriksa kelengkapan terjemahan (`untranslated.json`), analisis statis ketat, dan seluruh *automated test* sekaligus:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tool\verify.ps1
+```
+
+Atau jalankan secara terpisah bila diperlukan:
 
 ```bash
 # Analisis statis ketat (wajib 0 warning / 0 error)
@@ -238,12 +244,14 @@ flutter analyze
 flutter test
 ```
 
-### D. Alur Kolaborasi Standar Tim / AI Skills (`.agents/skills/`)
+### D. Alur Kolaborasi, Prioritas Backlog, & 3 Jalur Eksekusi
 
-Pengembangan fitur baru dan pemeliharaan di repositori ini mengikuti alur kerja bertahap berbasis *skills* yang terdokumentasi di folder `.agents/skills/`:
+Untuk menjaga kecepatan pengembangan (*Minimum Governance*), prioritas backlog menuju rilis, batasan *Out-of-Scope*, *Decision Log*, serta aturan pemilihan 3 jalur eksekusi (*Fast Track*, *Standard Track*, dan *Critical Track*) dicatat terpusat di **[docs/ROADMAP.md](docs/ROADMAP.md)**.
+
+Ringkasan peran *AI Agent Skills* yang tersedia di `.agents/skills/`:
 
 1. **Validasi Produk & Perencanaan** (`c-suite`, `ceo`, `cto`, `cfo`, `project-manager`): Menentukan skop fitur MVP, prioritas, serta kelayakan teknis tanpa *feature creep*.
 2. **Perancangan UI/UX** (`designer`): Memastikan hierarki informasi bersih, nyaman dilihat, dan aksesibel.
 3. **Implementasi Clean Architecture** (`flutter-senior`): Mengimplementasikan perubahan dari Domain → Data → Presentation dengan `Result<T>` eksplisit dan *strict typing*.
 4. **Audit Risiko & Responsivitas** (`audit-risiko-aplikasi`, `audit-responsif-ui`): Memverifikasi ketahanan konkurensi (*multi-tap guard*, `mounted` check), keamanan transaksi DB, kepatuhan notifikasi, serta uji tampilan pada layar kecil (`320dp`), *font scaling* (`1.5x`), dan tablet.
-5. **Commit Terstruktur**: Menggunakan konvensi *Conventional Commits* (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`) secara atomik per perubahan yang telah terverifikasi.
+5. **Commit Terstruktur**: Menggunakan konvensi *Conventional Commits* (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`) secara atomik setelah lolos `.\tool\verify.ps1`.
