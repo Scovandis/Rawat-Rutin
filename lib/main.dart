@@ -1,15 +1,18 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/app_env.dart';
 import 'package:rawat/core/database/app_database.dart';
+import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/router/app_router.dart';
 import 'package:rawat/core/services/notification_service.dart';
 import 'package:rawat/core/theme/app_theme.dart';
 import 'package:rawat/features/maintenance/data/datasources/maintenance_local_datasource.dart';
 import 'package:rawat/features/maintenance/data/repositories/maintenance_repository_impl.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/settings/data/repositories/backup_repository_impl.dart';
 import 'package:rawat/features/shopping/data/repositories/shopping_repository_impl.dart';
 
@@ -31,6 +34,16 @@ void main() {
   final shoppingRepository = ShoppingRepositoryImpl(database);
   final backupRepository = BackupRepositoryImpl(database);
   final notificationService = LocalNotificationServiceImpl();
+
+  // Rekonsiliasi pengingat aktif secara non-blocking setelah frame pertama
+  // agar tahan terhadap OEM task killer (OneUI / HyperOS) maupun reboot.
+  unawaited(
+    maintenanceRepository.getAllItems().then((result) async {
+      if (result case Success<List<MaintenanceItem>>(:final data)) {
+        await notificationService.reconcileAll(data);
+      }
+    }),
+  );
 
   runApp(
     ProviderScope(

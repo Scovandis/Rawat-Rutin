@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
@@ -14,6 +15,9 @@ class NoopReminderScheduler implements MaintenanceReminderScheduler {
 
   @override
   Future<void> cancelForItem(String itemId) async {}
+
+  @override
+  Future<void> reconcileAll(List<MaintenanceItem> items) async {}
 }
 
 /// Implementasi pengingat bertahap H-3 (persiapan) & Hari-H (eksekusi) via LocalNotifications.
@@ -23,6 +27,7 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
 
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
+  bool _permissionRequested = false;
 
   Future<void> ensureInitialized() async {
     if (_initialized) {
@@ -40,13 +45,45 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
       );
       await _plugin.initialize(settings: initSettings);
       _initialized = true;
-    } on Object {
-      // Tetap lanjutkan aplikasi meski platform tidak mendukung notifikasi (misal saat test).
+    } on Object catch (e) {
+      debugPrint('Notification init skipped: $e');
       _initialized = false;
     }
   }
 
-  int _baseIdFor(String itemId) => itemId.hashCode.abs() % 1000000;
+  Future<void> _requestPermissionOnce() async {
+    if (_permissionRequested || !_initialized) {
+      return;
+    }
+    _permissionRequested = true;
+    try {
+      final androidImpl = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      await androidImpl?.requestNotificationsPermission();
+    } on Object catch (e) {
+      debugPrint('Notification permission request failed: $e');
+    }
+  }
+
+  /// Hash deterministik FNV-1a 32-bit yang stabil antar restart aplikasi
+  /// dan dijamin aman di rentang signed 32-bit integer untuk ID H-3 & Hari-H.
+  static int deterministicBaseId(String itemId) {
+    var hash = 0x811c9dc5;
+    for (final unit in itemId.codeUnits) {
+      hash ^= unit;
+      hash = (hash * 0x01000193) & 0x7fffffff;
+    }
+    return (hash % 900000000) + 1;
+  }
+
+  /// Konversi DateTime lokal ke TZDateTime UTC agar jadwal jam 08:30 lokal
+  /// selalu akurat tanpa bergantung pada tz.local yang default-nya UTC.
+  static tz.TZDateTime toSafeUtcSchedule(DateTime localTarget) {
+    return tz.TZDateTime.fromMillisecondsSinceEpoch(
+      tz.UTC,
+      localTarget.millisecondsSinceEpoch,
+    );
+  }
 
   @override
   Future<void> cancelForItem(String itemId) async {
@@ -54,11 +91,28 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
       return;
     }
     try {
-      final baseId = _baseIdFor(itemId);
+      final baseId = deterministicBaseId(itemId);
       await _plugin.cancel(id: baseId * 2);
       await _plugin.cancel(id: baseId * 2 + 1);
-    } on Object {
-      // Abaikan kegagalan pembatalan notifikasi OS non-kritis.
+    } on Object catch (e) {
+      debugPrint('Notification cancel failed for $itemId: $e');
+    }
+  }
+
+  @override
+  Future<void> reconcileAll(List<MaintenanceItem> items) async {
+    await ensureInitialized();
+    if (!_initialized) {
+      return;
+    }
+    await _requestPermissionOnce();
+    try {
+      await _plugin.cancelAll();
+    } on Object catch (e) {
+      debugPrint('Notification cancelAll failed: $e');
+    }
+    for (final item in items) {
+      await scheduleForItem(item);
     }
   }
 
@@ -68,7 +122,7 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
     if (!_initialized || item.triggerType != TriggerType.time) {
       return;
     }
-
+    await _requestPermissionOnce();
     await cancelForItem(item.id);
 
     final now = DateTime.now();
@@ -88,7 +142,7 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
       iOS: DarwinNotificationDetails(),
     );
 
-    final baseId = _baseIdFor(item.id);
+    final baseId = deterministicBaseId(item.id);
 
     try {
       // 1. Notifikasi H-3: Persiapan beli sparepart / hubungi teknisi
@@ -99,7 +153,7 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
           body: item.sparePartName != null
               ? '3 hari lagi jadwal perawatan. Siapkan ${item.sparePartName}!'
               : '3 hari lagi waktunya perawatan. Siapkan jadwal/teknisi dari sekarang.',
-          scheduledDate: tz.TZDateTime.from(prepMorning, tz.local),
+          scheduledDate: toSafeUtcSchedule(prepMorning),
           notificationDetails: details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         );
@@ -112,13 +166,13 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
           title: 'Waktunya Rawat: ${item.name}',
           body:
               'Hari ini jadwal perawatan ${item.name}. Ketuk "Selesai Hari Ini" setelah dikerjakan.',
-          scheduledDate: tz.TZDateTime.from(dueMorning, tz.local),
+          scheduledDate: toSafeUtcSchedule(dueMorning),
           notificationDetails: details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         );
       }
-    } on Object {
-      // Jangan gagalkan penyimpanan data lokal apabila izin alarm belum diberikan pengguna.
+    } on Object catch (e) {
+      debugPrint('Notification schedule skipped for ${item.id}: $e');
     }
   }
 }

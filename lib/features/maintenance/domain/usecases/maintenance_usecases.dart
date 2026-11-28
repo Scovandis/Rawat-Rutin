@@ -9,6 +9,7 @@ import 'package:rawat/features/maintenance/domain/repositories/maintenance_repos
 abstract interface class MaintenanceReminderScheduler {
   Future<void> scheduleForItem(MaintenanceItem item);
   Future<void> cancelForItem(String itemId);
+  Future<void> reconcileAll(List<MaintenanceItem> items);
 }
 
 class GetSortedDashboardItems {

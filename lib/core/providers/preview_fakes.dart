@@ -230,6 +230,9 @@ class InMemoryReminderScheduler implements MaintenanceReminderScheduler {
 
   @override
   Future<void> scheduleForItem(MaintenanceItem item) async {}
+
+  @override
+  Future<void> reconcileAll(List<MaintenanceItem> items) async {}
 }
 
 class InMemoryShoppingRepository implements ShoppingRepository {
