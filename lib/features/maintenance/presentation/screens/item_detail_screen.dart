@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/rawat_formatters.dart';
 import 'package:rawat/core/constants/spacing_tokens.dart';
+import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/theme/app_theme.dart';
@@ -58,6 +59,7 @@ class ItemDetailScreen extends ConsumerWidget {
     MaintenanceItem item,
     int days,
   ) async {
+    final l10n = context.l10n;
     final err = await ref
         .read(dashboardNotifierProvider.notifier)
         .snoozeItem(item: item, days: days);
@@ -66,7 +68,7 @@ class ItemDetailScreen extends ConsumerWidget {
     }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(err ?? 'Pengingat ditunda $days hari ke depan.'),
+        content: Text(err ?? l10n.snoozedMessage(days)),
       ),
     );
   }
@@ -76,21 +78,20 @@ class ItemDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     MaintenanceItem item,
   ) async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Hapus Barang?'),
-        content: Text(
-          'Seluruh jadwal dan riwayat "${item.name}" akan dihapus permanen.',
-        ),
+        title: Text(l10n.deleteDialogTitle),
+        content: Text(l10n.deleteDialogBody(item.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Batal'),
+            child: Text(l10n.cancelButton),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Hapus'),
+            child: Text(l10n.deleteButton),
           ),
         ],
       ),
@@ -112,19 +113,20 @@ class ItemDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final detailAsync = ref.watch(itemDetailProvider(itemId));
     final theme = Theme.of(context);
 
     return detailAsync.when(
       loading: () => Scaffold(
-        appBar: AppBar(title: const Text('Detail Barang')),
+        appBar: AppBar(title: Text(l10n.detailFallbackTitle)),
         body: const Center(child: CircularProgressIndicator()),
       ),
       error: (err, _) => Scaffold(
-        appBar: AppBar(title: const Text('Detail Barang')),
+        appBar: AppBar(title: Text(l10n.detailFallbackTitle)),
         body: EmptyStateView(
           icon: Icons.error_outline_rounded,
-          title: 'Barang Tidak Ditemukan',
+          title: l10n.itemNotFoundTitle,
           description: err.toString(),
         ),
       ),
@@ -137,19 +139,26 @@ class ItemDetailScreen extends ConsumerWidget {
             (s) => s.value?.busyItemIds.contains(item.id) ?? false,
           ),
         );
+        final formattedLastDate = RawatFormatters.shortDate(
+          item.lastCompletedAt,
+          localeName: l10n.localeName,
+        );
+        final unit = RawatFormatters.unitForItem(item, l10n);
 
         return Scaffold(
           appBar: AppBar(
             title: Text(item.name),
             actions: [
               IconButton(
-                tooltip: 'Edit Barang',
+                tooltip: l10n.editItemTooltip,
                 onPressed: isBusy ? null : () => onEditItem(item),
                 icon: const Icon(Icons.edit_outlined),
               ),
               IconButton(
-                tooltip: 'Hapus Barang',
-                onPressed: isBusy ? null : () => _confirmDelete(context, ref, item),
+                tooltip: l10n.deleteItemTooltip,
+                onPressed: isBusy
+                    ? null
+                    : () => _confirmDelete(context, ref, item),
                 icon: const Icon(Icons.delete_outline_rounded),
               ),
             ],
@@ -162,7 +171,7 @@ class ItemDetailScreen extends ConsumerWidget {
                     ? null
                     : () => _recordServiceWithNote(context, ref, item),
                 icon: const Icon(Icons.check_circle_outline_rounded),
-                label: const Text('Catat Perawatan & Reset 100%'),
+                label: Text(l10n.recordServiceCta),
               ),
             ),
           ),
@@ -185,9 +194,11 @@ class ItemDetailScreen extends ConsumerWidget {
                             ratio: ratio,
                             isOverdue: item.isOverdue(now),
                           ),
-                          Chip(label: Text(item.category.label)),
+                          Chip(label: Text(item.category.localizedLabel(l10n))),
                           Chip(
-                            label: Text(RawatFormatters.intervalChipLabel(item)),
+                            label: Text(
+                              RawatFormatters.localizedIntervalChip(item, l10n),
+                            ),
                           ),
                         ],
                       ),
@@ -195,20 +206,27 @@ class ItemDetailScreen extends ConsumerWidget {
                       HealthProgressBar(ratio: ratio, height: 10),
                       const SizedBox(height: AppSpacing.md),
                       _InfoRow(
-                        label: 'Status Siklus',
-                        value: RawatFormatters.remainingPrimaryLabel(item, now),
+                        label: l10n.cycleStatusLabel,
+                        value: RawatFormatters.localizedRemainingPrimary(
+                          item,
+                          now,
+                          l10n,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       _InfoRow(
-                        label: 'Terakhir Dirawat',
+                        label: l10n.lastServicedLabel,
                         value: item.triggerType == TriggerType.usage
-                            ? '${RawatFormatters.shortDate(item.lastCompletedAt)} (${RawatFormatters.number(item.lastCompletedMeter)} ${item.unitLabel})'
-                            : RawatFormatters.shortDate(item.lastCompletedAt),
+                            ? '$formattedLastDate (${RawatFormatters.number(item.lastCompletedMeter, localeName: l10n.localeName)} $unit)'
+                            : formattedLastDate,
                       ),
                       const SizedBox(height: 6),
                       _InfoRow(
-                        label: 'Target Berikutnya',
-                        value: RawatFormatters.targetSecondaryLabel(item),
+                        label: l10n.nextTargetLabel,
+                        value: RawatFormatters.localizedTargetSecondary(
+                          item,
+                          l10n,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       if (item.triggerType == TriggerType.time)
@@ -221,14 +239,14 @@ class ItemDetailScreen extends ConsumerWidget {
                                   ? null
                                   : () => _snooze(context, ref, item, 1),
                               icon: const Icon(Icons.snooze_rounded, size: 17),
-                              label: const Text('Tunda 1 Hari'),
+                              label: Text(l10n.snooze1Day),
                             ),
                             OutlinedButton.icon(
                               onPressed: isBusy
                                   ? null
                                   : () => _snooze(context, ref, item, 3),
                               icon: const Icon(Icons.snooze_rounded, size: 17),
-                              label: const Text('Tunda 3 Hari'),
+                              label: Text(l10n.snooze3Days),
                             ),
                           ],
                         )
@@ -258,7 +276,13 @@ class ItemDetailScreen extends ConsumerWidget {
                                 },
                           icon: const Icon(Icons.speed_rounded, size: 18),
                           label: Text(
-                            'Perbarui Angka (${RawatFormatters.number(item.currentMeter)} ${item.unitLabel})',
+                            l10n.updateReadingButton(
+                              RawatFormatters.number(
+                                item.currentMeter,
+                                localeName: l10n.localeName,
+                              ),
+                              unit,
+                            ),
                           ),
                         ),
                     ],
@@ -275,7 +299,7 @@ class ItemDetailScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Spesifikasi Teknis & Kebutuhan',
+                        l10n.techSpecsCardTitle,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -283,7 +307,7 @@ class ItemDetailScreen extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.xs),
                       Text(
                         item.techSpecNote.isEmpty
-                            ? 'Belum ada catatan spesifikasi (klik ikon pensil di kanan atas untuk mengisi tipe oli / ukuran filter / nomor WA teknisi).'
+                            ? l10n.techSpecsEmpty
                             : item.techSpecNote,
                         style: theme.textTheme.bodyMedium,
                       ),
@@ -300,7 +324,7 @@ class ItemDetailScreen extends ConsumerWidget {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                'Sparepart rutin: ${item.sparePartName}',
+                                l10n.routineSparePartLabel(item.sparePartName!),
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -317,26 +341,24 @@ class ItemDetailScreen extends ConsumerWidget {
 
               // 3. Riwayat Perawatan
               Text(
-                'Riwayat Perawatan (${bundle.logs.length})',
+                l10n.historyHeading(bundle.logs.length),
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
               if (bundle.logs.isEmpty)
-                const Card(
+                Card(
                   child: Padding(
-                    padding: EdgeInsets.all(AppSpacing.md),
-                    child: Text(
-                      'Belum ada catatan riwayat servis untuk barang ini.',
-                    ),
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Text(l10n.historyEmpty),
                   ),
                 )
               else
                 for (final log in bundle.logs) ...[
                   _LogHistoryCard(
                     log: log,
-                    unitLabel: item.unitLabel,
+                    unitLabel: unit,
                     onEditNote: () async {
                       final updatedNote = await showLogNoteSheet(
                         context,
@@ -351,9 +373,7 @@ class ItemDetailScreen extends ConsumerWidget {
                           .saveLogNote(logId: log.id, note: updatedNote);
                       if (!saved && context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Gagal menyimpan catatan servis.'),
-                          ),
+                          SnackBar(content: Text(l10n.saveNoteFailed)),
                         );
                       }
                     },
@@ -418,9 +438,21 @@ class _LogHistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final dateStr = RawatFormatters.shortDate(
+      log.completedAt,
+      localeName: l10n.localeName,
+    );
     final subtitle = log.meterReading != null
-        ? '${RawatFormatters.shortDate(log.completedAt)} • Pada ${RawatFormatters.number(log.meterReading!)} $unitLabel'
-        : RawatFormatters.shortDate(log.completedAt);
+        ? l10n.historyAtMeter(
+            dateStr,
+            RawatFormatters.number(
+              log.meterReading!,
+              localeName: l10n.localeName,
+            ),
+            unitLabel,
+          )
+        : dateStr;
 
     return Card(
       child: ListTile(
@@ -430,10 +462,10 @@ class _LogHistoryCard extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
         ),
         subtitle: Text(
-          log.note.isEmpty ? 'Ketuk pensil untuk tambah catatan servis' : log.note,
+          log.note.isEmpty ? l10n.historyTapToAddNote : log.note,
         ),
         trailing: IconButton(
-          tooltip: 'Ubah Catatan',
+          tooltip: l10n.editNoteTooltip,
           onPressed: onEditNote,
           icon: const Icon(Icons.edit_note_rounded),
         ),

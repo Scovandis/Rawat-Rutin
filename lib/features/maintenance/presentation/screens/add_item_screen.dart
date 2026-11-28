@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/rawat_formatters.dart';
 import 'package:rawat/core/constants/spacing_tokens.dart';
+import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/theme/app_theme.dart';
@@ -10,6 +11,7 @@ import 'package:rawat/features/maintenance/domain/entities/item_template.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/presentation/providers/maintenance_providers.dart';
+import 'package:rawat/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 
 class AddItemScreen extends ConsumerStatefulWidget {
@@ -43,6 +45,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
   late DateTime _lastCompletedAt;
   String? _selectedTemplateId;
   bool _isSaving = false;
+  bool _didInitLocalizedUnit = false;
 
   bool get _isEditing => widget.existingItem != null;
 
@@ -75,6 +78,17 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_didInitLocalizedUnit) {
+      _didInitLocalizedUnit = true;
+      if (_triggerType == TriggerType.time) {
+        _unitCtrl.text = context.l10n.unitDays;
+      }
+    }
+  }
+
+  @override
   void dispose() {
     _nameCtrl.dispose();
     _intervalCtrl.dispose();
@@ -87,16 +101,16 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
     super.dispose();
   }
 
-  void _applyTemplate(ItemTemplate tpl) {
+  void _applyTemplate(ItemTemplate tpl, AppLocalizations l10n) {
     setState(() {
       _selectedTemplateId = tpl.id;
-      _nameCtrl.text = tpl.name;
+      _nameCtrl.text = tpl.localizedName(l10n);
       _category = tpl.category;
       _triggerType = tpl.triggerType;
       _intervalCtrl.text = tpl.defaultInterval.toString();
-      _unitCtrl.text = tpl.unitLabel;
-      _techSpecCtrl.text = tpl.defaultTechSpec;
-      _sparePartCtrl.text = tpl.defaultSparePart ?? '';
+      _unitCtrl.text = tpl.localizedUnit(l10n);
+      _techSpecCtrl.text = tpl.localizedTechSpec(l10n);
+      _sparePartCtrl.text = tpl.localizedSparePart(l10n) ?? '';
     });
   }
 
@@ -114,13 +128,14 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
   }
 
   Future<void> _submit() async {
+    final l10n = context.l10n;
     if (_isSaving || !_formKey.currentState!.validate()) {
       return;
     }
     final interval = int.tryParse(_intervalCtrl.text.trim());
     if (interval == null || interval <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Interval siklus harus berupa angka > 0.')),
+        SnackBar(content: Text(l10n.intervalSnackError)),
       );
       return;
     }
@@ -144,6 +159,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
           : null,
       triggerType: _triggerType,
       intervalValue: interval,
+      // Simpan kunci satuan kanonik 'hari' untuk time-based agar terjemahan tetap dinamis.
       unitLabel: _triggerType == TriggerType.time
           ? 'hari'
           : (_unitCtrl.text.trim().isEmpty ? 'km' : _unitCtrl.text.trim()),
@@ -173,11 +189,12 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Barang' : 'Tambah Barang'),
+        title: Text(_isEditing ? l10n.editItemTitle : l10n.addItemTitle),
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -197,7 +214,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                   )
                 : const Icon(Icons.check_rounded),
             label: Text(
-              _isEditing ? 'Simpan Perubahan' : 'Mulai Pantau Perawatan',
+              _isEditing ? l10n.saveChangesButton : l10n.startTrackingButton,
             ),
           ),
         ),
@@ -210,7 +227,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
             // 1. Template Siap Pakai (Hanya saat tambah baru)
             if (!_isEditing) ...[
               Text(
-                'Template Siap Pakai (1-Ketuk Isi Otomatis)',
+                l10n.templatesHeading,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -222,9 +239,9 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                 children: [
                   for (final tpl in ItemTemplateCatalog.popular)
                     ChoiceChip(
-                      label: Text(tpl.name),
+                      label: Text(tpl.localizedName(l10n)),
                       selected: _selectedTemplateId == tpl.id,
-                      onSelected: (_) => _applyTemplate(tpl),
+                      onSelected: (_) => _applyTemplate(tpl, l10n),
                     ),
                 ],
               ),
@@ -239,7 +256,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Informasi Wajib (3 Langkah)',
+                      l10n.requiredInfoHeading,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -249,39 +266,39 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                     // Kolom 1: Nama Barang
                     TextFormField(
                       controller: _nameCtrl,
-                      decoration: const InputDecoration(
-                        labelText: '1. Nama Barang / Perawatan',
-                        hintText: 'Misal: Cuci AC Kamar Utama',
+                      decoration: InputDecoration(
+                        labelText: l10n.fieldItemNameLabel,
+                        hintText: l10n.fieldItemNameHint,
                       ),
                       validator: (v) => (v == null || v.trim().isEmpty)
-                          ? 'Nama barang wajib diisi'
+                          ? l10n.fieldItemNameError
                           : null,
                     ),
                     const SizedBox(height: AppSpacing.md),
 
                     // Kolom 2: Jenis Pemicu & Siklus Perawatan
                     Text(
-                      '2. Pemicu & Siklus Perawatan',
+                      l10n.fieldTriggerLabel,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    _buildAdaptiveTriggerSelector(context),
+                    _buildAdaptiveTriggerSelector(context, l10n),
                     const SizedBox(height: AppSpacing.sm),
                     _buildAdaptivePairFields(
                       context: context,
                       first: TextFormField(
                         controller: _intervalCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Setiap (Interval)',
+                        decoration: InputDecoration(
+                          labelText: l10n.fieldIntervalLabel,
                           hintText: '90',
                         ),
                         validator: (v) {
                           final parsed = int.tryParse(v?.trim() ?? '');
                           if (parsed == null || parsed <= 0) {
-                            return 'Harus > 0';
+                            return l10n.fieldIntervalError;
                           }
                           return null;
                         },
@@ -289,9 +306,9 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                       second: TextFormField(
                         controller: _unitCtrl,
                         enabled: _triggerType == TriggerType.usage,
-                        decoration: const InputDecoration(
-                          labelText: 'Satuan',
-                          hintText: 'km / liter',
+                        decoration: InputDecoration(
+                          labelText: l10n.fieldUnitLabel,
+                          hintText: l10n.fieldUnitHint,
                         ),
                       ),
                       firstFlex: 2,
@@ -301,7 +318,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
 
                     // Kolom 3: Terakhir Dirawat Kapan
                     Text(
-                      '3. Terakhir Dirawat Kapan?',
+                      l10n.fieldLastServicedLabel,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -311,7 +328,12 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                       onPressed: _pickLastCompletedDate,
                       icon: const Icon(Icons.event_available_outlined),
                       label: Text(
-                        'Tanggal: ${RawatFormatters.shortDate(_lastCompletedAt)}',
+                        l10n.datePrefixLabel(
+                          RawatFormatters.shortDate(
+                            _lastCompletedAt,
+                            localeName: l10n.localeName,
+                          ),
+                        ),
                       ),
                     ),
                     if (_triggerType == TriggerType.usage) ...[
@@ -322,7 +344,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                           controller: _lastMeterCtrl,
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
-                            labelText: 'Angka Servis Lalu',
+                            labelText: l10n.fieldLastMeterLabel,
                             suffixText: _unitCtrl.text,
                           ),
                         ),
@@ -330,7 +352,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                           controller: _currentMeterCtrl,
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
-                            labelText: 'Angka Sekarang',
+                            labelText: l10n.fieldCurrentMeterLabel,
                             suffixText: _unitCtrl.text,
                           ),
                           validator: (v) {
@@ -338,7 +360,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                             final last =
                                 int.tryParse(_lastMeterCtrl.text.trim()) ?? 0;
                             if (curr < last) {
-                              return 'Min $last';
+                              return l10n.fieldCurrentMeterMinError(last);
                             }
                             return null;
                           },
@@ -359,7 +381,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Kategori, Rumah & Spesifikasi (Opsional)',
+                      l10n.optionalSectionHeading,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -368,14 +390,14 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                     DropdownButtonFormField<MaintenanceCategory>(
                       initialValue: _category,
                       isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Kategori / Ruangan',
+                      decoration: InputDecoration(
+                        labelText: l10n.fieldCategoryLabel,
                       ),
                       items: [
                         for (final cat in MaintenanceCategory.values)
                           DropdownMenuItem<MaintenanceCategory>(
                             value: cat,
-                            child: Text(cat.label),
+                            child: Text(cat.localizedLabel(l10n)),
                           ),
                       ],
                       onChanged: (val) {
@@ -385,34 +407,32 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                       },
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    _buildAdaptiveScopeSelector(context),
+                    _buildAdaptiveScopeSelector(context, l10n),
                     if (_scope == MaintenanceScope.household) ...[
                       const SizedBox(height: AppSpacing.sm),
                       TextFormField(
                         controller: _assigneeCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'PIC Anggota Keluarga',
-                          hintText: 'Misal: Andri / Istri',
+                        decoration: InputDecoration(
+                          labelText: l10n.fieldAssigneeLabel,
+                          hintText: l10n.fieldAssigneeHint,
                         ),
                       ),
                     ],
                     const SizedBox(height: AppSpacing.sm),
                     TextFormField(
                       controller: _sparePartCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Sparepart / Bahan yang Perlu Dibeli',
-                        hintText:
-                            'Otomatis masuk tab Belanja saat mendekati servis',
+                      decoration: InputDecoration(
+                        labelText: l10n.fieldSparePartLabel,
+                        hintText: l10n.fieldSparePartHint,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     TextFormField(
                       controller: _techSpecCtrl,
                       maxLines: 2,
-                      decoration: const InputDecoration(
-                        labelText: 'Catatan Spesifikasi / Kontak Teknisi',
-                        hintText:
-                            'Contoh: Ukuran filter 10 inch, Tipe oli 10W-40, WA Teknisi',
+                      decoration: InputDecoration(
+                        labelText: l10n.fieldTechSpecLabel,
+                        hintText: l10n.fieldTechSpecHint,
                       ),
                     ),
                   ],
@@ -426,18 +446,21 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
     );
   }
 
-  void _selectTriggerType(TriggerType next) {
+  void _selectTriggerType(TriggerType next, AppLocalizations l10n) {
     setState(() {
       _triggerType = next;
       if (next == TriggerType.time) {
-        _unitCtrl.text = 'hari';
-      } else if (_unitCtrl.text == 'hari') {
+        _unitCtrl.text = l10n.unitDays;
+      } else if (_unitCtrl.text == 'hari' || _unitCtrl.text == l10n.unitDays) {
         _unitCtrl.text = 'km';
       }
     });
   }
 
-  Widget _buildAdaptiveTriggerSelector(BuildContext context) {
+  Widget _buildAdaptiveTriggerSelector(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
     final textScaler = MediaQuery.textScalerOf(context);
     final scaled = textScaler.scale(14) / 14;
     return LayoutBuilder(
@@ -449,38 +472,38 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
             children: [
               ChoiceChip(
                 avatar: const Icon(Icons.calendar_today_outlined, size: 16),
-                label: const Text('Waktu (Hari)'),
+                label: Text(l10n.triggerTimeShort),
                 selected: _triggerType == TriggerType.time,
-                onSelected: (_) => _selectTriggerType(TriggerType.time),
+                onSelected: (_) => _selectTriggerType(TriggerType.time, l10n),
               ),
               ChoiceChip(
                 avatar: const Icon(Icons.speed_rounded, size: 16),
-                label: const Text('Angka (Km/Liter)'),
+                label: Text(l10n.triggerUsageShort),
                 selected: _triggerType == TriggerType.usage,
-                onSelected: (_) => _selectTriggerType(TriggerType.usage),
+                onSelected: (_) => _selectTriggerType(TriggerType.usage, l10n),
               ),
             ],
           );
         }
 
         return SegmentedButton<TriggerType>(
-          segments: const [
+          segments: [
             ButtonSegment<TriggerType>(
               value: TriggerType.time,
-              icon: Icon(Icons.calendar_today_outlined, size: 16),
-              label: Text('Waktu (Hari)'),
+              icon: const Icon(Icons.calendar_today_outlined, size: 16),
+              label: Text(l10n.triggerTimeShort),
             ),
             ButtonSegment<TriggerType>(
               value: TriggerType.usage,
-              icon: Icon(Icons.speed_rounded, size: 16),
-              label: Text('Angka (Km/Liter)'),
+              icon: const Icon(Icons.speed_rounded, size: 16),
+              label: Text(l10n.triggerUsageShort),
             ),
           ],
           selected: <TriggerType>{_triggerType},
           onSelectionChanged: (selection) {
             final next = selection.firstOrNull;
             if (next != null) {
-              _selectTriggerType(next);
+              _selectTriggerType(next, l10n);
             }
           },
         );
@@ -488,7 +511,10 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
     );
   }
 
-  Widget _buildAdaptiveScopeSelector(BuildContext context) {
+  Widget _buildAdaptiveScopeSelector(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
     final textScaler = MediaQuery.textScalerOf(context);
     final scaled = textScaler.scale(14) / 14;
     return LayoutBuilder(
@@ -500,14 +526,14 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
             children: [
               ChoiceChip(
                 avatar: const Icon(Icons.person_outline_rounded, size: 16),
-                label: const Text('Pribadi'),
+                label: Text(l10n.scopePersonal),
                 selected: _scope == MaintenanceScope.personal,
                 onSelected: (_) =>
                     setState(() => _scope = MaintenanceScope.personal),
               ),
               ChoiceChip(
                 avatar: const Icon(Icons.home_outlined, size: 16),
-                label: const Text('Berbagi Rumah'),
+                label: Text(l10n.scopeHouseholdFull),
                 selected: _scope == MaintenanceScope.household,
                 onSelected: (_) =>
                     setState(() => _scope = MaintenanceScope.household),
@@ -517,16 +543,16 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
         }
 
         return SegmentedButton<MaintenanceScope>(
-          segments: const [
+          segments: [
             ButtonSegment<MaintenanceScope>(
               value: MaintenanceScope.personal,
-              icon: Icon(Icons.person_outline_rounded, size: 16),
-              label: Text('Pribadi'),
+              icon: const Icon(Icons.person_outline_rounded, size: 16),
+              label: Text(l10n.scopePersonal),
             ),
             ButtonSegment<MaintenanceScope>(
               value: MaintenanceScope.household,
-              icon: Icon(Icons.home_outlined, size: 16),
-              label: Text('Berbagi Rumah'),
+              icon: const Icon(Icons.home_outlined, size: 16),
+              label: Text(l10n.scopeHouseholdFull),
             ),
           ],
           selected: <MaintenanceScope>{_scope},

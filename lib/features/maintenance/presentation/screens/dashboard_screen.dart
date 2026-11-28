@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/rawat_formatters.dart';
 import 'package:rawat/core/constants/spacing_tokens.dart';
+import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/theme/app_colors.dart';
@@ -71,13 +72,14 @@ class DashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final asyncDashboard = ref.watch(dashboardNotifierProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
       floatingActionButton: FloatingActionButton(
         onPressed: onOpenAddItem,
-        tooltip: 'Tambah Barang',
+        tooltip: l10n.addItemTooltip,
         backgroundColor: theme.colorScheme.primary,
         foregroundColor: theme.colorScheme.onPrimary,
         child: const Icon(Icons.add_rounded, size: 28),
@@ -87,9 +89,9 @@ class DashboardScreen extends ConsumerWidget {
           loading: () => const _DashboardSkeletonView(),
           error: (error, _) => EmptyStateView(
             icon: Icons.error_outline_rounded,
-            title: 'Gagal Memuat Jadwal',
+            title: l10n.loadErrorTitle,
             description: error.toString(),
-            actionLabel: 'Muat Ulang',
+            actionLabel: l10n.reloadAction,
             onAction: () =>
                 ref.read(dashboardNotifierProvider.notifier).refresh(),
           ),
@@ -128,11 +130,14 @@ class DashboardScreen extends ConsumerWidget {
                               ? EmptyStateView(
                                   icon: Icons.check_circle_outline_rounded,
                                   title: state.selectedCategory != null
-                                      ? 'Belum Ada Barang di Kategori Ini'
-                                      : 'Belum Ada Jadwal ${state.selectedScope.label}',
-                                  description:
-                                      'Tambahkan barang dari template populer (AC, Motor, Filter Air, Akuarium, Vitamin) hanya dengan 3 kolom singkat.',
-                                  actionLabel: 'Tambah Barang',
+                                      ? l10n.emptyCategoryTitle
+                                      : l10n.emptyScopeTitle(
+                                          state.selectedScope.localizedLabel(
+                                            l10n,
+                                          ),
+                                        ),
+                                  description: l10n.emptyDashboardDesc,
+                                  actionLabel: l10n.addItemButton,
                                   onAction: onOpenAddItem,
                                 )
                               : ListView.separated(
@@ -220,10 +225,15 @@ class _DashboardHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
+    final dateText = RawatFormatters.shortDate(
+      referenceDate,
+      localeName: l10n.localeName,
+    );
     final subtitle = urgentCount > 0
-        ? '${RawatFormatters.shortDate(referenceDate)} • $urgentCount perlu perhatian'
-        : '${RawatFormatters.shortDate(referenceDate)} • Urut Urgensi';
+        ? l10n.dashboardAttention(dateText, urgentCount)
+        : l10n.dashboardSortUrgency(dateText);
 
     return Container(
       color: theme.colorScheme.surface,
@@ -266,7 +276,7 @@ class _DashboardHeader extends StatelessWidget {
                       runSpacing: 2,
                       children: [
                         Text(
-                          'RawatRutin',
+                          l10n.appTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleLarge?.copyWith(
@@ -283,9 +293,9 @@ class _DashboardHeader extends StatelessWidget {
                             color: AppColors.safeGreen.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(AppRadius.pill),
                           ),
-                          child: const Text(
-                            '✓ Lokal',
-                            style: TextStyle(
+                          child: Text(
+                            l10n.localBadge,
+                            style: const TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
                               color: AppColors.safeGreen,
@@ -330,6 +340,7 @@ class _ScopeSegmentedToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final containerBg = isDark
@@ -351,7 +362,7 @@ class _ScopeSegmentedToggle extends StatelessWidget {
           Flexible(
             child: _ScopePillButton(
               icon: Icons.person_outline_rounded,
-              label: 'Pribadi',
+              label: l10n.scopePersonal,
               selected: selectedScope == MaintenanceScope.personal,
               onTap: () => onChanged(MaintenanceScope.personal),
             ),
@@ -359,7 +370,7 @@ class _ScopeSegmentedToggle extends StatelessWidget {
           Flexible(
             child: _ScopePillButton(
               icon: Icons.home_outlined,
-              label: 'Rumah',
+              label: l10n.scopeHousehold,
               selected: selectedScope == MaintenanceScope.household,
               onTap: () => onChanged(MaintenanceScope.household),
             ),
@@ -445,6 +456,7 @@ class _CategoryFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return Container(
       color: theme.colorScheme.surface,
@@ -460,7 +472,7 @@ class _CategoryFilterBar extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: AppSpacing.xs),
               child: ChoiceChip(
-                label: const Text('Semua'),
+                label: Text(l10n.catAll),
                 selected: selectedCategory == null,
                 onSelected: (_) => onSelected(null),
               ),
@@ -469,7 +481,7 @@ class _CategoryFilterBar extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.xs),
                 child: ChoiceChip(
-                  label: Text(cat.label),
+                  label: Text(cat.localizedLabel(l10n)),
                   selected: selectedCategory == cat,
                   onSelected: (_) =>
                       onSelected(selectedCategory == cat ? null : cat),
@@ -497,6 +509,7 @@ class _CompletionFeedbackCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return Material(
       elevation: 4,
@@ -524,7 +537,7 @@ class _CompletionFeedbackCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    '${toast.itemName} direset ke 100%',
+                    l10n.resetToastMessage(toast.itemName),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -544,7 +557,7 @@ class _CompletionFeedbackCard extends StatelessWidget {
                 TextButton(
                   onPressed: onAddNote,
                   child: Text(
-                    '+ Catatan',
+                    l10n.addNoteShort,
                     style: TextStyle(
                       color: theme.colorScheme.inversePrimary,
                       fontWeight: FontWeight.w700,
@@ -554,7 +567,7 @@ class _CompletionFeedbackCard extends StatelessWidget {
                 TextButton(
                   onPressed: onUndo,
                   child: Text(
-                    'Urungkan',
+                    l10n.undoAction,
                     style: TextStyle(
                       color: theme.colorScheme.onInverseSurface,
                       fontWeight: FontWeight.w700,
