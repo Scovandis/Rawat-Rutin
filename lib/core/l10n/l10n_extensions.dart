@@ -1,7 +1,18 @@
+import 'package:cupertino_ui/cupertino_ui.dart' as cui;
+import 'package:flutter_localizations/flutter_localizations.dart' as fl_l10n;
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/features/maintenance/domain/entities/item_template.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/l10n/app_localizations.dart';
+
+/// Delegates lengkap yang kompatibel dengan package:material_ui & package:cupertino_ui.
+final List<LocalizationsDelegate<dynamic>> rawatLocalizationsDelegates =
+    <LocalizationsDelegate<dynamic>>[
+  AppLocalizations.delegate,
+  GlobalMaterialLocalizations.delegate,
+  cui.GlobalCupertinoLocalizations.delegate,
+  fl_l10n.GlobalWidgetsLocalizations.delegate,
+];
 
 extension BuildContextL10n on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this)!;

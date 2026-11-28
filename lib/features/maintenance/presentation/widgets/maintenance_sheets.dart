@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/rawat_formatters.dart';
 import 'package:rawat/core/constants/spacing_tokens.dart';
+import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 
 Future<int?> showUpdateMeterSheet(
@@ -56,15 +57,21 @@ class _UpdateMeterSheetBodyState extends State<_UpdateMeterSheetBody> {
   }
 
   void _submit() {
+    final l10n = context.l10n;
     final parsed = int.tryParse(_controller.text.trim());
     if (parsed == null) {
-      setState(() => _errorText = 'Masukkan angka yang valid.');
+      setState(() => _errorText = l10n.invalidNumberError);
       return;
     }
     if (parsed < widget.item.lastCompletedMeter) {
       setState(
-        () => _errorText =
-            'Minimal ${RawatFormatters.number(widget.item.lastCompletedMeter)} ${widget.item.unitLabel} (angka servis terakhir).',
+        () => _errorText = l10n.minMeterError(
+          RawatFormatters.number(
+            widget.item.lastCompletedMeter,
+            localeName: l10n.localeName,
+          ),
+          widget.item.unitLabel,
+        ),
       );
       return;
     }
@@ -73,9 +80,14 @@ class _UpdateMeterSheetBodyState extends State<_UpdateMeterSheetBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final theme = Theme.of(context);
     final step = widget.item.intervalValue >= 1000 ? 100 : 25;
+    final formattedTarget = RawatFormatters.number(
+      widget.item.targetMeter,
+      localeName: l10n.localeName,
+    );
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -90,14 +102,18 @@ class _UpdateMeterSheetBodyState extends State<_UpdateMeterSheetBody> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Perbarui Angka ${widget.item.unitLabel.toUpperCase()}',
+              l10n.updateMeterTitle(widget.item.unitLabel.toUpperCase()),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              '${widget.item.name} • Target servis: ${RawatFormatters.number(widget.item.targetMeter)} ${widget.item.unitLabel}',
+              l10n.updateMeterSubtitle(
+                widget.item.name,
+                formattedTarget,
+                widget.item.unitLabel,
+              ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.68),
               ),
@@ -108,7 +124,7 @@ class _UpdateMeterSheetBodyState extends State<_UpdateMeterSheetBody> {
               keyboardType: TextInputType.number,
               autofocus: true,
               decoration: InputDecoration(
-                labelText: 'Angka saat ini (${widget.item.unitLabel})',
+                labelText: l10n.currentReadingLabel(widget.item.unitLabel),
                 suffixText: widget.item.unitLabel,
                 errorText: _errorText,
               ),
@@ -137,7 +153,7 @@ class _UpdateMeterSheetBodyState extends State<_UpdateMeterSheetBody> {
             FilledButton.icon(
               onPressed: _submit,
               icon: const Icon(Icons.save_outlined),
-              label: const Text('Simpan Angka Terkini'),
+              label: Text(l10n.saveCurrentReading),
             ),
           ],
         ),
@@ -195,6 +211,7 @@ class _LogNoteSheetBodyState extends State<_LogNoteSheetBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final theme = Theme.of(context);
 
@@ -211,7 +228,7 @@ class _LogNoteSheetBodyState extends State<_LogNoteSheetBody> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Catatan Teknis Perawatan',
+              l10n.techNoteTitle,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -228,9 +245,8 @@ class _LogNoteSheetBodyState extends State<_LogNoteSheetBody> {
               controller: _controller,
               maxLines: 3,
               autofocus: true,
-              decoration: const InputDecoration(
-                hintText:
-                    'Contoh: Oli Shell 10W-40, Teknisi AC Pak Budi (WA 0812...), biaya Rp 85.000',
+              decoration: InputDecoration(
+                hintText: l10n.techNoteHint,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -238,7 +254,7 @@ class _LogNoteSheetBodyState extends State<_LogNoteSheetBody> {
               onPressed: () =>
                   Navigator.of(context).pop(_controller.text.trim()),
               icon: const Icon(Icons.check_rounded),
-              label: const Text('Simpan Catatan'),
+              label: Text(l10n.saveNoteButton),
             ),
           ],
         ),

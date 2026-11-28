@@ -32,6 +32,10 @@ void main() {
   testWidgets(
     'Beranda menampilkan daftar urut urgensi, 1-Tap Selesai Hari Ini + Undo, dan pindah tab',
     (WidgetTester tester) async {
+      tester.platformDispatcher.localesTestValue = const <Locale>[
+        Locale('id', 'ID'),
+      ];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       final repo = InMemoryMaintenanceRepository();
       await tester.pumpWidget(_buildTestApp(repo: repo));
       await tester.pumpAndSettle();
@@ -74,6 +78,9 @@ void main() {
   testWidgets(
     'Audit Responsif UI: seluruh layar bebas RenderFlex overflow pada 320x568 + font 1.5x',
     (WidgetTester tester) async {
+      tester.platformDispatcher.localesTestValue = const <Locale>[
+        Locale('id', 'ID'),
+      ];
       tester.view.physicalSize = const Size(320, 568);
       tester.view.devicePixelRatio = 1.0;
       tester.platformDispatcher.textScaleFactorTestValue = 1.5;
@@ -81,6 +88,7 @@ void main() {
         tester.view.resetPhysicalSize();
         tester.view.resetDevicePixelRatio();
         tester.platformDispatcher.clearTextScaleFactorTestValue();
+        tester.platformDispatcher.clearLocalesTestValue();
       });
 
       await tester.pumpWidget(_buildTestApp());
@@ -112,7 +120,7 @@ void main() {
       expect(tester.takeException(), isNull);
 
       // Kembali lalu buka layar Tambah Barang (uji Segmented/ChoiceChip & field meter)
-      await tester.pageBack();
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.add_rounded));
       await tester.pumpAndSettle();
@@ -139,7 +147,7 @@ void main() {
       expect(tester.takeException(), isNull);
 
       // Kembali lalu uji tab Belanja & Backup di 320dp + 1.5x font
-      await tester.pageBack();
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Belanja'));
       await tester.pumpAndSettle();

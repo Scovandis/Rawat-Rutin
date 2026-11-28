@@ -1,6 +1,7 @@
 import 'package:flutter/widget_previews.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/spacing_tokens.dart';
+import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/theme/app_colors.dart';
 import 'package:rawat/core/theme/app_theme.dart';
 
@@ -17,6 +18,7 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final percent = (ratio.clamp(0.0, 1.0) * 100).round();
 
@@ -32,21 +34,21 @@ class StatusBadge extends StatelessWidget {
           isDark ? AppColors.criticalRedDarkText : AppColors.criticalRedText,
           AppColors.criticalRed.withValues(alpha: 0.35),
           Icons.error_outline_rounded,
-          isOverdue ? 'Lewat' : 'Kritis',
+          isOverdue ? l10n.statusOverdue : l10n.statusCritical,
         ),
       (_, _, true) => (
           isDark ? AppColors.soonAmberDarkBg : AppColors.soonAmberBg,
           isDark ? AppColors.soonAmberDarkText : AppColors.soonAmberText,
           AppColors.soonAmber.withValues(alpha: 0.40),
           Icons.schedule_rounded,
-          'Segera',
+          l10n.statusSoon,
         ),
       _ => (
           isDark ? AppColors.safeGreenDarkBg : AppColors.safeGreenBg,
           isDark ? AppColors.safeGreenDarkText : AppColors.safeGreenText,
           AppColors.safeGreen.withValues(alpha: 0.35),
           Icons.check_circle_outline_rounded,
-          'Aman',
+          l10n.statusSafe,
         ),
     };
 

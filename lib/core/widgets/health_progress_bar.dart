@@ -1,6 +1,7 @@
 import 'package:flutter/widget_previews.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/spacing_tokens.dart';
+import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/theme/app_colors.dart';
 import 'package:rawat/core/theme/app_theme.dart';
 
@@ -35,7 +36,7 @@ class HealthProgressBar extends StatelessWidget {
         : AppColors.lightSurfaceSubtle;
 
     return Semantics(
-      label: 'Kondisi perawatan ${(clamped * 100).round()} persen',
+      label: context.l10n.healthSemantics((clamped * 100).round()),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.pill),
         child: SizedBox(

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/spacing_tokens.dart';
+import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/theme/app_colors.dart';
 import 'package:rawat/l10n/app_localizations.dart';
 
@@ -217,7 +218,7 @@ Widget rawatPreviewHost(Widget child) {
     debugShowCheckedModeBanner: false,
     theme: AppTheme.light,
     darkTheme: AppTheme.dark,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: rawatLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     locale: const Locale('id'),
     home: Scaffold(
@@ -234,7 +235,7 @@ Widget rawatScreenPreviewHost(Widget child) {
     debugShowCheckedModeBanner: false,
     theme: AppTheme.light,
     darkTheme: AppTheme.dark,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: rawatLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     locale: const Locale('id'),
     home: child,

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/app_env.dart';
 import 'package:rawat/core/database/app_database.dart';
 import 'package:rawat/core/error/result.dart';
+import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/router/app_router.dart';
 import 'package:rawat/core/services/notification_service.dart';
@@ -72,7 +73,7 @@ class RawatRutinApp extends ConsumerWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: rawatLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
     );

@@ -2,6 +2,7 @@ import 'package:flutter/widget_previews.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/rawat_formatters.dart';
 import 'package:rawat/core/constants/spacing_tokens.dart';
+import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/theme/app_theme.dart';
 import 'package:rawat/core/widgets/health_progress_bar.dart';
 import 'package:rawat/core/widgets/status_badge.dart';
@@ -28,6 +29,7 @@ class MaintenanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final ratio = item.healthRatio(referenceDate);
     final overdue = item.isOverdue(referenceDate);
@@ -52,9 +54,9 @@ class MaintenanceCard extends StatelessWidget {
                       (textScaler.scale(12) / 12) >= 1.35;
 
                   final metaPills = <Widget>[
-                    _MetaPill(text: item.category.label),
+                    _MetaPill(text: item.category.localizedLabel(l10n)),
                     _MetaPill(
-                      text: RawatFormatters.intervalChipLabel(item),
+                      text: RawatFormatters.localizedIntervalChip(item, l10n),
                       outlined: true,
                     ),
                     if (item.scope == MaintenanceScope.household &&
@@ -128,9 +130,10 @@ class MaintenanceCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      RawatFormatters.remainingPrimaryLabel(
+                      RawatFormatters.localizedRemainingPrimary(
                         item,
                         referenceDate,
+                        l10n,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -145,7 +148,7 @@ class MaintenanceCard extends StatelessWidget {
                   const SizedBox(width: AppSpacing.xs),
                   Flexible(
                     child: Text(
-                      RawatFormatters.targetSecondaryLabel(item),
+                      RawatFormatters.localizedTargetSecondary(item, l10n),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.end,
@@ -168,8 +171,9 @@ class MaintenanceCard extends StatelessWidget {
                 isUrgent: isUrgent,
                 isBusy: isBusy,
                 isUsageBased: item.triggerType == TriggerType.usage,
+                completeLabel: l10n.completeTodayButton,
                 meterButtonLabel:
-                    '${RawatFormatters.number(item.currentMeter)} ${item.unitLabel}',
+                    '${RawatFormatters.number(item.currentMeter, localeName: l10n.localeName)} ${RawatFormatters.unitForItem(item, l10n)}',
                 onCompleteToday: onCompleteToday,
                 onUpdateMeter: onUpdateMeter,
               ),
@@ -247,6 +251,7 @@ class _AdaptiveActionButtons extends StatelessWidget {
     required this.isUrgent,
     required this.isBusy,
     required this.isUsageBased,
+    required this.completeLabel,
     required this.meterButtonLabel,
     required this.onCompleteToday,
     this.onUpdateMeter,
@@ -255,6 +260,7 @@ class _AdaptiveActionButtons extends StatelessWidget {
   final bool isUrgent;
   final bool isBusy;
   final bool isUsageBased;
+  final String completeLabel;
   final String meterButtonLabel;
   final VoidCallback onCompleteToday;
   final VoidCallback? onUpdateMeter;
@@ -268,8 +274,8 @@ class _AdaptiveActionButtons extends StatelessWidget {
         ? FilledButton.icon(
             onPressed: isBusy ? null : onCompleteToday,
             icon: const Icon(Icons.check_rounded, size: 18),
-            label: const Text(
-              'Selesai Hari Ini',
+            label: Text(
+              completeLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -277,8 +283,8 @@ class _AdaptiveActionButtons extends StatelessWidget {
         : OutlinedButton.icon(
             onPressed: isBusy ? null : onCompleteToday,
             icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
-            label: const Text(
-              'Selesai Hari Ini',
+            label: Text(
+              completeLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
