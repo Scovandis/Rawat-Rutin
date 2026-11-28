@@ -164,5 +164,39 @@ void main() {
         expect(id1, greaterThan(0));
       },
     );
+
+    test(
+      'Short-cycle Time-Based (<= 7 hari) tidak langsung masuk Daftar Belanja saat masih 100% Aman',
+      () {
+        final today = DateTime(2026, 11, 28);
+        final weeklyAquarium = MaintenanceItem(
+          id: 'aq_1',
+          name: 'Kuras Air Akuarium',
+          category: MaintenanceCategory.hobby,
+          scope: MaintenanceScope.personal,
+          triggerType: TriggerType.time,
+          intervalValue: 7,
+          unitLabel: 'hari',
+          lastCompletedAt: today,
+          sparePartName: 'Cairan Antiklorin & Bakteri Starter',
+        );
+
+        // Baru dirawat hari ini (100% Aman, sisa 7 hari) -> belum perlu belanja
+        expect(weeklyAquarium.healthRatio(today), 1.0);
+        expect(weeklyAquarium.needsSparePartPurchase(today), isFalse);
+
+        // 2 hari berlalu (sisa 5 hari -> ~71% Aman) -> masih aman
+        expect(
+          weeklyAquarium.needsSparePartPurchase(today.add(const Duration(days: 2))),
+          isFalse,
+        );
+
+        // 4 hari berlalu (sisa 3 hari -> ~43% Segera) -> masuk Daftar Belanja
+        expect(
+          weeklyAquarium.needsSparePartPurchase(today.add(const Duration(days: 4))),
+          isTrue,
+        );
+      },
+    );
   });
 }

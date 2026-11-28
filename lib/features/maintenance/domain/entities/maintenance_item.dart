@@ -140,16 +140,21 @@ class MaintenanceItem extends Equatable {
     return HealthLevel.safe;
   }
 
-  /// Menentukan apakah item butuh persiapan beli sparepart (H-7 untuk waktu, atau health <= 25%).
+  /// Menentukan apakah item butuh persiapan beli sparepart:
+  /// - Time-based: H-7 dan kondisi sudah tidak aman (<= 45% atau overdue) agar siklus <= 7 hari tidak selalu aktif.
+  /// - Usage-based: kondisi <= 25% atau overdue.
   bool needsSparePartPurchase(DateTime now) {
     final part = sparePartName?.trim();
     if (part == null || part.isEmpty) {
       return false;
     }
-    if (triggerType == TriggerType.time) {
-      return remainingUnits(now) <= 7;
+    if (isOverdue(now)) {
+      return true;
     }
-    return healthRatio(now) <= 0.25 || isOverdue(now);
+    if (triggerType == TriggerType.time) {
+      return remainingUnits(now) <= 7 && healthRatio(now) <= 0.45;
+    }
+    return healthRatio(now) <= 0.25;
   }
 
   MaintenanceItem copyWith({
