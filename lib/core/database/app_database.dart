@@ -15,6 +15,9 @@ class AppDatabase extends GeneratedDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+        beforeOpen: (OpeningDetails details) async {
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
         onCreate: (Migrator m) async {
           await customStatement('''
             CREATE TABLE IF NOT EXISTS maintenance_items (

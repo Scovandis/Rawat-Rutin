@@ -1,14 +1,23 @@
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:rawat/core/database/app_database.dart';
 import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/core/error/result.dart';
+import 'package:rawat/features/maintenance/data/models/maintenance_item_model.dart';
+import 'package:rawat/features/maintenance/data/models/maintenance_log_model.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
+import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
 import 'package:rawat/features/settings/domain/entities/backup_summary.dart';
 
 class BackupRepositoryImpl implements BackupRepository {
-  const BackupRepositoryImpl(this._db);
+  const BackupRepositoryImpl(this._db, [this._reminderScheduler]);
+
+  static const int _supportedSchemaVersion = 1;
+  static const int _maxPayloadBytes = 5 * 1024 * 1024;
 
   final AppDatabase _db;
+  final MaintenanceReminderScheduler? _reminderScheduler;
 
   @override
   Future<Result<(String jsonPayload, BackupSummary summary)>> exportBackupJson(
@@ -27,15 +36,16 @@ class BackupRepositoryImpl implements BackupRepository {
 
       final payloadMap = <String, Object?>{
         'app': 'RawatRutin',
-        'schema_version': 1,
+        'schema_version': _supportedSchemaVersion,
         'exported_at_ms': now.millisecondsSinceEpoch,
         'items': itemRows.map((r) => r.data).toList(growable: false),
         'logs': logRows.map((r) => r.data).toList(growable: false),
         'shopping_checks': checkRows.map((r) => r.data).toList(growable: false),
       };
 
-      const encoder = JsonEncoder.withIndent('  ');
-      final jsonString = encoder.convert(payloadMap);
+      final jsonString = await Isolate.run(
+        () => const JsonEncoder.withIndent('  ').convert(payloadMap),
+      );
       final summary = BackupSummary(
         exportedAt: now,
         itemCount: itemRows.length,
@@ -55,14 +65,33 @@ class BackupRepositoryImpl implements BackupRepository {
       final trimmed = jsonPayload.trim();
       if (trimmed.isEmpty) {
         return const Error(
-          BackupFailure('Data JSON kosong. Tempel isi cadangan terlebih dahulu.'),
+          BackupFailure(
+            'Data JSON kosong. Tempel isi cadangan terlebih dahulu.',
+          ),
         );
       }
 
-      final Object? decoded = jsonDecode(trimmed);
+      if (utf8.encode(trimmed).length > _maxPayloadBytes) {
+        return const Error(
+          BackupFailure('Ukuran berkas cadangan melebihi batas aman 5 MB.'),
+        );
+      }
+
+      final Object? decoded = await Isolate.run<Object?>(
+        () => jsonDecode(trimmed),
+      );
       if (decoded is! Map<String, Object?>) {
         return const Error(
-          BackupFailure('Format JSON tidak dikenali sebagai cadangan RawatRutin.'),
+          BackupFailure(
+            'Format JSON tidak dikenali sebagai cadangan RawatRutin.',
+          ),
+        );
+      }
+
+      final appTag = decoded['app'];
+      if (appTag != null && appTag != 'RawatRutin') {
+        return const Error(
+          BackupFailure('Cadangan bukan berasal dari aplikasi RawatRutin.'),
         );
       }
 
@@ -71,25 +100,73 @@ class BackupRepositoryImpl implements BackupRepository {
       final rawLogs = decoded['logs'];
       final rawChecks = decoded['shopping_checks'];
 
-      if (schemaVersion is! int || rawItems is! List<Object?>) {
+      if (schemaVersion is! int ||
+          schemaVersion != _supportedSchemaVersion ||
+          rawItems is! List<Object?>) {
         return const Error(
-          BackupFailure('Struktur cadangan tidak lengkap atau versi tidak valid.'),
+          BackupFailure(
+            'Struktur cadangan tidak lengkap atau versi skema tidak didukung.',
+          ),
         );
       }
 
-      final logsList = rawLogs is List<Object?> ? rawLogs : const <Object?>[];
-      final checksList =
-          rawChecks is List<Object?> ? rawChecks : const <Object?>[];
+      // Validasi penuh seluruh item & log sebelum menyentuh transaksi database.
+      final validatedItems = <MaintenanceItemModel>[];
+      final validItemIds = <String>{};
+      for (final entry in rawItems) {
+        if (entry is! Map<String, Object?>) {
+          return const Error(
+            BackupFailure('Terdapat entri barang tidak valid di dalam JSON.'),
+          );
+        }
+        final model = _parseItemModel(entry);
+        if (model == null) {
+          return const Error(
+            BackupFailure(
+              'Kolom wajib barang (id/nama/siklus/tanggal) ada yang rusak atau hilang.',
+            ),
+          );
+        }
+        validatedItems.add(model);
+        validItemIds.add(model.id);
+      }
+
+      final validatedLogs = <MaintenanceLogModel>[];
+      if (rawLogs is List<Object?>) {
+        for (final entry in rawLogs) {
+          if (entry is! Map<String, Object?>) {
+            continue;
+          }
+          final logModel = _parseLogModel(entry);
+          if (logModel != null && validItemIds.contains(logModel.itemId)) {
+            validatedLogs.add(logModel);
+          }
+        }
+      }
+
+      final validatedChecks = <(String itemId, int isPurchased)>[];
+      if (rawChecks is List<Object?>) {
+        for (final entry in rawChecks) {
+          if (entry is! Map<String, Object?>) {
+            continue;
+          }
+          final itemId = entry['item_id'];
+          final isPurchased = entry['is_purchased'];
+          if (itemId is String && validItemIds.contains(itemId)) {
+            validatedChecks.add((
+              itemId,
+              (isPurchased is num ? isPurchased.toInt() : 0) == 1 ? 1 : 0,
+            ));
+          }
+        }
+      }
 
       await _db.transaction(() async {
         await _db.customStatement('DELETE FROM maintenance_logs');
         await _db.customStatement('DELETE FROM shopping_checks');
         await _db.customStatement('DELETE FROM maintenance_items');
 
-        for (final entry in rawItems) {
-          if (entry is! Map<String, Object?>) {
-            throw const FormatException('Item cadangan tidak valid.');
-          }
+        for (final item in validatedItems) {
           await _db.customStatement(
             '''
             INSERT INTO maintenance_items (
@@ -100,28 +177,25 @@ class BackupRepositoryImpl implements BackupRepository {
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ''',
             <Object?>[
-              entry['id']! as String,
-              entry['name']! as String,
-              entry['category']! as String,
-              entry['scope']! as String,
-              entry['assignee_name'] as String?,
-              entry['trigger_type']! as String,
-              (entry['interval_value']! as num).toInt(),
-              entry['unit_label']! as String,
-              (entry['last_completed_at_ms']! as num).toInt(),
-              (entry['last_completed_meter'] as num?)?.toInt() ?? 0,
-              (entry['current_meter'] as num?)?.toInt() ?? 0,
-              (entry['tech_spec_note'] as String?) ?? '',
-              entry['spare_part_name'] as String?,
-              (entry['snoozed_until_ms'] as num?)?.toInt(),
+              item.id,
+              item.name,
+              item.category,
+              item.scope,
+              item.assigneeName,
+              item.triggerType,
+              item.intervalValue,
+              item.unitLabel,
+              item.lastCompletedAtMs,
+              item.lastCompletedMeter,
+              item.currentMeter,
+              item.techSpecNote,
+              item.sparePartName,
+              item.snoozedUntilMs,
             ],
           );
         }
 
-        for (final entry in logsList) {
-          if (entry is! Map<String, Object?>) {
-            continue;
-          }
+        for (final log in validatedLogs) {
           await _db.customStatement(
             '''
             INSERT INTO maintenance_logs (
@@ -130,30 +204,30 @@ class BackupRepositoryImpl implements BackupRepository {
             ) VALUES (?, ?, ?, ?, ?, ?, ?)
             ''',
             <Object?>[
-              entry['id']! as String,
-              entry['item_id']! as String,
-              (entry['completed_at_ms']! as num).toInt(),
-              (entry['meter_reading'] as num?)?.toInt(),
-              (entry['note'] as String?) ?? '',
-              (entry['previous_last_completed_at_ms']! as num).toInt(),
-              (entry['previous_last_completed_meter'] as num?)?.toInt() ?? 0,
+              log.id,
+              log.itemId,
+              log.completedAtMs,
+              log.meterReading,
+              log.note,
+              log.previousLastCompletedAtMs,
+              log.previousLastCompletedMeter,
             ],
           );
         }
 
-        for (final entry in checksList) {
-          if (entry is! Map<String, Object?>) {
-            continue;
-          }
+        for (final (itemId, isPurchased) in validatedChecks) {
           await _db.customStatement(
             'INSERT INTO shopping_checks (item_id, is_purchased) VALUES (?, ?)',
-            <Object?>[
-              entry['item_id']! as String,
-              (entry['is_purchased'] as num?)?.toInt() ?? 0,
-            ],
+            <Object?>[itemId, isPurchased],
           );
         }
       });
+
+      // Jadwalkan ulang notifikasi HANYA setelah transaksi database berhasil commit.
+      final restoredEntities = validatedItems
+          .map((m) => m.toEntity())
+          .toList(growable: false);
+      await _reconcileNotificationsSafely(restoredEntities);
 
       final exportedMs =
           (decoded['exported_at_ms'] as num?)?.toInt() ??
@@ -162,8 +236,15 @@ class BackupRepositoryImpl implements BackupRepository {
       return Success(
         BackupSummary(
           exportedAt: DateTime.fromMillisecondsSinceEpoch(exportedMs),
-          itemCount: rawItems.length,
-          logCount: logsList.length,
+          itemCount: validatedItems.length,
+          logCount: validatedLogs.length,
+        ),
+      );
+    } on FormatException catch (e) {
+      return Error(
+        BackupFailure(
+          'Teks JSON tidak valid. Periksa kembali tanda kurung atau kutip.',
+          cause: e,
         ),
       );
     } on Object catch (e) {
@@ -174,5 +255,83 @@ class BackupRepositoryImpl implements BackupRepository {
         ),
       );
     }
+  }
+
+  Future<void> _reconcileNotificationsSafely(
+    List<MaintenanceItem> items,
+  ) async {
+    final scheduler = _reminderScheduler;
+    if (scheduler == null) {
+      return;
+    }
+    await scheduler.reconcileAll(items);
+  }
+
+  MaintenanceItemModel? _parseItemModel(Map<String, Object?> entry) {
+    final id = entry['id'];
+    final name = entry['name'];
+    final category = entry['category'];
+    final scope = entry['scope'];
+    final triggerType = entry['trigger_type'];
+    final intervalValue = entry['interval_value'];
+    final unitLabel = entry['unit_label'];
+    final lastCompletedAtMs = entry['last_completed_at_ms'];
+
+    if (id is! String ||
+        id.trim().isEmpty ||
+        name is! String ||
+        name.trim().isEmpty ||
+        category is! String ||
+        scope is! String ||
+        triggerType is! String ||
+        intervalValue is! num ||
+        intervalValue.toInt() <= 0 ||
+        unitLabel is! String ||
+        lastCompletedAtMs is! num) {
+      return null;
+    }
+
+    return MaintenanceItemModel(
+      id: id,
+      name: name,
+      category: category,
+      scope: scope,
+      assigneeName: entry['assignee_name'] as String?,
+      triggerType: triggerType,
+      intervalValue: intervalValue.toInt(),
+      unitLabel: unitLabel,
+      lastCompletedAtMs: lastCompletedAtMs.toInt(),
+      lastCompletedMeter: (entry['last_completed_meter'] as num?)?.toInt() ?? 0,
+      currentMeter: (entry['current_meter'] as num?)?.toInt() ?? 0,
+      techSpecNote: (entry['tech_spec_note'] as String?) ?? '',
+      sparePartName: entry['spare_part_name'] as String?,
+      snoozedUntilMs: (entry['snoozed_until_ms'] as num?)?.toInt(),
+    );
+  }
+
+  MaintenanceLogModel? _parseLogModel(Map<String, Object?> entry) {
+    final id = entry['id'];
+    final itemId = entry['item_id'];
+    final completedAtMs = entry['completed_at_ms'];
+    final prevAtMs = entry['previous_last_completed_at_ms'];
+
+    if (id is! String ||
+        id.trim().isEmpty ||
+        itemId is! String ||
+        completedAtMs is! num ||
+        prevAtMs is! num) {
+      return null;
+    }
+
+    return MaintenanceLogModel(
+      id: id,
+      itemId: itemId,
+      completedAtMs: completedAtMs.toInt(),
+      meterReading: (entry['meter_reading'] as num?)?.toInt(),
+      note: (entry['note'] as String?) ?? '',
+      previousLastCompletedAtMs: prevAtMs.toInt(),
+      previousLastCompletedMeter:
+          (entry['previous_last_completed_meter'] as num?)?.toInt() ?? 0,
+    );
   }
 }

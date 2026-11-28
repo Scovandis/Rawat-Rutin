@@ -23,41 +23,51 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   bool _isWorking = false;
 
   Future<void> _exportData() async {
-    setState(() => _isWorking = true);
-    final repo = ref.read(backupRepositoryProvider);
-    final now = ref.read(clockProvider)();
-    final res = await repo.exportBackupJson(now);
-
-    if (!mounted) {
+    if (_isWorking) {
       return;
     }
-    setState(() => _isWorking = false);
+    setState(() => _isWorking = true);
+    try {
+      final repo = ref.read(backupRepositoryProvider);
+      final now = ref.read(clockProvider)();
+      final res = await repo.exportBackupJson(now);
 
-    switch (res) {
-      case Error<(String, BackupSummary)>(:final failure):
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(failure.message)),
-        );
-      case Success<(String, BackupSummary)>(:final data):
-        setState(() {
-          _exportedJson = data.$1;
-          _lastSummary = data.$2;
-        });
-        await Clipboard.setData(ClipboardData(text: data.$1));
-        if (mounted) {
+      if (!mounted) {
+        return;
+      }
+
+      switch (res) {
+        case Error<(String, BackupSummary)>(:final failure):
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Cadangan JSON berhasil dibuat & disalin ke Clipboard!',
-              ),
-            ),
+            SnackBar(content: Text(failure.message)),
           );
-        }
+        case Success<(String, BackupSummary)>(:final data):
+          setState(() {
+            _exportedJson = data.$1;
+            _lastSummary = data.$2;
+          });
+          await Clipboard.setData(ClipboardData(text: data.$1));
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Cadangan JSON berhasil dibuat & disalin ke Clipboard!',
+                ),
+              ),
+            );
+          }
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isWorking = false);
+      }
     }
   }
 
   Future<void> _showRestoreDialog() async {
-    final controller = TextEditingController();
+    if (_isWorking) {
+      return;
+    }
     final jsonInput = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -65,50 +75,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
-      builder: (ctx) {
-        final bottomInset = MediaQuery.viewInsetsOf(ctx).bottom;
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.md,
-            bottomInset + AppSpacing.md,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Pulihkan Cadangan JSON',
-                  style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                const Text(
-                  'Tempel (Paste) teks cadangan JSON RawatRutin di bawah ini untuk memulihkan seluruh jadwal & riwayat.',
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextField(
-                  controller: controller,
-                  maxLines: 6,
-                  decoration: const InputDecoration(
-                    hintText: '{ "app": "RawatRutin", "schema_version": 1 ... }',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                FilledButton.icon(
-                  onPressed: () =>
-                      Navigator.of(ctx).pop(controller.text.trim()),
-                  icon: const Icon(Icons.restore_rounded),
-                  label: const Text('Pulihkan Sekarang'),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+      builder: (_) => const _RestoreBackupSheet(),
     );
 
     if (jsonInput == null || jsonInput.isEmpty || !mounted) {
@@ -116,30 +83,35 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     }
 
     setState(() => _isWorking = true);
-    final repo = ref.read(backupRepositoryProvider);
-    final res = await repo.importBackupJson(jsonInput);
+    try {
+      final repo = ref.read(backupRepositoryProvider);
+      final res = await repo.importBackupJson(jsonInput);
 
-    if (!mounted) {
-      return;
-    }
-    setState(() => _isWorking = false);
+      if (!mounted) {
+        return;
+      }
 
-    switch (res) {
-      case Error<BackupSummary>(:final failure):
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(failure.message)),
-        );
-      case Success<BackupSummary>(:final data):
-        ref.read(dataRevisionProvider.notifier).bump();
-        ref.read(backupRestoreRevisionProvider.notifier).bump();
-        setState(() => _lastSummary = data);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Berhasil memulihkan ${data.itemCount} barang & ${data.logCount} riwayat!',
+      switch (res) {
+        case Error<BackupSummary>(:final failure):
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(failure.message)),
+          );
+        case Success<BackupSummary>(:final data):
+          ref.read(dataRevisionProvider.notifier).bump();
+          ref.read(backupRestoreRevisionProvider.notifier).bump();
+          setState(() => _lastSummary = data);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Berhasil memulihkan ${data.itemCount} barang & ${data.logCount} riwayat!',
+              ),
             ),
-          ),
-        );
+          );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isWorking = false);
+      }
     }
   }
 
@@ -245,6 +217,69 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _RestoreBackupSheet extends StatefulWidget {
+  const _RestoreBackupSheet();
+
+  @override
+  State<_RestoreBackupSheet> createState() => _RestoreBackupSheetState();
+}
+
+class _RestoreBackupSheetState extends State<_RestoreBackupSheet> {
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        bottomInset + AppSpacing.md,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Pulihkan Cadangan JSON',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            const Text(
+              'Tempel (Paste) teks cadangan JSON RawatRutin di bawah ini untuk memulihkan seluruh jadwal & riwayat.',
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              controller: _controller,
+              maxLines: 6,
+              decoration: const InputDecoration(
+                hintText: '{ "app": "RawatRutin", "schema_version": 1 ... }',
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            FilledButton.icon(
+              onPressed: () =>
+                  Navigator.of(context).pop(_controller.text.trim()),
+              icon: const Icon(Icons.restore_rounded),
+              label: const Text('Pulihkan Sekarang'),
+            ),
+          ],
+        ),
       ),
     );
   }

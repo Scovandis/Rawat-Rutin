@@ -32,8 +32,8 @@ void main() {
   final localDataSource = MaintenanceLocalDataSource(database);
   final maintenanceRepository = MaintenanceRepositoryImpl(localDataSource);
   final shoppingRepository = ShoppingRepositoryImpl(database);
-  final backupRepository = BackupRepositoryImpl(database);
   final notificationService = LocalNotificationServiceImpl();
+  final backupRepository = BackupRepositoryImpl(database, notificationService);
 
   // Rekonsiliasi pengingat aktif secara non-blocking setelah frame pertama
   // agar tahan terhadap OEM task killer (OneUI / HyperOS) maupun reboot.
