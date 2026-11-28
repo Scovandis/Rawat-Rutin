@@ -9,6 +9,8 @@ import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/theme/app_theme.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/settings/domain/entities/backup_summary.dart';
 
 class BackupScreen extends ConsumerStatefulWidget {
@@ -54,6 +56,53 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(ok ? l10n.notifTestSuccess : l10n.notifTestDenied),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isWorking = false);
+      }
+    }
+  }
+
+  Future<void> _simulateItemAlarm() async {
+    if (_isWorking) {
+      return;
+    }
+    setState(() => _isWorking = true);
+    try {
+      final l10n = context.l10n;
+      final itemsRes = await ref.read(maintenanceRepositoryProvider).getAllItems();
+      if (!mounted) {
+        return;
+      }
+      final timeItem = switch (itemsRes) {
+        Success<List<MaintenanceItem>>(:final data) => data
+            .where((e) => e.triggerType == TriggerType.time)
+            .firstOrNull,
+        _ => null,
+      };
+      if (timeItem == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.notifSimulateEmpty)),
+        );
+        return;
+      }
+
+      final scheduler = ref.read(reminderSchedulerProvider);
+      final ok = await scheduler.scheduleSampleItemReminder(timeItem);
+      final count = await scheduler.pendingCount();
+      if (!mounted) {
+        return;
+      }
+      setState(() => _pendingNotifCount = count);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            ok
+                ? l10n.notifSimulateScheduled(timeItem.name)
+                : l10n.notifTestDenied,
+          ),
         ),
       );
     } finally {
@@ -159,6 +208,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final selectedLocale = ref.watch(appLocaleProvider);
+
+    ref.listen<int>(dataRevisionProvider, (_, _) => _refreshPendingCount());
+    ref.listen<Locale?>(appLocaleProvider, (_, _) => _refreshPendingCount());
 
     return Scaffold(
       appBar: AppBar(
@@ -290,6 +342,15 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                             Icons.notification_important_outlined,
                           ),
                           label: Text(l10n.notifTestButton),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: _isWorking ? null : _simulateItemAlarm,
+                          icon: const Icon(Icons.alarm_add_outlined),
+                          label: Text(l10n.notifSimulateButton),
                         ),
                       ),
                     ],
@@ -488,6 +549,9 @@ DateTime _backupPreviewClock() => DateTime(2026, 11, 25);
 Widget backupScreenPreview() {
   return ProviderScope(
     overrides: [
+      maintenanceRepositoryProvider.overrideWithValue(
+        InMemoryMaintenanceRepository(),
+      ),
       backupRepositoryProvider.overrideWithValue(InMemoryBackupRepository()),
       reminderSchedulerProvider.overrideWithValue(
         const InMemoryReminderScheduler(),

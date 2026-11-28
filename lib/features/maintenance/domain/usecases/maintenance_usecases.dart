@@ -12,6 +12,10 @@ abstract interface class MaintenanceReminderScheduler {
   Future<void> cancelForItem(String itemId);
   Future<void> reconcileAll(List<MaintenanceItem> items);
   Future<bool> sendTestNotification();
+  Future<bool> scheduleSampleItemReminder(
+    MaintenanceItem item, {
+    Duration delay = const Duration(seconds: 5),
+  });
   Future<int> pendingCount();
 }
 

@@ -213,5 +213,8 @@
   "notifTestTitle": "RawatRutin Reminder Test",
   "notifTestBody": "Local notifications and reminder channels are working properly on this device.",
   "notifTestSuccess": "Test notification sent! Check your device status bar.",
-  "notifTestDenied": "Notification permission is disabled. Enable it in system Settings."
+  "notifTestDenied": "Notification permission is disabled. Enable it in system Settings.",
+  "notifSimulateButton": "Simulate Real Item Alarm (5s)",
+  "notifSimulateScheduled": "Real alarm scheduled for \"{itemName}\" (fires in ~5s).",
+  "notifSimulateEmpty": "Add at least 1 time-based item to simulate."
 }

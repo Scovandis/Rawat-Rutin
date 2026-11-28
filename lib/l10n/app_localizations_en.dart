@@ -702,4 +702,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifTestDenied =>
       'Notification permission is disabled. Enable it in system Settings.';
+
+  @override
+  String get notifSimulateButton => 'Simulate Real Item Alarm (5s)';
+
+  @override
+  String notifSimulateScheduled(String itemName) {
+    return 'Real alarm scheduled for \"$itemName\" (fires in ~5s).';
+  }
+
+  @override
+  String get notifSimulateEmpty =>
+      'Add at least 1 time-based item to simulate.';
 }

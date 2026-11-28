@@ -1285,6 +1285,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Izin notifikasi belum aktif. Aktifkan di Pengaturan sistem.'**
   String get notifTestDenied;
+
+  /// No description provided for @notifSimulateButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Simulasi Alarm Item Nyata (5 Detik)'**
+  String get notifSimulateButton;
+
+  /// No description provided for @notifSimulateScheduled.
+  ///
+  /// In id, this message translates to:
+  /// **'Alarm dijadwalkan untuk \"{itemName}\" (muncul ±5 detik lagi).'**
+  String notifSimulateScheduled(String itemName);
+
+  /// No description provided for @notifSimulateEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambahkan minimal 1 barang berbasis waktu untuk simulasi.'**
+  String get notifSimulateEmpty;
 }
 
 class _AppLocalizationsDelegate

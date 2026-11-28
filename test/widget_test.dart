@@ -173,6 +173,11 @@ void main() {
         find.text('Notifikasi uji dikirim! Periksa bilah status perangkat.'),
         findsOneWidget,
       );
+      final simBtn = find.text('Simulasi Alarm Item Nyata (5 Detik)');
+      await tester.ensureVisible(simBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(simBtn);
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     },
   );

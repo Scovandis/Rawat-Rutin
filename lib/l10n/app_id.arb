@@ -398,5 +398,13 @@
   "notifTestTitle": "Uji Pengingat RawatRutin",
   "notifTestBody": "Notifikasi lokal dan saluran pengingat berjalan lancar di perangkat ini.",
   "notifTestSuccess": "Notifikasi uji dikirim! Periksa bilah status perangkat.",
-  "notifTestDenied": "Izin notifikasi belum aktif. Aktifkan di Pengaturan sistem."
+  "notifTestDenied": "Izin notifikasi belum aktif. Aktifkan di Pengaturan sistem.",
+  "notifSimulateButton": "Simulasi Alarm Item Nyata (5 Detik)",
+  "notifSimulateScheduled": "Alarm dijadwalkan untuk \"{itemName}\" (muncul ±5 detik lagi).",
+  "@notifSimulateScheduled": {
+    "placeholders": {
+      "itemName": { "type": "String" }
+    }
+  },
+  "notifSimulateEmpty": "Tambahkan minimal 1 barang berbasis waktu untuk simulasi."
 }

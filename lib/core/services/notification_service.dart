@@ -29,6 +29,13 @@ class NoopReminderScheduler implements MaintenanceReminderScheduler {
   Future<bool> sendTestNotification() async => true;
 
   @override
+  Future<bool> scheduleSampleItemReminder(
+    MaintenanceItem item, {
+    Duration delay = const Duration(seconds: 5),
+  }) async =>
+      true;
+
+  @override
   Future<int> pendingCount() async => 0;
 }
 
@@ -290,5 +297,39 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
     } on Object catch (e) {
       debugPrint('Notification schedule skipped for ${item.id}: $e');
     }
+  }
+
+  /// Menjadwalkan notifikasi item nyata via [zonedSchedule] untuk simulasi/pengujian AlarmManager.
+  @override
+  Future<bool> scheduleSampleItemReminder(
+    MaintenanceItem item, {
+    Duration delay = const Duration(seconds: 5),
+  }) async {
+    await ensureInitialized();
+    if (!_initialized) {
+      return false;
+    }
+    final androidImpl = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    await androidImpl?.requestNotificationsPermission();
+    final enabled = await androidImpl?.areNotificationsEnabled();
+    if (enabled == false) {
+      return false;
+    }
+    final l10n = resolveLocalizations(_preferredLanguageCode);
+    await _ensureChannelCreated(l10n);
+    final content = buildNotificationContent(item, l10n);
+    final details = _buildNotificationDetails(l10n);
+    final target = DateTime.now().add(delay);
+    final baseId = deterministicBaseId(item.id);
+    await _plugin.zonedSchedule(
+      id: baseId * 2 + 1,
+      title: content.due.title,
+      body: content.due.body,
+      scheduledDate: toSafeUtcSchedule(target),
+      notificationDetails: details,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    );
+    return true;
   }
 }

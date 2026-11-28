@@ -705,4 +705,16 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get notifTestDenied =>
       'Izin notifikasi belum aktif. Aktifkan di Pengaturan sistem.';
+
+  @override
+  String get notifSimulateButton => 'Simulasi Alarm Item Nyata (5 Detik)';
+
+  @override
+  String notifSimulateScheduled(String itemName) {
+    return 'Alarm dijadwalkan untuk \"$itemName\" (muncul ±5 detik lagi).';
+  }
+
+  @override
+  String get notifSimulateEmpty =>
+      'Tambahkan minimal 1 barang berbasis waktu untuk simulasi.';
 }
