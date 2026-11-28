@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/rawat_formatters.dart';
 import 'package:rawat/core/constants/spacing_tokens.dart';
 import 'package:rawat/core/error/result.dart';
+import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/theme/app_theme.dart';
@@ -28,6 +29,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     }
     setState(() => _isWorking = true);
     try {
+      final l10n = context.l10n;
       final repo = ref.read(backupRepositoryProvider);
       final now = ref.read(clockProvider)();
       final res = await repo.exportBackupJson(now);
@@ -49,11 +51,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           await Clipboard.setData(ClipboardData(text: data.$1));
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Cadangan JSON berhasil dibuat & disalin ke Clipboard!',
-                ),
-              ),
+              SnackBar(content: Text(l10n.exportSuccessToast)),
             );
           }
       }
@@ -84,6 +82,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
 
     setState(() => _isWorking = true);
     try {
+      final l10n = context.l10n;
       final repo = ref.read(backupRepositoryProvider);
       final res = await repo.importBackupJson(jsonInput);
 
@@ -103,7 +102,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Berhasil memulihkan ${data.itemCount} barang & ${data.logCount} riwayat!',
+                l10n.restoreSuccessToast(data.itemCount, data.logCount),
               ),
             ),
           );
@@ -117,106 +116,192 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
+    final selectedLocale = ref.watch(appLocaleProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Penyimpanan Lokal & Backup'),
+        title: Text(l10n.backupTitle),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            children: [
+              // 1. Pengaturan Bahasa Langsung (System / ID / EN)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        Icons.shield_outlined,
-                        color: theme.colorScheme.primary,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Expanded(
-                        child: Text(
-                          '100% Offline-First & Privasi Terjaga',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.translate_rounded,
+                            color: theme.colorScheme.primary,
                           ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              l10n.languageCardTitle,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        l10n.languageCardDesc,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.7,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          ChoiceChip(
+                            label: Text(l10n.languageSystem),
+                            selected: selectedLocale == null,
+                            onSelected: (_) => ref
+                                .read(appLocaleProvider.notifier)
+                                .setLocale(null),
+                          ),
+                          ChoiceChip(
+                            label: Text(l10n.languageIndonesian),
+                            selected: selectedLocale?.languageCode == 'id',
+                            onSelected: (_) => ref
+                                .read(appLocaleProvider.notifier)
+                                .setLocale(const Locale('id')),
+                          ),
+                          ChoiceChip(
+                            label: Text(l10n.languageEnglish),
+                            selected: selectedLocale?.languageCode == 'en',
+                            onSelected: (_) => ref
+                                .read(appLocaleProvider.notifier)
+                                .setLocale(const Locale('en')),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+
+              // 2. Kartu Backup Offline-First
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.shield_outlined,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              l10n.offlineCardTitle,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        l10n.offlineCardDesc,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.72,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: _isWorking ? null : _exportData,
+                          icon: const Icon(Icons.download_rounded),
+                          label: Text(l10n.exportJsonButton),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: _isWorking ? null : _showRestoreDialog,
+                          icon: const Icon(Icons.upload_file_rounded),
+                          label: Text(l10n.importJsonButton),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    'Seluruh jadwal perawatan dan catatan teknis tersimpan lokal di perangkat Anda sehingga tetap instan dibuka di garasi atau ruang mesin tanpa sinyal internet.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: _isWorking ? null : _exportData,
-                      icon: const Icon(Icons.download_rounded),
-                      label: const Text('Ekspor & Salin Cadangan JSON'),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: _isWorking ? null : _showRestoreDialog,
-                      icon: const Icon(Icons.upload_file_rounded),
-                      label: const Text('Impor / Pulihkan dari JSON'),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+              if (_lastSummary != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.inventory_2_outlined),
+                    title: Text(
+                      l10n.summaryCounts(
+                        _lastSummary!.itemCount,
+                        _lastSummary!.logCount,
+                      ),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      l10n.lastProcessedLabel(
+                        RawatFormatters.shortDate(
+                          _lastSummary!.exportedAt,
+                          localeName: l10n.localeName,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              if (_exportedJson != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  l10n.jsonPreviewTitle,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    child: SelectableText(
+                      _exportedJson!,
+                      maxLines: 12,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
-          if (_lastSummary != null) ...[
-            const SizedBox(height: AppSpacing.md),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.inventory_2_outlined),
-                title: Text(
-                  '${_lastSummary!.itemCount} Barang • ${_lastSummary!.logCount} Riwayat Servis',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                subtitle: Text(
-                  'Terakhir diproses: ${RawatFormatters.shortDate(_lastSummary!.exportedAt)}',
-                ),
-              ),
-            ),
-          ],
-          if (_exportedJson != null) ...[
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              'Pratinjau Data JSON (Sudah Tersalin ke Clipboard)',
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                child: SelectableText(
-                  _exportedJson!,
-                  maxLines: 12,
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
@@ -240,6 +325,7 @@ class _RestoreBackupSheetState extends State<_RestoreBackupSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -254,15 +340,13 @@ class _RestoreBackupSheetState extends State<_RestoreBackupSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Pulihkan Cadangan JSON',
+              l10n.restoreSheetTitle,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            const Text(
-              'Tempel (Paste) teks cadangan JSON RawatRutin di bawah ini untuk memulihkan seluruh jadwal & riwayat.',
-            ),
+            Text(l10n.restoreSheetDesc),
             const SizedBox(height: AppSpacing.md),
             TextField(
               controller: _controller,
@@ -276,7 +360,7 @@ class _RestoreBackupSheetState extends State<_RestoreBackupSheet> {
               onPressed: () =>
                   Navigator.of(context).pop(_controller.text.trim()),
               icon: const Icon(Icons.restore_rounded),
-              label: const Text('Pulihkan Sekarang'),
+              label: Text(l10n.restoreNowButton),
             ),
           ],
         ),

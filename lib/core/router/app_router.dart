@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/presentation/providers/maintenance_providers.dart';
 import 'package:rawat/features/maintenance/presentation/screens/add_item_screen.dart';
@@ -136,6 +137,7 @@ class _MainNavigationShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final shoppingBadgeCount = ref.watch(
       dashboardNotifierProvider.select(
         (asyncState) => asyncState.value?.shoppingAlertCount ?? 0,
@@ -153,10 +155,10 @@ class _MainNavigationShell extends ConsumerWidget {
           );
         },
         destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.grid_view_outlined),
-            selectedIcon: Icon(Icons.grid_view_rounded),
-            label: 'Beranda',
+          NavigationDestination(
+            icon: const Icon(Icons.grid_view_outlined),
+            selectedIcon: const Icon(Icons.grid_view_rounded),
+            label: l10n.navHome,
           ),
           NavigationDestination(
             icon: Badge(
@@ -169,12 +171,12 @@ class _MainNavigationShell extends ConsumerWidget {
               label: Text('$shoppingBadgeCount'),
               child: const Icon(Icons.shopping_cart_rounded),
             ),
-            label: 'Belanja',
+            label: l10n.navShopping,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.storage_outlined),
-            selectedIcon: Icon(Icons.storage_rounded),
-            label: 'Backup',
+          NavigationDestination(
+            icon: const Icon(Icons.storage_outlined),
+            selectedIcon: const Icon(Icons.storage_rounded),
+            label: l10n.navBackup,
           ),
         ],
       ),

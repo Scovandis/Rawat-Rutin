@@ -1,12 +1,15 @@
 import 'package:equatable/equatable.dart';
 import 'package:rawat/core/error/result.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 
 class ShoppingEntry extends Equatable {
   const ShoppingEntry({
     required this.itemId,
     required this.itemName,
     required this.sparePartName,
-    required this.urgencyLabel,
+    required this.triggerType,
+    required this.remainingUnits,
+    required this.unitLabel,
     required this.techSpecHint,
     required this.healthRatio,
     this.isPurchased = false,
@@ -15,7 +18,9 @@ class ShoppingEntry extends Equatable {
   final String itemId;
   final String itemName;
   final String sparePartName;
-  final String urgencyLabel;
+  final TriggerType triggerType;
+  final int remainingUnits;
+  final String unitLabel;
   final String techSpecHint;
   final double healthRatio;
   final bool isPurchased;
@@ -25,7 +30,9 @@ class ShoppingEntry extends Equatable {
       itemId: itemId,
       itemName: itemName,
       sparePartName: sparePartName,
-      urgencyLabel: urgencyLabel,
+      triggerType: triggerType,
+      remainingUnits: remainingUnits,
+      unitLabel: unitLabel,
       techSpecHint: techSpecHint,
       healthRatio: healthRatio,
       isPurchased: isPurchased ?? this.isPurchased,
@@ -37,7 +44,9 @@ class ShoppingEntry extends Equatable {
         itemId,
         itemName,
         sparePartName,
-        urgencyLabel,
+        triggerType,
+        remainingUnits,
+        unitLabel,
         techSpecHint,
         healthRatio,
         isPurchased,

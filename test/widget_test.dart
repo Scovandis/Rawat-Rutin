@@ -181,4 +181,44 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'Multi-bahasa (l10n): ganti bahasa langsung dari Indonesia ke Inggris tanpa overflow di 320dp',
+    (WidgetTester tester) async {
+      tester.platformDispatcher.localesTestValue = const <Locale>[
+        Locale('id', 'ID'),
+      ];
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+        tester.platformDispatcher.clearLocalesTestValue();
+      });
+
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
+      expect(find.text('Selesai Hari Ini'), findsWidgets);
+
+      // Buka tab Backup & ubah bahasa ke Inggris
+      await tester.tap(find.text('Backup'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Inggris'));
+      await tester.pumpAndSettle();
+
+      // Label navigasi & layar Backup langsung berubah ke Bahasa Inggris
+      expect(find.text('Local Storage & Backup'), findsOneWidget);
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.text('Shopping'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // Kembali ke Home dalam Bahasa Inggris di 320dp + 1.5x font
+      await tester.tap(find.text('Home'));
+      await tester.pumpAndSettle();
+      expect(find.text('Done Today'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

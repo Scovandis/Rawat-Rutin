@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/rawat_formatters.dart';
 import 'package:rawat/core/constants/spacing_tokens.dart';
 import 'package:rawat/core/error/result.dart';
+import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/theme/app_theme.dart';
@@ -43,7 +44,9 @@ class ShoppingNotifier extends AsyncNotifier<List<ShoppingEntry>> {
                 itemId: item.id,
                 itemName: item.name,
                 sparePartName: item.sparePartName!,
-                urgencyLabel: RawatFormatters.remainingPrimaryLabel(item, now),
+                triggerType: item.triggerType,
+                remainingUnits: item.remainingUnits(now),
+                unitLabel: item.unitLabel,
                 techSpecHint: item.techSpecNote,
                 healthRatio: item.healthRatio(now),
                 isPurchased: purchasedIds.contains(item.id),
@@ -76,129 +79,147 @@ class ShoppingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final asyncEntries = ref.watch(shoppingNotifierProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Daftar Belanja Sparepart'),
+        title: Text(l10n.shoppingTitle),
       ),
       body: asyncEntries.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => EmptyStateView(
           icon: Icons.error_outline_rounded,
-          title: 'Gagal Memuat Daftar Belanja',
+          title: l10n.shoppingLoadError,
           description: err.toString(),
         ),
         data: (entries) {
           if (entries.isEmpty) {
-            return const EmptyStateView(
+            return EmptyStateView(
               icon: Icons.shopping_cart_checkout_rounded,
-              title: 'Belum Ada Sparepart yang Perlu Dibeli',
-              description:
-                  'Saat jadwal perawatan mendekati H-7 atau kondisi di bawah 25%, kebutuhan sparepart otomatis muncul di sini.',
+              title: l10n.shoppingEmptyTitle,
+              description: l10n.shoppingEmptyDesc,
             );
           }
 
-          return ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            itemCount: entries.length + 1,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-            itemBuilder: (context, index) {
-              if (index == 0) {
-                return Container(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.auto_awesome_outlined, size: 18),
-                      SizedBox(width: AppSpacing.xs),
-                      Expanded(
-                        child: Text(
-                          'Otomatis dikumpulkan dari barang yang mendekati jadwal servis (H-7 / kondisi <= 25%).',
-                          style: TextStyle(fontSize: 12.5),
+          return Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: ListView.separated(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                itemCount: entries.length + 1,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppSpacing.sm),
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return Container(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.06,
                         ),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
-                    ],
-                  ),
-                );
-              }
+                      child: Row(
+                        children: [
+                          const Icon(Icons.auto_awesome_outlined, size: 18),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              l10n.shoppingBanner,
+                              style: const TextStyle(fontSize: 12.5),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
 
-              final entry = entries[index - 1];
-              return Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CheckboxListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xs,
-                        ),
-                        value: entry.isPurchased,
-                        onChanged: (_) => ref
-                            .read(shoppingNotifierProvider.notifier)
-                            .togglePurchased(entry),
-                        title: Text(
-                          entry.sparePartName,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            decoration: entry.isPurchased
-                                ? TextDecoration.lineThrough
-                                : null,
-                          ),
-                        ),
-                        subtitle: Text(
-                          'Untuk: ${entry.itemName} • ${entry.urgencyLabel}',
-                        ),
-                      ),
-                      if (entry.techSpecHint.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm,
-                          ),
-                          child: Text(
-                            'Spesifikasi: ${entry.techSpecHint}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurface.withValues(
-                                alpha: 0.65,
+                  final entry = entries[index - 1];
+                  final urgencyText =
+                      RawatFormatters.localizedRemainingFromValues(
+                        triggerType: entry.triggerType,
+                        remainingUnits: entry.remainingUnits,
+                        rawUnitLabel: entry.unitLabel,
+                        l10n: l10n,
+                      );
+
+                  return Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CheckboxListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xs,
+                            ),
+                            value: entry.isPurchased,
+                            onChanged: (_) => ref
+                                .read(shoppingNotifierProvider.notifier)
+                                .togglePurchased(entry),
+                            title: Text(
+                              entry.sparePartName,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                decoration: entry.isPurchased
+                                    ? TextDecoration.lineThrough
+                                    : null,
                               ),
                             ),
-                          ),
-                        ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.sm,
-                          AppSpacing.xs,
-                          AppSpacing.sm,
-                          AppSpacing.xs,
-                        ),
-                        child: Wrap(
-                          spacing: AppSpacing.xs,
-                          runSpacing: AppSpacing.xs,
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            StatusBadge(ratio: entry.healthRatio),
-                            TextButton.icon(
-                              onPressed: () => onOpenItemDetail(entry.itemId),
-                              icon: const Icon(
-                                Icons.open_in_new_rounded,
-                                size: 16,
-                              ),
-                              label: const Text('Lihat Barang'),
+                            subtitle: Text(
+                              l10n.shoppingForItem(entry.itemName, urgencyText),
                             ),
-                          ],
-                        ),
+                          ),
+                          if (entry.techSpecHint.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm,
+                              ),
+                              child: Text(
+                                l10n.shoppingSpecs(entry.techSpecHint),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurface.withValues(
+                                    alpha: 0.65,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.sm,
+                              AppSpacing.xs,
+                              AppSpacing.sm,
+                              AppSpacing.xs,
+                            ),
+                            child: Wrap(
+                              spacing: AppSpacing.xs,
+                              runSpacing: AppSpacing.xs,
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                StatusBadge(ratio: entry.healthRatio),
+                                TextButton.icon(
+                                  onPressed: () =>
+                                      onOpenItemDetail(entry.itemId),
+                                  icon: const Icon(
+                                    Icons.open_in_new_rounded,
+                                    size: 16,
+                                  ),
+                                  label: Text(l10n.viewItemButton),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-              );
-            },
+                    ),
+                  );
+                },
+              ),
+            ),
           );
         },
       ),

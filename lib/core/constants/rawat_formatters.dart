@@ -52,11 +52,23 @@ abstract final class RawatFormatters {
     return '${date.day} $month ${date.year}';
   }
 
-  static String unitForItem(MaintenanceItem item, AppLocalizations l10n) {
-    if (item.triggerType == TriggerType.time && item.unitLabel == 'hari') {
+  static String unitForTrigger({
+    required TriggerType triggerType,
+    required String rawUnitLabel,
+    required AppLocalizations l10n,
+  }) {
+    if (triggerType == TriggerType.time && rawUnitLabel == 'hari') {
       return l10n.unitDays;
     }
-    return item.unitLabel;
+    return rawUnitLabel;
+  }
+
+  static String unitForItem(MaintenanceItem item, AppLocalizations l10n) {
+    return unitForTrigger(
+      triggerType: item.triggerType,
+      rawUnitLabel: item.unitLabel,
+      l10n: l10n,
+    );
   }
 
   static String localizedIntervalChip(
@@ -69,28 +81,48 @@ abstract final class RawatFormatters {
     );
   }
 
-  static String localizedRemainingPrimary(
-    MaintenanceItem item,
-    DateTime now,
-    AppLocalizations l10n,
-  ) {
-    final rem = item.remainingUnits(now);
-    final absFormatted = number(rem.abs(), localeName: l10n.localeName);
-    final remFormatted = number(rem, localeName: l10n.localeName);
-    final unit = unitForItem(item, l10n);
+  static String localizedRemainingFromValues({
+    required TriggerType triggerType,
+    required int remainingUnits,
+    required String rawUnitLabel,
+    required AppLocalizations l10n,
+  }) {
+    final absFormatted = number(
+      remainingUnits.abs(),
+      localeName: l10n.localeName,
+    );
+    final remFormatted = number(remainingUnits, localeName: l10n.localeName);
+    final unit = unitForTrigger(
+      triggerType: triggerType,
+      rawUnitLabel: rawUnitLabel,
+      l10n: l10n,
+    );
 
-    return switch (item.triggerType) {
-      TriggerType.time => switch (rem) {
+    return switch (triggerType) {
+      TriggerType.time => switch (remainingUnits) {
           < 0 => l10n.remainingDaysOverdue(absFormatted),
           0 => l10n.remainingDaysToday,
           _ => l10n.remainingDaysLeft(remFormatted),
         },
-      TriggerType.usage => switch (rem) {
+      TriggerType.usage => switch (remainingUnits) {
           < 0 => l10n.remainingUsageOverdue(absFormatted, unit),
           0 => l10n.remainingUsageDue,
           _ => l10n.remainingUsageLeft(remFormatted, unit),
         },
     };
+  }
+
+  static String localizedRemainingPrimary(
+    MaintenanceItem item,
+    DateTime now,
+    AppLocalizations l10n,
+  ) {
+    return localizedRemainingFromValues(
+      triggerType: item.triggerType,
+      remainingUnits: item.remainingUnits(now),
+      rawUnitLabel: item.unitLabel,
+      l10n: l10n,
+    );
   }
 
   static String localizedTargetSecondary(
@@ -104,34 +136,6 @@ abstract final class RawatFormatters {
           number(item.targetMeter, localeName: l10n.localeName),
           unitForItem(item, l10n),
         ),
-    };
-  }
-
-  static String remainingPrimaryLabel(MaintenanceItem item, DateTime now) {
-    final rem = item.remainingUnits(now);
-    return switch (item.triggerType) {
-      TriggerType.time => switch (rem) {
-          < 0 => 'Terlambat ${number(rem.abs())} hari',
-          0 => 'Jatuh tempo hari ini',
-          _ => 'Sisa ${number(rem)} hari lagi',
-        },
-      TriggerType.usage => switch (rem) {
-          < 0 => 'Lewat ${number(rem.abs())} ${item.unitLabel}',
-          0 => 'Tepat batas servis',
-          _ => 'Sisa ${number(rem)} ${item.unitLabel}',
-        },
-    };
-  }
-
-  static String intervalChipLabel(MaintenanceItem item) {
-    return 'Tiap ${number(item.intervalValue)} ${item.unitLabel}';
-  }
-
-  static String targetSecondaryLabel(MaintenanceItem item) {
-    return switch (item.triggerType) {
-      TriggerType.time => shortDate(item.effectiveDueDate),
-      TriggerType.usage =>
-        'Target ${number(item.targetMeter)} ${item.unitLabel}',
     };
   }
 }
