@@ -714,4 +714,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifSimulateEmpty =>
       'Add at least 1 time-based item to simulate.';
+
+  @override
+  String get notifBatteryHint =>
+      'Samsung/Xiaomi tip: Set RawatRutin battery usage to \"Unrestricted\" and exclude it from Deep Sleeping apps so 08:30 AM alarms arrive on time.';
 }

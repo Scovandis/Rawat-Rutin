@@ -1303,6 +1303,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tambahkan minimal 1 barang berbasis waktu untuk simulasi.'**
   String get notifSimulateEmpty;
+
+  /// No description provided for @notifBatteryHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tips HP Samsung/Xiaomi: Atur baterai RawatRutin ke \"Tidak Dibatasi\" dan kecualikan dari mode Tidur Nyenyak agar alarm 08:30 tetap tepat waktu.'**
+  String get notifBatteryHint;
 }
 
 class _AppLocalizationsDelegate

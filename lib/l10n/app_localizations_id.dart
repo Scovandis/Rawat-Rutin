@@ -717,4 +717,8 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get notifSimulateEmpty =>
       'Tambahkan minimal 1 barang berbasis waktu untuk simulasi.';
+
+  @override
+  String get notifBatteryHint =>
+      'Tips HP Samsung/Xiaomi: Atur baterai RawatRutin ke \"Tidak Dibatasi\" dan kecualikan dari mode Tidur Nyenyak agar alarm 08:30 tetap tepat waktu.';
 }

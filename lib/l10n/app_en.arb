@@ -216,5 +216,6 @@
   "notifTestDenied": "Notification permission is disabled. Enable it in system Settings.",
   "notifSimulateButton": "Simulate Real Item Alarm (5s)",
   "notifSimulateScheduled": "Real alarm scheduled for \"{itemName}\" (fires in ~5s).",
-  "notifSimulateEmpty": "Add at least 1 time-based item to simulate."
+  "notifSimulateEmpty": "Add at least 1 time-based item to simulate.",
+  "notifBatteryHint": "Samsung/Xiaomi tip: Set RawatRutin battery usage to \"Unrestricted\" and exclude it from Deep Sleeping apps so 08:30 AM alarms arrive on time."
 }
