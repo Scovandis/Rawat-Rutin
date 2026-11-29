@@ -43,14 +43,14 @@ class ItemDetailScreen extends ConsumerWidget {
     }
 
     final note = await showLogNoteSheet(context, itemName: item.name);
-    if (!context.mounted) {
+    if (note == null || !context.mounted) {
       return;
     }
 
     await ref.read(dashboardNotifierProvider.notifier).completeItemToday(
           item,
           meterReading: meterReading,
-          note: note ?? '',
+          note: note,
         );
   }
 

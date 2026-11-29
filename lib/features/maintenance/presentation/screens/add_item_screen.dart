@@ -170,6 +170,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
       sparePartName: _sparePartCtrl.text.trim().isEmpty
           ? null
           : _sparePartCtrl.text.trim(),
+      snoozedUntil: widget.existingItem?.snoozedUntil,
     );
 
     final err =

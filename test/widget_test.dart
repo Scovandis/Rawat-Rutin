@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/widgets/rawat_logo_mark.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/main.dart';
 
 DateTime _testClock() => DateTime(2026, 11, 25);
@@ -261,6 +263,56 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Done Today'), findsWidgets);
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Edit mempertahankan snooze & menutup sheet catatan membatalkan pencatatan servis (RISK-4.1, RISK-4.2)',
+    (WidgetTester tester) async {
+      tester.platformDispatcher.localesTestValue = const <Locale>[
+        Locale('id', 'ID'),
+      ];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+      final repo = InMemoryMaintenanceRepository();
+      await tester.pumpWidget(_buildTestApp(repo: repo));
+      await tester.pumpAndSettle();
+
+      // Buka Detail Cuci AC Ruang Tamu
+      await tester.tap(find.text('Cuci AC Ruang Tamu'));
+      await tester.pumpAndSettle();
+
+      // 1. Tap Catat Perawatan lalu tutup sheet catatan (klik luar) -> tidak boleh reset 100%
+      await tester.tap(find.text('Catat Perawatan & Reset 100%'));
+      await tester.pumpAndSettle();
+      expect(find.text('Simpan Catatan'), findsOneWidget);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      final afterDismiss =
+          await repo.getItemById('seed_cuci_ac') as Success<MaintenanceItem>;
+      expect(
+        afterDismiss.data.lastCompletedAt,
+        DateTime(2026, 9, 24),
+      );
+
+      // 2. Snooze 1 hari lalu Edit -> snoozedUntil wajib tetap tersimpan
+      await tester.tap(find.text('Tunda 1 Hari'));
+      await tester.pumpAndSettle();
+      final snoozed =
+          (await repo.getItemById('seed_cuci_ac') as Success<MaintenanceItem>)
+              .data;
+      expect(snoozed.snoozedUntil, isNotNull);
+
+      await tester.tap(find.byIcon(Icons.edit_outlined));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Simpan Perubahan'));
+      await tester.pumpAndSettle();
+
+      final afterEdit =
+          (await repo.getItemById('seed_cuci_ac') as Success<MaintenanceItem>)
+              .data;
+      expect(afterEdit.snoozedUntil, equals(snoozed.snoozedUntil));
     },
   );
 }
