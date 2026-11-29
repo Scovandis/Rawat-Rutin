@@ -19,6 +19,9 @@ abstract final class AppEnv {
 
   static bool get isProd => flavor == AppFlavor.prod;
 
+  /// Seed 5 contoh barang pada build dev/staging; mode prod dimulai bersih.
+  static bool get shouldSeedSampleData => !isProd;
+
   static String get dbName => switch (flavor) {
         AppFlavor.prod => 'rawat_rutin',
         AppFlavor.staging => 'rawat_rutin_staging',

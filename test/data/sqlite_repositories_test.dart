@@ -422,5 +422,40 @@ void main() {
         expect(purchasedStillIntact.contains('seed_akuarium'), isTrue);
       },
     );
+
+    test(
+      'AppDatabase memisahkan seed dev (5 item) vs prod (bersih) dan seedSampleDataIfEmpty bersifat idempoten (BL-02)',
+      () async {
+        final prodDb = AppDatabase(NativeDatabase.memory(), false);
+        addTearDown(prodDb.close);
+        final prodMaintRepo = MaintenanceRepositoryImpl(
+          MaintenanceLocalDataSource(prodDb),
+        );
+
+        final emptyItems =
+            (await prodMaintRepo.getAllItems() as Success<List<MaintenanceItem>>)
+                .data;
+        expect(emptyItems, isEmpty);
+
+        // Muat contoh secara eksplisit (mengembalikan true) lalu ulangi (idempoten: false)
+        expect(await prodDb.seedSampleDataIfEmpty(), isTrue);
+        expect(await prodDb.seedSampleDataIfEmpty(), isFalse);
+
+        final loadedItems =
+            (await prodMaintRepo.getAllItems() as Success<List<MaintenanceItem>>)
+                .data;
+        expect(loadedItems.length, 5);
+
+        final devDb = AppDatabase(NativeDatabase.memory(), true);
+        addTearDown(devDb.close);
+        final devMaintRepo = MaintenanceRepositoryImpl(
+          MaintenanceLocalDataSource(devDb),
+        );
+        final devItems =
+            (await devMaintRepo.getAllItems() as Success<List<MaintenanceItem>>)
+                .data;
+        expect(devItems.length, 5);
+      },
+    );
   });
 }

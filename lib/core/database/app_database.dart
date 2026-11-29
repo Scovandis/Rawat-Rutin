@@ -3,8 +3,11 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:rawat/core/constants/app_env.dart';
 
 class AppDatabase extends GeneratedDatabase {
-  AppDatabase([QueryExecutor? executor])
-      : super(executor ?? driftDatabase(name: AppEnv.dbName));
+  AppDatabase([QueryExecutor? executor, bool? seedSampleData])
+      : seedSampleData = seedSampleData ?? AppEnv.shouldSeedSampleData,
+        super(executor ?? driftDatabase(name: AppEnv.dbName));
+
+  final bool seedSampleData;
 
   @override
   int get schemaVersion => 2;
@@ -59,7 +62,9 @@ class AppDatabase extends GeneratedDatabase {
           ''');
 
           await _createSettingsTable();
-          await _seedInitialData();
+          if (seedSampleData) {
+            await _seedInitialData();
+          }
         },
         onUpgrade: (Migrator m, int from, int to) async {
           if (from < 2) {
@@ -75,6 +80,21 @@ class AppDatabase extends GeneratedDatabase {
         value TEXT
       )
     ''');
+  }
+
+  /// Memuat 5 item contoh awal secara eksplisit bila database masih kosong.
+  Future<bool> seedSampleDataIfEmpty() async {
+    return transaction(() async {
+      final rows = await customSelect(
+        'SELECT COUNT(*) AS cnt FROM maintenance_items',
+      ).get();
+      final count = rows.firstOrNull?.read<int>('cnt') ?? 0;
+      if (count > 0) {
+        return false;
+      }
+      await _seedInitialData();
+      return true;
+    });
   }
 
   Future<void> _seedInitialData() async {
