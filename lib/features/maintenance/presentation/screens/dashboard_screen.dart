@@ -10,6 +10,7 @@ import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/theme/app_colors.dart';
 import 'package:rawat/core/theme/app_theme.dart';
 import 'package:rawat/core/widgets/empty_state_view.dart';
+import 'package:rawat/core/widgets/rawat_logo_mark.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/presentation/providers/maintenance_providers.dart';
@@ -77,6 +78,18 @@ class DashboardScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final asyncDashboard = ref.watch(dashboardNotifierProvider);
     final theme = Theme.of(context);
+
+    ref.listen<Failure?>(
+      dashboardNotifierProvider.select((s) => s.value?.actionFailure),
+      (previous, next) {
+        if (next != null && next != previous && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(next.localizedMessage(l10n))),
+          );
+          ref.read(dashboardNotifierProvider.notifier).clearActionError();
+        }
+      },
+    );
 
     return Scaffold(
       floatingActionButton: FloatingActionButton(
@@ -256,19 +269,7 @@ class _DashboardHeader extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  Icons.build_rounded,
-                  size: 20,
-                  color: theme.colorScheme.onPrimary,
-                ),
-              ),
+              const RawatLogoMark(size: 38),
               const SizedBox(width: 10),
               Flexible(
                 child: Column(

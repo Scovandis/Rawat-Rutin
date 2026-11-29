@@ -103,6 +103,24 @@ class CompleteMaintenanceToday {
   }
 }
 
+class UndoMaintenanceCompletion {
+  const UndoMaintenanceCompletion(
+    this._repository,
+    this._reminderScheduler,
+  );
+
+  final MaintenanceRepository _repository;
+  final MaintenanceReminderScheduler _reminderScheduler;
+
+  Future<Result<MaintenanceItem>> call(MaintenanceLog log) async {
+    final result = await _repository.undoCompletion(log);
+    if (result case Success<MaintenanceItem>(:final data)) {
+      await _reminderScheduler.scheduleForItem(data);
+    }
+    return result;
+  }
+}
+
 class UpdateUsageMeter {
   const UpdateUsageMeter(this._repository);
 

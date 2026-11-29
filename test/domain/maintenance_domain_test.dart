@@ -259,5 +259,53 @@ void main() {
         );
       },
     );
+
+    test(
+      'UndoMaintenanceCompletion menjadwalkan ulang alarm berdasarkan tanggal yang dipulihkan (RISK-3.1)',
+      () async {
+        final scheduledItems = <MaintenanceItem>[];
+        final spyScheduler = _SpyScheduler(scheduledItems);
+        final originalDate = DateTime(2026, 8, 10);
+        final acItem = MaintenanceItem(
+          id: 'ac_undo',
+          name: 'Cuci AC',
+          category: MaintenanceCategory.homeElectronics,
+          scope: MaintenanceScope.personal,
+          triggerType: TriggerType.time,
+          intervalValue: 90,
+          unitLabel: 'hari',
+          lastCompletedAt: originalDate,
+        );
+        final repo = InMemoryMaintenanceRepository(
+          initialItems: <MaintenanceItem>[acItem],
+          initialLogs: const <MaintenanceLog>[],
+        );
+        final complete = CompleteMaintenanceToday(repo, spyScheduler);
+        final undo = UndoMaintenanceCompletion(repo, spyScheduler);
+
+        final res = await complete(
+          itemId: 'ac_undo',
+          completedAt: DateTime(2026, 11, 22),
+        );
+        final log = (res as Success<(MaintenanceItem, MaintenanceLog)>).data.$2;
+        expect(scheduledItems.last.lastCompletedAt, DateTime(2026, 11, 22));
+
+        final undoRes = await undo(log);
+        expect(undoRes.isSuccess, isTrue);
+        expect(scheduledItems.length, 2);
+        expect(scheduledItems.last.lastCompletedAt, originalDate);
+      },
+    );
   });
+}
+
+class _SpyScheduler extends InMemoryReminderScheduler {
+  _SpyScheduler(this.scheduled);
+
+  final List<MaintenanceItem> scheduled;
+
+  @override
+  Future<void> scheduleForItem(MaintenanceItem item) async {
+    scheduled.add(item);
+  }
 }

@@ -28,7 +28,7 @@ class DashboardState extends Equatable {
     required this.referenceDate,
     this.selectedCategory,
     this.recentCompletion,
-    this.actionErrorMessage,
+    this.actionFailure,
     this.busyItemIds = const <String>{},
   });
 
@@ -38,7 +38,7 @@ class DashboardState extends Equatable {
   final MaintenanceCategory? selectedCategory;
   final DateTime referenceDate;
   final RecentCompletionToast? recentCompletion;
-  final String? actionErrorMessage;
+  final Failure? actionFailure;
   final Set<String> busyItemIds;
 
   int get urgentCountInScope => allItems
@@ -61,7 +61,7 @@ class DashboardState extends Equatable {
     DateTime? referenceDate,
     RecentCompletionToast? recentCompletion,
     bool clearRecentCompletion = false,
-    String? actionErrorMessage,
+    Failure? actionFailure,
     bool clearError = false,
     Set<String>? busyItemIds,
   }) {
@@ -76,9 +76,9 @@ class DashboardState extends Equatable {
       recentCompletion: clearRecentCompletion
           ? null
           : (recentCompletion ?? this.recentCompletion),
-      actionErrorMessage: clearError
+      actionFailure: clearError
           ? null
-          : (actionErrorMessage ?? this.actionErrorMessage),
+          : (actionFailure ?? this.actionFailure),
       busyItemIds: busyItemIds ?? this.busyItemIds,
     );
   }
@@ -91,7 +91,7 @@ class DashboardState extends Equatable {
         selectedCategory,
         referenceDate,
         recentCompletion,
-        actionErrorMessage,
+        actionFailure,
         busyItemIds,
       ];
 }
@@ -109,7 +109,7 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
 
   Future<DashboardState> _loadDashboard({
     RecentCompletionToast? toast,
-    String? errorMsg,
+    Failure? actionFailure,
   }) async {
     final now = ref.read(clockProvider)();
     final repo = ref.read(maintenanceRepositoryProvider);
@@ -138,7 +138,7 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
           selectedCategory: _category,
           referenceDate: now,
           recentCompletion: toast,
-          actionErrorMessage: errorMsg,
+          actionFailure: actionFailure,
         ),
     };
   }
@@ -166,6 +166,13 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
       state = AsyncData(
         current.copyWith(clearRecentCompletion: true, clearError: true),
       );
+    }
+  }
+
+  void clearActionError() {
+    final current = state.value;
+    if (current != null && current.actionFailure != null) {
+      state = AsyncData(current.copyWith(clearError: true));
     }
   }
 
@@ -207,7 +214,7 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
           final current = state.value;
           if (current != null) {
             state = AsyncData(
-              current.copyWith(actionErrorMessage: failure.message),
+              current.copyWith(actionFailure: failure),
             );
           }
           return null;
@@ -235,14 +242,14 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
     }
     _setBusy(log.itemId, true);
     try {
-      final repo = ref.read(maintenanceRepositoryProvider);
-      final result = await repo.undoCompletion(log);
+      final undoUseCase = ref.read(undoMaintenanceCompletionProvider);
+      final result = await undoUseCase(log);
       switch (result) {
         case Error<MaintenanceItem>(:final failure):
           final current = state.value;
           if (current != null) {
             state = AsyncData(
-              current.copyWith(actionErrorMessage: failure.message),
+              current.copyWith(actionFailure: failure),
             );
           }
         case Success<MaintenanceItem>():

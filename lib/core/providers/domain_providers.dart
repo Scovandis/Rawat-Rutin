@@ -106,6 +106,15 @@ final completeMaintenanceTodayProvider = Provider<CompleteMaintenanceToday>((
   );
 });
 
+final undoMaintenanceCompletionProvider = Provider<UndoMaintenanceCompletion>((
+  ref,
+) {
+  return UndoMaintenanceCompletion(
+    ref.watch(maintenanceRepositoryProvider),
+    ref.watch(reminderSchedulerProvider),
+  );
+});
+
 final updateUsageMeterProvider = Provider<UpdateUsageMeter>((ref) {
   return UpdateUsageMeter(ref.watch(maintenanceRepositoryProvider));
 });
