@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:rawat/core/database/app_database.dart';
-import 'package:rawat/features/maintenance/data/models/maintenance_item_model.dart';
-import 'package:rawat/features/maintenance/data/models/maintenance_log_model.dart';
+import 'package:rawat/core/database/models/maintenance_item_model.dart';
+import 'package:rawat/core/database/models/maintenance_log_model.dart';
 import 'package:uuid/uuid.dart';
 
 class MaintenanceLocalDataSource {

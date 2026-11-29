@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:isolate';
 
 import 'package:rawat/core/database/app_database.dart';
+import 'package:rawat/core/database/models/maintenance_item_model.dart';
+import 'package:rawat/core/database/models/maintenance_log_model.dart';
 import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/core/error/result.dart';
-import 'package:rawat/features/maintenance/data/models/maintenance_item_model.dart';
-import 'package:rawat/features/maintenance/data/models/maintenance_log_model.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
 import 'package:rawat/features/settings/domain/entities/backup_summary.dart';
