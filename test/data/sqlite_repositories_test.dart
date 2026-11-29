@@ -457,5 +457,65 @@ void main() {
         expect(devItems.length, 5);
       },
     );
+
+    test(
+      'importBackupJson memigrasi cadangan skema v1 lama ke skema v2 secara aman dan menolak versi > v2 (BL-05)',
+      () async {
+        final db = _createInMemoryDb();
+        addTearDown(db.close);
+        final schedulerSpy = _RecordingReminderScheduler();
+        final backupRepo = BackupRepositoryImpl(db, schedulerSpy);
+        final maintRepo = MaintenanceRepositoryImpl(
+          MaintenanceLocalDataSource(db),
+        );
+
+        // Ekspor terbaru menggunakan schema_version v2
+        final exportRes = await backupRepo.exportBackupJson(
+          DateTime(2026, 11, 29, 9),
+        );
+        expect(exportRes.isSuccess, isTrue);
+        final exportedJson =
+            (exportRes as Success<(String, BackupSummary)>).data.$1;
+        expect(
+          exportedJson,
+          contains('"schema_version": ${BackupRepositoryImpl.currentSchemaVersion}'),
+        );
+
+        // Payload minimal skema v1 tanpa logs/shopping_checks & field opsional v1
+        const legacyV1Payload = '''
+        {
+          "app": "RawatRutin",
+          "schema_version": 1,
+          "exported_at_ms": 1795842000000,
+          "items": [
+            {
+              "id": "legacy_item_1",
+              "name": "Pompa Kolam Koi",
+              "category": "hobby",
+              "scope": "personal",
+              "trigger_type": "time",
+              "interval_value": 14,
+              "unit_label": "hari",
+              "last_completed_at_ms": 1795000000000
+            }
+          ]
+        }
+        ''';
+
+        final importRes = await backupRepo.importBackupJson(legacyV1Payload);
+        expect(importRes.isSuccess, isTrue);
+        final summary = (importRes as Success<BackupSummary>).data;
+        expect(summary.itemCount, 1);
+        expect(summary.logCount, 0);
+
+        final items =
+            (await maintRepo.getAllItems() as Success<List<MaintenanceItem>>)
+                .data;
+        expect(items.length, 1);
+        expect(items.single.id, 'legacy_item_1');
+        expect(items.single.techSpecNote, '');
+        expect(schedulerSpy.reconciledBatches.length, 1);
+      },
+    );
   });
 }

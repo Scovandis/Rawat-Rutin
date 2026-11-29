@@ -13,7 +13,8 @@ import 'package:rawat/features/settings/domain/entities/backup_summary.dart';
 class BackupRepositoryImpl implements BackupRepository {
   const BackupRepositoryImpl(this._db, [this._reminderScheduler]);
 
-  static const int _supportedSchemaVersion = 1;
+  static const int minSupportedSchemaVersion = 1;
+  static const int currentSchemaVersion = 2;
   static const int _maxPayloadBytes = 5 * 1024 * 1024;
 
   final AppDatabase _db;
@@ -48,7 +49,7 @@ class BackupRepositoryImpl implements BackupRepository {
 
       final payloadMap = <String, Object?>{
         'app': 'RawatRutin',
-        'schema_version': _supportedSchemaVersion,
+        'schema_version': currentSchemaVersion,
         'exported_at_ms': now.millisecondsSinceEpoch,
         'items': itemRows
             .map((r) => Map<String, Object?>.of(r.data))
@@ -121,14 +122,27 @@ class BackupRepositoryImpl implements BackupRepository {
         );
       }
 
-      final schemaVersion = decoded['schema_version'];
-      final rawItems = decoded['items'];
-      final rawLogs = decoded['logs'];
-      final rawChecks = decoded['shopping_checks'];
+      final rawSchemaVersion = decoded['schema_version'];
+      if (rawSchemaVersion is! int ||
+          rawSchemaVersion < minSupportedSchemaVersion ||
+          rawSchemaVersion > currentSchemaVersion ||
+          decoded['items'] is! List<Object?>) {
+        return const Error(
+          BackupFailure(
+            'Struktur cadangan tidak lengkap atau versi skema tidak didukung.',
+            code: FailureCode.backupUnsupportedSchema,
+          ),
+        );
+      }
 
-      if (schemaVersion is! int ||
-          schemaVersion != _supportedSchemaVersion ||
-          rawItems is! List<Object?>) {
+      final upgraded = upgradePayloadToCurrentSchema(
+        decoded,
+        rawSchemaVersion,
+      );
+      final rawItems = upgraded['items'];
+      final rawLogs = upgraded['logs'];
+      final rawChecks = upgraded['shopping_checks'];
+      if (rawItems is! List<Object?>) {
         return const Error(
           BackupFailure(
             'Struktur cadangan tidak lengkap atau versi skema tidak didukung.',
@@ -288,6 +302,65 @@ class BackupRepositoryImpl implements BackupRepository {
         ),
       );
     }
+  }
+
+  /// Menaikkan payload backup lama ke [currentSchemaVersion] secara bertahap.
+  static Map<String, Object?> upgradePayloadToCurrentSchema(
+    Map<String, Object?> payload,
+    int sourceVersion,
+  ) {
+    var working = Map<String, Object?>.of(payload);
+    for (var version = sourceVersion; version < currentSchemaVersion; version++) {
+      working = switch (version) {
+        1 => _upgradeV1ToV2(working),
+        _ => working,
+      };
+    }
+    return working;
+  }
+
+  static Map<String, Object?> _upgradeV1ToV2(Map<String, Object?> payload) {
+    final normalizedItems = switch (payload['items']) {
+      final List<Object?> items => items
+          .map((entry) {
+            if (entry is! Map<String, Object?>) {
+              return entry;
+            }
+            return <String, Object?>{
+              ...entry,
+              'last_completed_meter': entry['last_completed_meter'] ?? 0,
+              'current_meter': entry['current_meter'] ?? 0,
+              'tech_spec_note': entry['tech_spec_note'] ?? '',
+            };
+          })
+          .toList(growable: false),
+      _ => payload['items'],
+    };
+
+    final normalizedLogs = switch (payload['logs']) {
+      final List<Object?> logs => logs
+          .map((entry) {
+            if (entry is! Map<String, Object?>) {
+              return entry;
+            }
+            return <String, Object?>{
+              ...entry,
+              'note': entry['note'] ?? '',
+              'previous_last_completed_meter':
+                  entry['previous_last_completed_meter'] ?? 0,
+            };
+          })
+          .toList(growable: false),
+      _ => const <Object?>[],
+    };
+
+    return <String, Object?>{
+      ...payload,
+      'schema_version': 2,
+      'items': normalizedItems,
+      'logs': normalizedLogs,
+      'shopping_checks': payload['shopping_checks'] ?? const <Object?>[],
+    };
   }
 
   Future<void> _reconcileNotificationsSafely(
