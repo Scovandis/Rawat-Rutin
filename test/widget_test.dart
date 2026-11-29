@@ -315,4 +315,41 @@ void main() {
       expect(afterEdit.snoozedUntil, equals(snoozed.snoozedUntil));
     },
   );
+
+  testWidgets(
+    'Feedback bar selesai menutup otomatis setelah 6 detik & landscape memakai CustomScrollView (UI-P3)',
+    (WidgetTester tester) async {
+      tester.platformDispatcher.localesTestValue = const <Locale>[
+        Locale('id', 'ID'),
+      ];
+      tester.view.physicalSize = const Size(640, 320);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.platformDispatcher.clearLocalesTestValue();
+      });
+
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
+
+      // Pada layar pendek landscape (< 480dp), header dan daftar digabung dalam CustomScrollView
+      expect(find.byType(CustomScrollView), findsOneWidget);
+
+      // Scroll ke tombol Selesai Hari Ini pada CustomScrollView (sekaligus menguji header ikut bergulir)
+      final completeButton = find.text('Selesai Hari Ini').first;
+      await tester.ensureVisible(completeButton);
+      await tester.pumpAndSettle();
+
+      // Tap Selesai Hari Ini -> feedback bar muncul, lalu menghilang otomatis pasca 6 detik
+      await tester.tap(completeButton);
+      await tester.pumpAndSettle();
+      expect(find.text('Urungkan'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      expect(find.text('Urungkan'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

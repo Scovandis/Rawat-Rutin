@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -113,51 +115,111 @@ class DashboardScreen extends ConsumerWidget {
                 ref.read(dashboardNotifierProvider.notifier).refresh(),
           ),
           data: (state) {
+            final isShortLandscape = MediaQuery.sizeOf(context).height < 480;
+            final emptyState = state.visibleItems.isEmpty
+                ? EmptyStateView(
+                    icon: Icons.check_circle_outline_rounded,
+                    title: state.selectedCategory != null
+                        ? l10n.emptyCategoryTitle
+                        : l10n.emptyScopeTitle(
+                            state.selectedScope.localizedLabel(l10n),
+                          ),
+                    description: l10n.emptyDashboardDesc,
+                    actionLabel: l10n.addItemButton,
+                    onAction: onOpenAddItem,
+                  )
+                : null;
+
+            Widget buildCard(int index) {
+              final item = state.visibleItems[index];
+              return MaintenanceCard(
+                item: item,
+                referenceDate: state.referenceDate,
+                isBusy: state.busyItemIds.contains(item.id),
+                onTapCard: () => onOpenDetail(item.id),
+                onCompleteToday: () =>
+                    _handleCompleteToday(context, ref, item),
+                onUpdateMeter: item.triggerType == TriggerType.usage
+                    ? () => _handleUpdateMeter(context, ref, item)
+                    : null,
+              );
+            }
+
+            final header = _DashboardHeader(
+              referenceDate: state.referenceDate,
+              urgentCount: state.urgentCountInScope,
+              selectedScope: state.selectedScope,
+              onScopeChanged: (scope) =>
+                  ref.read(dashboardNotifierProvider.notifier).setScope(scope),
+            );
+            final categoryBar = _CategoryFilterBar(
+              selectedCategory: state.selectedCategory,
+              onSelected: (cat) => ref
+                  .read(dashboardNotifierProvider.notifier)
+                  .setCategory(cat),
+            );
+
             return Stack(
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // 1. Header Brand + Segmented Pribadi | Rumah
-                    _DashboardHeader(
-                      referenceDate: state.referenceDate,
-                      urgentCount: state.urgentCountInScope,
-                      selectedScope: state.selectedScope,
-                      onScopeChanged: (scope) => ref
-                          .read(dashboardNotifierProvider.notifier)
-                          .setScope(scope),
-                    ),
+                if (isShortLandscape)
+                  CustomScrollView(
+                    slivers: [
+                      SliverToBoxAdapter(child: header),
+                      SliverToBoxAdapter(child: categoryBar),
+                      const SliverToBoxAdapter(child: Divider()),
+                      if (emptyState != null)
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 760),
+                              child: emptyState,
+                            ),
+                          ),
+                        )
+                      else
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.md,
+                            AppSpacing.md,
+                            AppSpacing.md,
+                            104,
+                          ),
+                          sliver: SliverList.separated(
+                            itemCount: state.visibleItems.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: AppSpacing.sm),
+                            itemBuilder: (_, index) => Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 760,
+                                ),
+                                child: buildCard(index),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  )
+                else
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // 1. Header Brand + Segmented Pribadi | Rumah
+                      header,
 
-                    // 2. Filter Kategori Horizontal
-                    _CategoryFilterBar(
-                      selectedCategory: state.selectedCategory,
-                      onSelected: (cat) => ref
-                          .read(dashboardNotifierProvider.notifier)
-                          .setCategory(cat),
-                    ),
-                    const Divider(),
+                      // 2. Filter Kategori Horizontal
+                      categoryBar,
+                      const Divider(),
 
-                    // 3. Daftar Kartu Perawatan Urut Urgensi
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 760),
-                          child: state.visibleItems.isEmpty
-                              ? EmptyStateView(
-                                  icon: Icons.check_circle_outline_rounded,
-                                  title: state.selectedCategory != null
-                                      ? l10n.emptyCategoryTitle
-                                      : l10n.emptyScopeTitle(
-                                          state.selectedScope.localizedLabel(
-                                            l10n,
-                                          ),
-                                        ),
-                                  description: l10n.emptyDashboardDesc,
-                                  actionLabel: l10n.addItemButton,
-                                  onAction: onOpenAddItem,
-                                )
-                              : ListView.separated(
+                      // 3. Daftar Kartu Perawatan Urut Urgensi
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 760),
+                            child: emptyState ??
+                                ListView.separated(
                                   padding: const EdgeInsets.fromLTRB(
                                     AppSpacing.md,
                                     AppSpacing.md,
@@ -167,35 +229,13 @@ class DashboardScreen extends ConsumerWidget {
                                   itemCount: state.visibleItems.length,
                                   separatorBuilder: (_, _) =>
                                       const SizedBox(height: AppSpacing.sm),
-                                  itemBuilder: (context, index) {
-                                    final item = state.visibleItems[index];
-                                    return MaintenanceCard(
-                                      item: item,
-                                      referenceDate: state.referenceDate,
-                                      isBusy: state.busyItemIds.contains(item.id),
-                                      onTapCard: () => onOpenDetail(item.id),
-                                      onCompleteToday: () =>
-                                          _handleCompleteToday(
-                                            context,
-                                            ref,
-                                            item,
-                                          ),
-                                      onUpdateMeter:
-                                          item.triggerType == TriggerType.usage
-                                          ? () => _handleUpdateMeter(
-                                              context,
-                                              ref,
-                                              item,
-                                            )
-                                          : null,
-                                    );
-                                  },
+                                  itemBuilder: (_, index) => buildCard(index),
                                 ),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
 
                 // 4. Floating Feedback Bar setelah 1-Tap Reset (+ Catatan & Urungkan)
                 if (state.recentCompletion != null)
@@ -409,9 +449,9 @@ class _ScopePillButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.pill),
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 38),
+          constraints: const BoxConstraints(minHeight: 44),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
             decoration: BoxDecoration(
               color: selected ? theme.colorScheme.surface : Colors.transparent,
               borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -499,7 +539,7 @@ class _CategoryFilterBar extends StatelessWidget {
   }
 }
 
-class _CompletionFeedbackCard extends StatelessWidget {
+class _CompletionFeedbackCard extends StatefulWidget {
   const _CompletionFeedbackCard({
     required this.toast,
     required this.onAddNote,
@@ -511,6 +551,44 @@ class _CompletionFeedbackCard extends StatelessWidget {
   final VoidCallback onAddNote;
   final VoidCallback onUndo;
   final VoidCallback onDismiss;
+
+  @override
+  State<_CompletionFeedbackCard> createState() =>
+      _CompletionFeedbackCardState();
+}
+
+class _CompletionFeedbackCardState extends State<_CompletionFeedbackCard> {
+  static const Duration _autoDismissDuration = Duration(seconds: 6);
+  Timer? _autoDismissTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleDismiss();
+  }
+
+  @override
+  void didUpdateWidget(covariant _CompletionFeedbackCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.toast.log.id != widget.toast.log.id) {
+      _scheduleDismiss();
+    }
+  }
+
+  void _scheduleDismiss() {
+    _autoDismissTimer?.cancel();
+    _autoDismissTimer = Timer(_autoDismissDuration, () {
+      if (mounted) {
+        widget.onDismiss();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _autoDismissTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -542,7 +620,7 @@ class _CompletionFeedbackCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    l10n.resetToastMessage(toast.itemName),
+                    l10n.resetToastMessage(widget.toast.itemName),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -560,7 +638,10 @@ class _CompletionFeedbackCard extends StatelessWidget {
               runSpacing: 2,
               children: [
                 TextButton(
-                  onPressed: onAddNote,
+                  onPressed: () {
+                    _autoDismissTimer?.cancel();
+                    widget.onAddNote();
+                  },
                   child: Text(
                     l10n.addNoteShort,
                     style: TextStyle(
@@ -570,7 +651,10 @@ class _CompletionFeedbackCard extends StatelessWidget {
                   ),
                 ),
                 TextButton(
-                  onPressed: onUndo,
+                  onPressed: () {
+                    _autoDismissTimer?.cancel();
+                    widget.onUndo();
+                  },
                   child: Text(
                     l10n.undoAction,
                     style: TextStyle(
@@ -580,7 +664,10 @@ class _CompletionFeedbackCard extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  onPressed: onDismiss,
+                  onPressed: () {
+                    _autoDismissTimer?.cancel();
+                    widget.onDismiss();
+                  },
                   iconSize: 18,
                   icon: Icon(
                     Icons.close_rounded,
