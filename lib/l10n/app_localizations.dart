@@ -179,7 +179,7 @@ abstract class AppLocalizations {
   /// No description provided for @triggerUsageShort.
   ///
   /// In id, this message translates to:
-  /// **'Angka (Km/Liter)'**
+  /// **'Angka (Km/L)'**
   String get triggerUsageShort;
 
   /// No description provided for @statusOverdue.

@@ -125,42 +125,64 @@ class MaintenanceCard extends StatelessWidget {
               HealthProgressBar(ratio: ratio),
               const SizedBox(height: AppSpacing.xs),
 
-              // 4. Baris Sisa Hari/Angka & Target Berikutnya (Elastis di layar sempit)
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      RawatFormatters.localizedRemainingPrimary(
-                        item,
-                        referenceDate,
-                        l10n,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: overdue
-                            ? theme.colorScheme.error
-                            : theme.colorScheme.onSurface,
-                      ),
+              // 4. Baris Sisa Hari/Angka & Target Berikutnya (Elastis di layar sempit / font besar)
+              Builder(
+                builder: (context) {
+                  final scaledFactor =
+                      MediaQuery.textScalerOf(context).scale(14) / 14;
+                  final primaryLabel = Text(
+                    RawatFormatters.localizedRemainingPrimary(
+                      item,
+                      referenceDate,
+                      l10n,
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Flexible(
-                    child: Text(
-                      RawatFormatters.localizedTargetSecondary(item, l10n),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.62,
-                        ),
-                        fontWeight: FontWeight.w500,
-                      ),
+                    maxLines: scaledFactor >= 1.35 ? 2 : 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: overdue
+                          ? theme.colorScheme.error
+                          : theme.colorScheme.onSurface,
                     ),
-                  ),
-                ],
+                  );
+                  final secondaryLabel = Text(
+                    RawatFormatters.localizedTargetSecondary(item, l10n),
+                    maxLines: scaledFactor >= 1.35 ? 2 : 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurface.withValues(
+                        alpha: 0.62,
+                      ),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  );
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      if (constraints.maxWidth < 300 || scaledFactor >= 1.35) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            primaryLabel,
+                            const SizedBox(height: 2),
+                            secondaryLabel,
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          Expanded(child: primaryLabel),
+                          const SizedBox(width: AppSpacing.xs),
+                          Flexible(
+                            child: DefaultTextStyle.merge(
+                              textAlign: TextAlign.end,
+                              child: secondaryLabel,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                },
               ),
               const SizedBox(height: AppSpacing.sm),
               const Divider(),
@@ -270,8 +292,15 @@ class _AdaptiveActionButtons extends StatelessWidget {
     final textScaler = MediaQuery.textScalerOf(context);
     final scaledFactor = textScaler.scale(14) / 14;
 
+    const compactButtonStyle = ButtonStyle(
+      padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
+        EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      ),
+    );
+
     final Widget completeButton = isUrgent
         ? FilledButton.icon(
+            style: compactButtonStyle,
             onPressed: isBusy ? null : onCompleteToday,
             icon: const Icon(Icons.check_rounded, size: 18),
             label: Text(
@@ -281,6 +310,7 @@ class _AdaptiveActionButtons extends StatelessWidget {
             ),
           )
         : OutlinedButton.icon(
+            style: compactButtonStyle,
             onPressed: isBusy ? null : onCompleteToday,
             icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
             label: Text(
@@ -295,6 +325,7 @@ class _AdaptiveActionButtons extends StatelessWidget {
     }
 
     final Widget meterButton = OutlinedButton.icon(
+      style: compactButtonStyle,
       onPressed: isBusy ? null : onUpdateMeter,
       icon: const Icon(Icons.speed_rounded, size: 17),
       label: Text(
@@ -307,7 +338,7 @@ class _AdaptiveActionButtons extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final shouldStackVertically =
-            constraints.maxWidth < 300 || scaledFactor >= 1.35;
+            constraints.maxWidth < 310 || scaledFactor >= 1.30;
         if (shouldStackVertically) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -321,9 +352,9 @@ class _AdaptiveActionButtons extends StatelessWidget {
 
         return Row(
           children: [
-            Expanded(flex: 3, child: completeButton),
+            Expanded(flex: 11, child: completeButton),
             const SizedBox(width: AppSpacing.xs),
-            Flexible(flex: 2, child: meterButton),
+            Expanded(flex: 9, child: meterButton),
           ],
         );
       },

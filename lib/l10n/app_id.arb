@@ -16,7 +16,7 @@
   "triggerTime": "Berdasarkan Waktu",
   "triggerUsage": "Berdasarkan Penggunaan / Angka",
   "triggerTimeShort": "Waktu (Hari)",
-  "triggerUsageShort": "Angka (Km/Liter)",
+  "triggerUsageShort": "Angka (Km/L)",
 
   "statusOverdue": "Lewat",
   "statusCritical": "Kritis",

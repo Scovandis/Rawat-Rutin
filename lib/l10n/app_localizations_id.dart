@@ -49,7 +49,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get triggerTimeShort => 'Waktu (Hari)';
 
   @override
-  String get triggerUsageShort => 'Angka (Km/Liter)';
+  String get triggerUsageShort => 'Angka (Km/L)';
 
   @override
   String get statusOverdue => 'Lewat';

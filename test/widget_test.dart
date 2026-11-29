@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
+import 'package:rawat/core/widgets/rawat_logo_mark.dart';
 import 'package:rawat/main.dart';
 
 DateTime _testClock() => DateTime(2026, 11, 25);
@@ -48,7 +49,8 @@ void main() {
       await tester.pumpWidget(_buildTestApp(repo: repo));
       await tester.pumpAndSettle();
 
-      // Pastikan judul aplikasi dan item Pribadi muncul
+      // Pastikan logo identitas resmi, judul aplikasi, dan item Pribadi muncul
+      expect(find.byType(RawatLogoMark), findsOneWidget);
       expect(find.text('RawatRutin'), findsOneWidget);
       expect(find.text('Ganti Oli Motor Harian'), findsOneWidget);
       expect(find.text('Cuci AC Ruang Tamu'), findsOneWidget);
@@ -134,7 +136,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      final usageBtn = find.text('Angka (Km/Liter)');
+      final usageBtn = find.text('Angka (Km/L)');
       await tester.scrollUntilVisible(
         usageBtn,
         200,
