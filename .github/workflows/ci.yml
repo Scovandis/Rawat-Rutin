@@ -1,0 +1,46 @@
+name: RawatRutin CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: L10n, Analyze & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Check untranslated l10n keys
+        shell: bash
+        run: |
+          if [ -f lib/l10n/untranslated.json ]; then
+            trimmed="$(tr -d '[:space:]' < lib/l10n/untranslated.json)"
+            if [ -n "$trimmed" ] && [ "$trimmed" != "{}" ]; then
+              echo "Untranslated keys detected in lib/l10n/untranslated.json:"
+              cat lib/l10n/untranslated.json
+              exit 1
+            fi
+          fi
+
+      - name: Run static analysis
+        run: flutter analyze
+
+      - name: Run automated tests
+        run: flutter test
