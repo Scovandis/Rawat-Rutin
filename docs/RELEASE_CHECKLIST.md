@@ -21,8 +21,10 @@ Konfigurasi Gradle di `android/app/build.gradle.kts` sudah mendukung `android/ke
    ```
 3. **Verifikasi Application ID Final** (`com.rawat.rawat` di `android/app/build.gradle.kts`):
    * Pastikan nama paket sudah final sebelum unggahan pertama ke Play Console (tidak dapat diganti setelah rilis perdana).
-4. **Build Bundle Produksi Rilis**:
+4. **Build Bundle Produksi Rilis** (*selalu awali `flutter clean && flutter pub get` bila sebelumnya menjalankan `flutter test` / `integration_test`*):
    ```powershell
+   flutter clean
+   flutter pub get
    flutter build appbundle --release --flavor prod --dart-define=FLAVOR=prod
    ```
 
