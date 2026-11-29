@@ -164,6 +164,18 @@ void main() {
         expect(id1, isNot(equals(idOther)));
         expect(id1 * 2 + 1, lessThanOrEqualTo(0x7fffffff));
         expect(id1, greaterThan(0));
+        expect(
+          LocalNotificationServiceImpl.sampleAlarmNotificationId,
+          greaterThan(1800000001),
+        );
+        expect(
+          LocalNotificationServiceImpl.testNotificationId,
+          greaterThan(1800000001),
+        );
+        expect(
+          LocalNotificationServiceImpl.sampleAlarmNotificationId,
+          isNot(equals(LocalNotificationServiceImpl.testNotificationId)),
+        );
       },
     );
 

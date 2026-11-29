@@ -45,6 +45,9 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
       : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   static const String _channelId = 'rawat_maintenance_channel';
+  // Di luar rentang maksimum baseId * 2 + 1 (1..1.800.000.001) agar 0% bentrok.
+  static const int testNotificationId = 2000000001;
+  static const int sampleAlarmNotificationId = 2000000002;
 
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
@@ -223,7 +226,7 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
       final l10n = resolveLocalizations(_preferredLanguageCode);
       await _ensureChannelCreated(l10n);
       await _plugin.show(
-        id: 999999999,
+        id: testNotificationId,
         title: l10n.notifTestTitle,
         body: l10n.notifTestBody,
         notificationDetails: _buildNotificationDetails(l10n),
@@ -321,9 +324,9 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
     final content = buildNotificationContent(item, l10n);
     final details = _buildNotificationDetails(l10n);
     final target = DateTime.now().add(delay);
-    final baseId = deterministicBaseId(item.id);
+    // Gunakan ID khusus simulasi terpisah agar jadwal Hari-H item asli tidak tertimpa.
     await _plugin.zonedSchedule(
-      id: baseId * 2 + 1,
+      id: sampleAlarmNotificationId,
       title: content.due.title,
       body: content.due.body,
       scheduledDate: toSafeUtcSchedule(target),

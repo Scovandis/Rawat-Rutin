@@ -46,6 +46,13 @@ class _RecordingReminderScheduler implements MaintenanceReminderScheduler {
   Future<bool> sendTestNotification() async => true;
 
   @override
+  Future<bool> scheduleSampleItemReminder(
+    MaintenanceItem item, {
+    Duration delay = const Duration(seconds: 5),
+  }) async =>
+      true;
+
+  @override
   Future<int> pendingCount() async => scheduledItemIds.length;
 }
 
