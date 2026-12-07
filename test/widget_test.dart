@@ -360,6 +360,18 @@ void main() {
       await tester.pump(const Duration(seconds: 6));
       await tester.pumpAndSettle();
       expect(find.text('Urungkan'), findsNothing);
+
+      // Pastikan tombol tutup pencarian inline tetap mudah diakses saat mode cari di landscape (UI-P3).
+      await _scrollDashboardToTop(tester);
+      await tester.tap(find.byKey(const ValueKey<String>('dashboard_search_toggle')));
+      await tester.pumpAndSettle();
+      final inlineClose = find.byKey(
+        const ValueKey<String>('dashboard_search_close_inline'),
+      );
+      expect(inlineClose, findsOneWidget);
+      await tester.tap(inlineClose);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey<String>('dashboard_search_field')), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

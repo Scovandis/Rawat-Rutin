@@ -188,6 +188,9 @@ class DashboardScreen extends ConsumerWidget {
                     onChanged: (q) => ref
                         .read(dashboardNotifierProvider.notifier)
                         .setSearchQuery(q),
+                    onClose: () => ref
+                        .read(dashboardNotifierProvider.notifier)
+                        .setSearchOpen(open: false),
                   ),
                 categoryBar,
               ],
@@ -514,10 +517,15 @@ class _ScopePillButton extends StatelessWidget {
 }
 
 class _DashboardSearchField extends StatefulWidget {
-  const _DashboardSearchField({required this.query, required this.onChanged});
+  const _DashboardSearchField({
+    required this.query,
+    required this.onChanged,
+    required this.onClose,
+  });
 
   final String query;
   final ValueChanged<String> onChanged;
+  final VoidCallback onClose;
 
   @override
   State<_DashboardSearchField> createState() => _DashboardSearchFieldState();
@@ -554,32 +562,45 @@ class _DashboardSearchFieldState extends State<_DashboardSearchField> {
         AppSpacing.md,
         0,
       ),
-      child: TextField(
-        key: const ValueKey<String>('dashboard_search_field'),
-        controller: _controller,
-        autofocus: true,
-        textInputAction: TextInputAction.search,
-        onChanged: widget.onChanged,
-        decoration: InputDecoration(
-          isDense: true,
-          hintText: l10n.searchHint,
-          prefixIcon: const Icon(Icons.search_rounded),
-          suffixIcon: ValueListenableBuilder<TextEditingValue>(
-            valueListenable: _controller,
-            builder: (context, value, _) => value.text.isEmpty
-                ? const SizedBox.shrink()
-                : IconButton(
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).deleteButtonTooltip,
-                    icon: const Icon(Icons.close_rounded),
-                    onPressed: () {
-                      _controller.clear();
-                      widget.onChanged('');
-                    },
-                  ),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              key: const ValueKey<String>('dashboard_search_field'),
+              controller: _controller,
+              autofocus: true,
+              textInputAction: TextInputAction.search,
+              onChanged: widget.onChanged,
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: l10n.searchHint,
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _controller,
+                  builder: (context, value, _) => value.text.isEmpty
+                      ? const SizedBox.shrink()
+                      : IconButton(
+                          tooltip: MaterialLocalizations.of(
+                            context,
+                          ).deleteButtonTooltip,
+                          icon: const Icon(Icons.clear_rounded),
+                          onPressed: () {
+                            _controller.clear();
+                            widget.onChanged('');
+                          },
+                        ),
+                ),
+              ),
+            ),
           ),
-        ),
+          const SizedBox(width: AppSpacing.xs),
+          IconButton(
+            key: const ValueKey<String>('dashboard_search_close_inline'),
+            tooltip: l10n.searchCloseTooltip,
+            icon: const Icon(Icons.close_rounded),
+            onPressed: widget.onClose,
+          ),
+        ],
       ),
     );
   }
