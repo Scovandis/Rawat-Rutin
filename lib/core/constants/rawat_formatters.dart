@@ -8,36 +8,6 @@ abstract final class RawatFormatters {
   static final NumberFormat _idFormat = NumberFormat.decimalPattern('id_ID');
   static final NumberFormat _enFormat = NumberFormat.decimalPattern('en_US');
 
-  static const List<String> _shortMonthsId = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'Mei',
-    'Jun',
-    'Jul',
-    'Agu',
-    'Sep',
-    'Okt',
-    'Nov',
-    'Des',
-  ];
-
-  static const List<String> _shortMonthsEn = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-
   static String number(int value, {String localeName = 'id'}) {
     return localeName.startsWith('en')
         ? _enFormat.format(value)
@@ -45,11 +15,8 @@ abstract final class RawatFormatters {
   }
 
   static String shortDate(DateTime date, {String localeName = 'id'}) {
-    final months = localeName.startsWith('en')
-        ? _shortMonthsEn
-        : _shortMonthsId;
-    final month = months[date.month - 1];
-    return '${date.day} $month ${date.year}';
+    final locale = localeName.startsWith('en') ? 'en' : 'id';
+    return DateFormat('d MMM y', locale).format(date);
   }
 
   static String unitForTrigger({
