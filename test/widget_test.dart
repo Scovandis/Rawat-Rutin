@@ -425,6 +425,8 @@ void main() {
       await tester.enterText(field, 'zzz-tidak-ada');
       await tester.pumpAndSettle();
       expect(find.text('Tidak Ada Barang yang Cocok'), findsOneWidget);
+      expect(find.byIcon(Icons.filter_alt_off_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.add_rounded), findsOneWidget); // hanya FAB
 
       await tester.ensureVisible(find.text('Hapus Filter'));
       await tester.pumpAndSettle();

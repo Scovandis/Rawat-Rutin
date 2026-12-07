@@ -121,6 +121,7 @@ class DashboardScreen extends ConsumerWidget {
                         title: l10n.emptyFilterTitle,
                         description: l10n.emptyFilterDesc,
                         actionLabel: l10n.clearFilterAction,
+                        actionIcon: Icons.filter_alt_off_rounded,
                         onAction: () => ref
                             .read(dashboardNotifierProvider.notifier)
                             .clearFilters(),
