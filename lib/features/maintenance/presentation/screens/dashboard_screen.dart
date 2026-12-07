@@ -113,7 +113,6 @@ class DashboardScreen extends ConsumerWidget {
                 ref.read(dashboardNotifierProvider.notifier).refresh(),
           ),
           data: (state) {
-            final isShortLandscape = MediaQuery.sizeOf(context).height < 480;
             final emptyState = state.visibleItems.isEmpty
                 ? state.hasActiveFilter
                     ? EmptyStateView(
@@ -193,81 +192,47 @@ class DashboardScreen extends ConsumerWidget {
 
             return Stack(
               children: [
-                if (isShortLandscape)
-                  CustomScrollView(
-                    slivers: [
-                      SliverToBoxAdapter(child: header),
-                      SliverToBoxAdapter(child: filterSection),
-                      const SliverToBoxAdapter(child: Divider()),
-                      if (emptyState != null)
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: Center(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 760),
-                              child: emptyState,
-                            ),
-                          ),
-                        )
-                      else
-                        SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.md,
-                            AppSpacing.md,
-                            AppSpacing.md,
-                            104,
-                          ),
-                          sliver: SliverList.separated(
-                            itemCount: state.visibleItems.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: AppSpacing.sm),
-                            itemBuilder: (_, index) => Center(
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 760,
-                                ),
-                                child: buildCard(index),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  )
-                else
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // 1. Header Brand + Segmented Pribadi | Rumah
-                      header,
-
-                      // 2. Filter Kategori Horizontal
-                      filterSection,
-                      const Divider(),
-
-                      // 3. Daftar Kartu Perawatan Urut Urgensi
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.topCenter,
+                // Header & filter ikut tergulung bersama daftar agar layar kecil,
+                // font besar, dan keyboard tetap menyisakan ruang untuk kartu.
+                CustomScrollView(
+                  slivers: [
+                    SliverToBoxAdapter(child: header),
+                    SliverToBoxAdapter(child: filterSection),
+                    const SliverToBoxAdapter(child: Divider()),
+                    if (emptyState != null)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 760),
-                            child: emptyState ??
-                                ListView.separated(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    AppSpacing.md,
-                                    AppSpacing.md,
-                                    AppSpacing.md,
-                                    104,
-                                  ),
-                                  itemCount: state.visibleItems.length,
-                                  separatorBuilder: (_, _) =>
-                                      const SizedBox(height: AppSpacing.sm),
-                                  itemBuilder: (_, index) => buildCard(index),
-                                ),
+                            child: emptyState,
+                          ),
+                        ),
+                      )
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.md,
+                          AppSpacing.md,
+                          AppSpacing.md,
+                          104,
+                        ),
+                        sliver: SliverList.separated(
+                          itemCount: state.visibleItems.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: AppSpacing.sm),
+                          itemBuilder: (_, index) => Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxWidth: 760,
+                              ),
+                              child: buildCard(index),
+                            ),
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                  ],
+                ),
 
                 // 4. Floating Feedback Bar setelah 1-Tap Reset (+ Catatan & Urungkan)
                 if (state.recentCompletion != null)
@@ -342,6 +307,8 @@ class _DashboardHeader extends StatelessWidget {
         spacing: AppSpacing.sm,
         runSpacing: AppSpacing.xs,
         children: [
+          // Mode cari: sembunyikan baris brand agar hasil tetap terlihat di atas keyboard.
+          if (!isSearchOpen)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [

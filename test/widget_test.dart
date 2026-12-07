@@ -11,6 +11,12 @@ import 'package:rawat/main.dart';
 
 DateTime _testClock() => DateTime(2026, 11, 25);
 
+/// Header & filter dashboard ikut tergulung; gulir kembali ke atas sebelum memakainya.
+Future<void> _scrollDashboardToTop(WidgetTester tester) async {
+  await tester.drag(find.byType(CustomScrollView).first, const Offset(0, 3000));
+  await tester.pumpAndSettle();
+}
+
 Widget _buildTestApp({
   InMemoryMaintenanceRepository? repo,
   InMemorySettingsRepository? settingsRepo,
@@ -117,6 +123,7 @@ void main() {
       expect(tester.takeException(), isNull);
 
       // Cek mode Rumah (4 metadata badge + tombol meter)
+      await _scrollDashboardToTop(tester);
       final rumahBtn = find.text('Rumah');
       await tester.ensureVisible(rumahBtn);
       await tester.pumpAndSettle();
@@ -416,6 +423,8 @@ void main() {
       await tester.pumpAndSettle();
       final field = find.byKey(const ValueKey<String>('dashboard_search_field'));
       expect(field, findsOneWidget);
+      // Mode cari menyembunyikan baris brand agar hasil tetap terlihat (F3).
+      expect(find.text('RawatRutin'), findsNothing);
 
       await tester.enterText(field, 'cuci ac');
       await tester.pumpAndSettle();
@@ -433,12 +442,14 @@ void main() {
       await tester.tap(find.text('Hapus Filter'));
       await tester.pumpAndSettle();
       expect(find.text('Ganti Oli Motor Harian'), findsOneWidget);
+      await _scrollDashboardToTop(tester);
       expect(tester.widget<TextField>(field).controller!.text, isEmpty);
 
       // Menutup pencarian menyembunyikan kolom cari.
       await tester.tap(find.byKey(const ValueKey<String>('dashboard_search_toggle')));
       await tester.pumpAndSettle();
       expect(field, findsNothing);
+      expect(find.text('RawatRutin'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
