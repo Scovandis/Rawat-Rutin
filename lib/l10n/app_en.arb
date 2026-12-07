@@ -205,6 +205,7 @@
   "errBackupCorruptColumns": "Required item fields (id/name/cycle/date) are missing or corrupted.",
   "errBackupMalformedJson": "Malformed JSON text. Please check brackets or quotes.",
   "errBackupRestoreFailed": "Failed to restore data. Ensure the JSON payload is complete and valid.",
+  "errUnexpected": "Something went wrong. Please try again.",
 
   "notifCardTitle": "Reminders & Notifications",
   "notifCardDesc": "Local reminders are scheduled at 08:30 AM on 3-day prep and due day.",

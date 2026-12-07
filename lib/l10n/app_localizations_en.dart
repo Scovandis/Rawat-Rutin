@@ -674,6 +674,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Failed to restore data. Ensure the JSON payload is complete and valid.';
 
   @override
+  String get errUnexpected => 'Something went wrong. Please try again.';
+
+  @override
   String get notifCardTitle => 'Reminders & Notifications';
 
   @override

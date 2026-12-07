@@ -1238,6 +1238,12 @@ abstract class AppLocalizations {
   /// **'Gagal memulihkan data. Pastikan teks JSON utuh dan benar.'**
   String get errBackupRestoreFailed;
 
+  /// No description provided for @errUnexpected.
+  ///
+  /// In id, this message translates to:
+  /// **'Terjadi kesalahan tak terduga. Silakan coba lagi.'**
+  String get errUnexpected;
+
   /// No description provided for @notifCardTitle.
   ///
   /// In id, this message translates to:

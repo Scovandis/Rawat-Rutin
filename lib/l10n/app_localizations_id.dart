@@ -677,6 +677,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Gagal memulihkan data. Pastikan teks JSON utuh dan benar.';
 
   @override
+  String get errUnexpected =>
+      'Terjadi kesalahan tak terduga. Silakan coba lagi.';
+
+  @override
   String get notifCardTitle => 'Pengingat & Notifikasi';
 
   @override

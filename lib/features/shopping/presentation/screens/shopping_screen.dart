@@ -97,9 +97,7 @@ class ShoppingScreen extends ConsumerWidget {
         error: (err, _) => EmptyStateView(
           icon: Icons.error_outline_rounded,
           title: l10n.shoppingLoadError,
-          description: err is FailureException
-              ? err.failure.localizedMessage(l10n)
-              : err.toString(),
+          description: localizedErrorMessage(err, l10n),
         ),
         data: (entries) {
           if (entries.isEmpty) {

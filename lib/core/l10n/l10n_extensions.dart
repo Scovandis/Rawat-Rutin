@@ -119,3 +119,10 @@ extension FailureL10n on Failure {
         null => message,
       };
 }
+
+/// Pesan error yang aman ditampilkan: [FailureException] diterjemahkan sesuai
+/// kodenya, error lain diganti pesan umum agar teks teknis tidak bocor ke UI.
+String localizedErrorMessage(Object error, AppLocalizations l10n) =>
+    error is FailureException
+        ? error.failure.localizedMessage(l10n)
+        : l10n.errUnexpected;

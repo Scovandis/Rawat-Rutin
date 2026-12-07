@@ -107,9 +107,7 @@ class DashboardScreen extends ConsumerWidget {
           error: (error, _) => EmptyStateView(
             icon: Icons.error_outline_rounded,
             title: l10n.loadErrorTitle,
-            description: error is FailureException
-                ? error.failure.localizedMessage(l10n)
-                : error.toString(),
+            description: localizedErrorMessage(error, l10n),
             actionLabel: l10n.reloadAction,
             onAction: () =>
                 ref.read(dashboardNotifierProvider.notifier).refresh(),

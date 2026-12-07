@@ -385,6 +385,7 @@
   "errBackupCorruptColumns": "Kolom wajib barang (id/nama/siklus/tanggal) ada yang rusak atau hilang.",
   "errBackupMalformedJson": "Teks JSON tidak valid. Periksa kembali tanda kurung atau kutip.",
   "errBackupRestoreFailed": "Gagal memulihkan data. Pastikan teks JSON utuh dan benar.",
+  "errUnexpected": "Terjadi kesalahan tak terduga. Silakan coba lagi.",
 
   "notifCardTitle": "Pengingat & Notifikasi",
   "notifCardDesc": "Pengingat lokal dijadwalkan pukul 08:30 pada H-3 persiapan dan Hari-H.",
