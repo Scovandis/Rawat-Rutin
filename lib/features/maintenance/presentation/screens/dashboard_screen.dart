@@ -650,6 +650,19 @@ class _CategoryFilterBar extends StatelessWidget {
         ),
         child: Row(
           children: [
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.xs),
+              child: _CategoryMenuChip(
+                selectedCategory: selectedCategory,
+                onSelected: onSelected,
+              ),
+            ),
+            Container(
+              width: 1,
+              height: 24,
+              margin: const EdgeInsets.only(right: AppSpacing.xs),
+              color: theme.colorScheme.outline.withValues(alpha: 0.6),
+            ),
             for (final (level, label, color) in statusChips)
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.xs),
@@ -666,32 +679,61 @@ class _CategoryFilterBar extends StatelessWidget {
                   ),
                 ),
               ),
-            Container(
-              width: 1,
-              height: 24,
-              margin: const EdgeInsets.only(right: AppSpacing.xs),
-              color: theme.colorScheme.outline.withValues(alpha: 0.6),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.xs),
-              child: ChoiceChip(
-                label: Text(l10n.catAll),
-                selected: selectedCategory == null,
-                onSelected: (_) => onSelected(null),
-              ),
-            ),
-            for (final cat in MaintenanceCategory.values)
-              Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.xs),
-                child: ChoiceChip(
-                  label: Text(cat.localizedLabel(l10n)),
-                  selected: selectedCategory == cat,
-                  onSelected: (_) =>
-                      onSelected(selectedCategory == cat ? null : cat),
-                ),
-              ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Satu chip ringkas pembuka menu kategori agar filter kategori selalu terlihat
+/// di awal baris, tidak terdorong keluar layar oleh chip status.
+class _CategoryMenuChip extends StatelessWidget {
+  const _CategoryMenuChip({
+    required this.selectedCategory,
+    required this.onSelected,
+  });
+
+  final MaintenanceCategory? selectedCategory;
+  final ValueChanged<MaintenanceCategory?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final options = <MaintenanceCategory?>[null, ...MaintenanceCategory.values];
+    String labelOf(MaintenanceCategory? cat) =>
+        cat == null ? l10n.catAll : cat.localizedLabel(l10n);
+
+    return MenuAnchor(
+      menuChildren: [
+        for (final cat in options)
+          MenuItemButton(
+            key: ValueKey<String>('category_option_${cat?.name ?? 'all'}'),
+            leadingIcon: cat == selectedCategory
+                ? const Icon(Icons.check_rounded, size: 18)
+                : const SizedBox(width: 18),
+            onPressed: () => onSelected(cat),
+            child: Text(labelOf(cat)),
+          ),
+      ],
+      builder: (context, controller, _) => FilterChip(
+        key: const ValueKey<String>('category_filter_menu'),
+        avatar: const Icon(Icons.category_outlined, size: 16),
+        label: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              selectedCategory == null
+                  ? l10n.filterCategoryLabel
+                  : labelOf(selectedCategory),
+            ),
+            const Icon(Icons.arrow_drop_down_rounded, size: 20),
+          ],
+        ),
+        selected: selectedCategory != null,
+        showCheckmark: false,
+        onSelected: (_) =>
+            controller.isOpen ? controller.close() : controller.open(),
       ),
     );
   }

@@ -134,6 +134,12 @@ abstract class AppLocalizations {
   /// **'Semua'**
   String get catAll;
 
+  /// No description provided for @filterCategoryLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori'**
+  String get filterCategoryLabel;
+
   /// No description provided for @filterStatusUrgent.
   ///
   /// In id, this message translates to:

@@ -28,6 +28,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catAll => 'All';
 
   @override
+  String get filterCategoryLabel => 'Category';
+
+  @override
   String get filterStatusUrgent => 'Urgent';
 
   @override

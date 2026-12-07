@@ -28,6 +28,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get catAll => 'Semua';
 
   @override
+  String get filterCategoryLabel => 'Kategori';
+
+  @override
   String get filterStatusUrgent => 'Mendesak';
 
   @override

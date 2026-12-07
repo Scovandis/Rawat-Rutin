@@ -477,4 +477,46 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'Chip Kategori di awal baris membuka menu dan menyaring per kategori (F2)',
+    (WidgetTester tester) async {
+      tester.platformDispatcher.localesTestValue = const <Locale>[
+        Locale('id', 'ID'),
+      ];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
+      final menuChip = find.byKey(
+        const ValueKey<String>('category_filter_menu'),
+      );
+      expect(menuChip, findsOneWidget);
+      expect(tester.getTopLeft(menuChip).dx, lessThan(40));
+      expect(find.text('Kategori'), findsOneWidget);
+
+      await tester.tap(menuChip);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('category_option_vehicle')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ganti Oli Motor Harian'), findsOneWidget);
+      expect(find.text('Cuci AC Ruang Tamu'), findsNothing);
+      expect(
+        find.descendant(of: menuChip, matching: find.text('Kendaraan')),
+        findsOneWidget,
+      );
+
+      await tester.tap(menuChip);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('category_option_all')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Cuci AC Ruang Tamu'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

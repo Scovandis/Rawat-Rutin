@@ -8,6 +8,7 @@
   "scopeHouseholdFull": "Berbagi Rumah",
 
   "catAll": "Semua",
+  "filterCategoryLabel": "Kategori",
   "filterStatusUrgent": "Mendesak",
   "filterChipCount": "{label} ({count})",
   "emptyFilterTitle": "Tidak Ada Barang yang Cocok",
