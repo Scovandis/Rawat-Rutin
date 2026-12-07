@@ -44,7 +44,7 @@ Berbeda dengan aplikasi *to-do list* berjadwal kaku, RawatRutin menggunakan pend
 
 ## 1. Tangkapan Layar Aplikasi (Screenshots)
 
-### Tampilan Utama, Mode Rumah, Pencarian, & Mode Gelap
+### Tampilan Phone — Utama, Mode Rumah, Pencarian, & Mode Gelap
 
 <table>
   <tr>
@@ -71,7 +71,7 @@ Berbeda dengan aplikasi *to-do list* berjadwal kaku, RawatRutin menggunakan pend
   </tr>
 </table>
 
-### Alur Tambah Barang, Detail & Riwayat, Belanja Otomatis, & Pengaturan Offline-First
+### Alur Phone — Tambah Barang, Detail & Riwayat, Belanja Otomatis, & Pengaturan
 
 <table>
   <tr>
@@ -94,6 +94,35 @@ Berbeda dengan aplikasi *to-do list* berjadwal kaku, RawatRutin menggunakan pend
       <img src="docs/screenshots/07_settings_backup.png" width="210" alt="Pengaturan Bahasa Notifikasi dan Backup JSON" /><br />
       <strong>Pengaturan &amp; Backup JSON</strong><br />
       <sub>Ganti bahasa (ID/EN), uji notifikasi, &amp; ekspor/impor JSON</sub>
+    </td>
+  </tr>
+</table>
+
+### Tampilan Tablet (Layar Lebar & Landscape — `maxWidth: 760dp`)
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/09_tablet_dashboard.png" width="420" alt="Beranda Tablet Landscape" /><br />
+      <strong>Beranda Tablet &amp; Landscape</strong><br />
+      <sub>Header 1 baris penuh, menu kategori di awal, &amp; kartu proporsional terpusat (760dp)</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/10_tablet_search.png" width="420" alt="Pencarian di Tablet dengan Keyboard Aktif" /><br />
+      <strong>Pencarian + Keyboard Adaptif</strong><br />
+      <sub>Baris brand &amp; FAB disembunyikan otomatis agar hasil kartu terlihat di atas keyboard</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/11_tablet_detail.png" width="420" alt="Detail Barang di Tablet" /><br />
+      <strong>Detail Barang &amp; Tunda Cepat</strong><br />
+      <sub>Ringkasan kondisi, spesifikasi teknis, &amp; sticky CTA terpusat rapi di layar lebar</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/12_tablet_shopping.png" width="420" alt="Daftar Belanja Sparepart di Tablet" /><br />
+      <strong>Daftar Belanja Sparepart</strong><br />
+      <sub>Kontainer terpusat bebas melar dengan badge tab sinkron otomatis</sub>
     </td>
   </tr>
 </table>
