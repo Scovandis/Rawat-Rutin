@@ -145,6 +145,20 @@ void main() {
       final list = (res as Success<List<MaintenanceItem>>).data;
       expect(list.first.id, 'crit_1');
       expect(list.last.id, 'safe_1');
+
+      final criticalOnly = getSorted.filterAndSort(
+        items: <MaintenanceItem>[safeItem, criticalItem],
+        now: now,
+        statusFilter: HealthLevel.critical,
+      );
+      expect(criticalOnly.map((i) => i.id), <String>['crit_1']);
+
+      final safeOnly = getSorted.filterAndSort(
+        items: <MaintenanceItem>[safeItem, criticalItem],
+        now: now,
+        statusFilter: HealthLevel.safe,
+      );
+      expect(safeOnly.map((i) => i.id), <String>['safe_1']);
     });
 
     test(

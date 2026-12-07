@@ -115,7 +115,17 @@ class DashboardScreen extends ConsumerWidget {
           data: (state) {
             final isShortLandscape = MediaQuery.sizeOf(context).height < 480;
             final emptyState = state.visibleItems.isEmpty
-                ? EmptyStateView(
+                ? state.selectedStatus != null
+                    ? EmptyStateView(
+                        icon: Icons.filter_alt_off_outlined,
+                        title: l10n.emptyFilterTitle,
+                        description: l10n.emptyFilterDesc,
+                        actionLabel: l10n.clearFilterAction,
+                        onAction: () => ref
+                            .read(dashboardNotifierProvider.notifier)
+                            .setStatus(null),
+                      )
+                    : EmptyStateView(
                     icon: Icons.check_circle_outline_rounded,
                     title: state.selectedCategory != null
                         ? l10n.emptyCategoryTitle
@@ -155,6 +165,11 @@ class DashboardScreen extends ConsumerWidget {
               onSelected: (cat) => ref
                   .read(dashboardNotifierProvider.notifier)
                   .setCategory(cat),
+              selectedStatus: state.selectedStatus,
+              statusCounts: state.statusCounts,
+              onStatusSelected: (status) => ref
+                  .read(dashboardNotifierProvider.notifier)
+                  .setStatus(status),
             );
 
             return Stack(
@@ -492,15 +507,26 @@ class _CategoryFilterBar extends StatelessWidget {
   const _CategoryFilterBar({
     required this.selectedCategory,
     required this.onSelected,
+    required this.selectedStatus,
+    required this.statusCounts,
+    required this.onStatusSelected,
   });
 
   final MaintenanceCategory? selectedCategory;
   final ValueChanged<MaintenanceCategory?> onSelected;
+  final HealthLevel? selectedStatus;
+  final Map<HealthLevel, int> statusCounts;
+  final ValueChanged<HealthLevel?> onStatusSelected;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final statusChips = <(HealthLevel, String, Color)>[
+      (HealthLevel.critical, l10n.filterStatusUrgent, AppColors.criticalRed),
+      (HealthLevel.soon, l10n.statusSoon, AppColors.soonAmber),
+      (HealthLevel.safe, l10n.statusSafe, AppColors.safeGreen),
+    ];
     return Container(
       color: theme.colorScheme.surface,
       width: double.infinity,
@@ -512,6 +538,28 @@ class _CategoryFilterBar extends StatelessWidget {
         ),
         child: Row(
           children: [
+            for (final (level, label, color) in statusChips)
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                child: FilterChip(
+                  key: ValueKey<String>('status_filter_${level.name}'),
+                  avatar: Icon(Icons.circle, size: 10, color: color),
+                  label: Text(
+                    l10n.filterChipCount(label, statusCounts[level] ?? 0),
+                  ),
+                  selected: selectedStatus == level,
+                  showCheckmark: false,
+                  onSelected: (_) => onStatusSelected(
+                    selectedStatus == level ? null : level,
+                  ),
+                ),
+              ),
+            Container(
+              width: 1,
+              height: 24,
+              margin: const EdgeInsets.only(right: AppSpacing.xs),
+              color: theme.colorScheme.outline.withValues(alpha: 0.6),
+            ),
             Padding(
               padding: const EdgeInsets.only(right: AppSpacing.xs),
               child: ChoiceChip(

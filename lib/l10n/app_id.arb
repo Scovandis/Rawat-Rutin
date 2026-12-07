@@ -8,6 +8,17 @@
   "scopeHouseholdFull": "Berbagi Rumah",
 
   "catAll": "Semua",
+  "filterStatusUrgent": "Mendesak",
+  "filterChipCount": "{label} ({count})",
+  "emptyFilterTitle": "Tidak Ada Barang yang Cocok",
+  "emptyFilterDesc": "Coba ubah atau hapus filter untuk melihat barang lainnya.",
+  "clearFilterAction": "Hapus Filter",
+  "@filterChipCount": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
   "catVehicle": "Kendaraan",
   "catHomeElectronics": "Elektronik Rumah",
   "catHobby": "Hobi",

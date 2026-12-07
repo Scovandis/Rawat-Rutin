@@ -27,6 +27,7 @@ class DashboardState extends Equatable {
     required this.selectedScope,
     required this.referenceDate,
     this.selectedCategory,
+    this.selectedStatus,
     this.recentCompletion,
     this.actionFailure,
     this.busyItemIds = const <String>{},
@@ -36,6 +37,7 @@ class DashboardState extends Equatable {
   final List<MaintenanceItem> allItems;
   final MaintenanceScope selectedScope;
   final MaintenanceCategory? selectedCategory;
+  final HealthLevel? selectedStatus;
   final DateTime referenceDate;
   final RecentCompletionToast? recentCompletion;
   final Failure? actionFailure;
@@ -49,6 +51,24 @@ class DashboardState extends Equatable {
       )
       .length;
 
+  /// Jumlah barang per status pada scope & kategori aktif (abaikan filter status).
+  Map<HealthLevel, int> get statusCounts {
+    final counts = <HealthLevel, int>{
+      for (final level in HealthLevel.values) level: 0,
+    };
+    for (final item in allItems) {
+      if (item.scope != selectedScope) {
+        continue;
+      }
+      if (selectedCategory != null && item.category != selectedCategory) {
+        continue;
+      }
+      final level = item.healthLevel(referenceDate);
+      counts[level] = counts[level]! + 1;
+    }
+    return counts;
+  }
+
   int get shoppingAlertCount =>
       allItems.where((i) => i.needsSparePartPurchase(referenceDate)).length;
 
@@ -58,6 +78,8 @@ class DashboardState extends Equatable {
     MaintenanceScope? selectedScope,
     MaintenanceCategory? selectedCategory,
     bool clearCategory = false,
+    HealthLevel? selectedStatus,
+    bool clearStatus = false,
     DateTime? referenceDate,
     RecentCompletionToast? recentCompletion,
     bool clearRecentCompletion = false,
@@ -72,6 +94,9 @@ class DashboardState extends Equatable {
       selectedCategory: clearCategory
           ? null
           : (selectedCategory ?? this.selectedCategory),
+      selectedStatus: clearStatus
+          ? null
+          : (selectedStatus ?? this.selectedStatus),
       referenceDate: referenceDate ?? this.referenceDate,
       recentCompletion: clearRecentCompletion
           ? null
@@ -89,6 +114,7 @@ class DashboardState extends Equatable {
         allItems,
         selectedScope,
         selectedCategory,
+        selectedStatus,
         referenceDate,
         recentCompletion,
         actionFailure,
@@ -99,6 +125,7 @@ class DashboardState extends Equatable {
 class DashboardNotifier extends AsyncNotifier<DashboardState> {
   MaintenanceScope _scope = MaintenanceScope.personal;
   MaintenanceCategory? _category;
+  HealthLevel? _status;
   final Set<String> _inFlightItemIds = <String>{};
 
   @override
@@ -127,10 +154,12 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
             now: now,
             scopeFilter: _scope,
             categoryFilter: _category,
+            statusFilter: _status,
           ),
           allItems: allItems,
           selectedScope: _scope,
           selectedCategory: _category,
+          selectedStatus: _status,
           referenceDate: now,
           recentCompletion: toast,
           actionFailure: actionFailure,
@@ -148,6 +177,11 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
 
   Future<void> setCategory(MaintenanceCategory? category) async {
     _category = category;
+    state = AsyncData(await _loadDashboard());
+  }
+
+  Future<void> setStatus(HealthLevel? status) async {
+    _status = status;
     state = AsyncData(await _loadDashboard());
   }
 

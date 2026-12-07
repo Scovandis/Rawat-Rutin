@@ -8,6 +8,11 @@
   "scopeHouseholdFull": "Shared Home",
 
   "catAll": "All",
+  "filterStatusUrgent": "Urgent",
+  "filterChipCount": "{label} ({count})",
+  "emptyFilterTitle": "No Matching Items",
+  "emptyFilterDesc": "Try changing or clearing the filter to see other items.",
+  "clearFilterAction": "Clear Filter",
   "catVehicle": "Vehicle",
   "catHomeElectronics": "Home Electronics",
   "catHobby": "Hobby",

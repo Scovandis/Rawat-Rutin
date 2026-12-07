@@ -28,6 +28,7 @@ class GetSortedDashboardItems {
     required DateTime now,
     MaintenanceScope? scopeFilter,
     MaintenanceCategory? categoryFilter,
+    HealthLevel? statusFilter,
   }) async {
     final result = await _repository.getAllItems();
     return switch (result) {
@@ -38,6 +39,7 @@ class GetSortedDashboardItems {
             now: now,
             scopeFilter: scopeFilter,
             categoryFilter: categoryFilter,
+            statusFilter: statusFilter,
           ),
         ),
     };
@@ -49,12 +51,15 @@ class GetSortedDashboardItems {
     required DateTime now,
     MaintenanceScope? scopeFilter,
     MaintenanceCategory? categoryFilter,
+    HealthLevel? statusFilter,
   }) {
     final filtered = items.where((item) {
       final matchScope = scopeFilter == null || item.scope == scopeFilter;
       final matchCat =
           categoryFilter == null || item.category == categoryFilter;
-      return matchScope && matchCat;
+      final matchStatus =
+          statusFilter == null || item.healthLevel(now) == statusFilter;
+      return matchScope && matchCat && matchStatus;
     }).toList();
 
     // Urutkan paling mendesak di atas (overdue dahulu, lalu healthRatio terendah).

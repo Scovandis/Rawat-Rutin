@@ -5,6 +5,7 @@ import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/widgets/rawat_logo_mark.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/main.dart';
 
@@ -349,6 +350,44 @@ void main() {
       await tester.pump(const Duration(seconds: 6));
       await tester.pumpAndSettle();
       expect(find.text('Urungkan'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Filter status menyaring kartu sesuai tingkat urgensi dan bisa dihapus lagi (T5)',
+    (WidgetTester tester) async {
+      tester.platformDispatcher.localesTestValue = const <Locale>[
+        Locale('id', 'ID'),
+      ];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      final repo = InMemoryMaintenanceRepository();
+      final all =
+          ((await repo.getAllItems()) as Success<List<MaintenanceItem>>).data
+              .where((i) => i.scope == MaintenanceScope.personal)
+              .toList();
+      final now = _testClock();
+
+      await tester.pumpWidget(_buildTestApp(repo: repo));
+      await tester.pumpAndSettle();
+
+      for (final level in HealthLevel.values) {
+        await tester.tap(find.byKey(ValueKey<String>('status_filter_${level.name}')));
+        await tester.pumpAndSettle();
+        for (final item in all) {
+          expect(
+            find.text(item.name),
+            item.healthLevel(now) == level ? findsOneWidget : findsNothing,
+            reason: '${item.name} pada filter ${level.name}',
+          );
+        }
+        // Tap ulang chip yang sama menghapus filter status.
+        await tester.tap(find.byKey(ValueKey<String>('status_filter_${level.name}')));
+        await tester.pumpAndSettle();
+        for (final item in all) {
+          expect(find.text(item.name), findsOneWidget);
+        }
+      }
       expect(tester.takeException(), isNull);
     },
   );

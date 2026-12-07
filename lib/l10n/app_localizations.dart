@@ -134,6 +134,36 @@ abstract class AppLocalizations {
   /// **'Semua'**
   String get catAll;
 
+  /// No description provided for @filterStatusUrgent.
+  ///
+  /// In id, this message translates to:
+  /// **'Mendesak'**
+  String get filterStatusUrgent;
+
+  /// No description provided for @filterChipCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{label} ({count})'**
+  String filterChipCount(String label, int count);
+
+  /// No description provided for @emptyFilterTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak Ada Barang yang Cocok'**
+  String get emptyFilterTitle;
+
+  /// No description provided for @emptyFilterDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba ubah atau hapus filter untuk melihat barang lainnya.'**
+  String get emptyFilterDesc;
+
+  /// No description provided for @clearFilterAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Filter'**
+  String get clearFilterAction;
+
   /// No description provided for @catVehicle.
   ///
   /// In id, this message translates to:

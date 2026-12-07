@@ -28,6 +28,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catAll => 'All';
 
   @override
+  String get filterStatusUrgent => 'Urgent';
+
+  @override
+  String filterChipCount(String label, int count) {
+    return '$label ($count)';
+  }
+
+  @override
+  String get emptyFilterTitle => 'No Matching Items';
+
+  @override
+  String get emptyFilterDesc =>
+      'Try changing or clearing the filter to see other items.';
+
+  @override
+  String get clearFilterAction => 'Clear Filter';
+
+  @override
   String get catVehicle => 'Vehicle';
 
   @override
