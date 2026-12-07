@@ -1,12 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/widgets/rawat_logo_mark.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
+import 'package:rawat/features/maintenance/presentation/providers/maintenance_providers.dart';
 import 'package:rawat/main.dart';
 
 DateTime _testClock() => DateTime(2026, 11, 25);
@@ -533,4 +535,77 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  test(
+    'deleteItem membatalkan alarm & menaikkan dataRevision hanya saat hapus DB sukses (RISK-6.1)',
+    () async {
+      final spyScheduler = _RecordingCancelScheduler();
+      final failingRepo = _FailingDeleteRepo();
+
+      final failContainer = ProviderContainer(
+        overrides: [
+          maintenanceRepositoryProvider.overrideWithValue(failingRepo),
+          settingsRepositoryProvider.overrideWithValue(
+            InMemorySettingsRepository(),
+          ),
+          reminderSchedulerProvider.overrideWithValue(spyScheduler),
+          clockProvider.overrideWithValue(_testClock),
+        ],
+      );
+      addTearDown(failContainer.dispose);
+      await failContainer.read(dashboardNotifierProvider.future);
+      final initialRevision = failContainer.read(dataRevisionProvider);
+
+      final failErr = await failContainer
+          .read(dashboardNotifierProvider.notifier)
+          .deleteItem('seed_cuci_ac');
+      expect(failErr, isNotNull);
+      expect(spyScheduler.cancelledIds, isEmpty);
+      expect(failContainer.read(dataRevisionProvider), initialRevision);
+
+      final okContainer = ProviderContainer(
+        overrides: [
+          maintenanceRepositoryProvider.overrideWithValue(
+            InMemoryMaintenanceRepository(),
+          ),
+          settingsRepositoryProvider.overrideWithValue(
+            InMemorySettingsRepository(),
+          ),
+          reminderSchedulerProvider.overrideWithValue(spyScheduler),
+          clockProvider.overrideWithValue(_testClock),
+        ],
+      );
+      addTearDown(okContainer.dispose);
+      await okContainer.read(dashboardNotifierProvider.future);
+      final okBefore = okContainer.read(dataRevisionProvider);
+
+      final okErr = await okContainer
+          .read(dashboardNotifierProvider.notifier)
+          .deleteItem('seed_cuci_ac');
+      expect(okErr, isNull);
+      expect(spyScheduler.cancelledIds, <String>['seed_cuci_ac']);
+      expect(okContainer.read(dataRevisionProvider), okBefore + 1);
+    },
+  );
+}
+
+class _RecordingCancelScheduler extends InMemoryReminderScheduler {
+  final List<String> cancelledIds = <String>[];
+
+  @override
+  Future<void> cancelForItem(String itemId) async {
+    cancelledIds.add(itemId);
+  }
+}
+
+class _FailingDeleteRepo extends InMemoryMaintenanceRepository {
+  @override
+  Future<Result<void>> deleteItem(String itemId) async {
+    return const Error(
+      DatabaseFailure(
+        'Gagal menghapus barang',
+        code: FailureCode.databaseDeleteItem,
+      ),
+    );
+  }
 }

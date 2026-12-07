@@ -423,11 +423,12 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
   Future<Failure?> deleteItem(String itemId) async {
     final repo = ref.read(maintenanceRepositoryProvider);
     final scheduler = ref.read(reminderSchedulerProvider);
-    await scheduler.cancelForItem(itemId);
     final result = await repo.deleteItem(itemId);
     return switch (result) {
       Error<void>(:final failure) => failure,
       Success<void>() => () async {
+        await scheduler.cancelForItem(itemId);
+        ref.read(dataRevisionProvider.notifier).bump();
         state = AsyncData(await _loadDashboard());
         return null;
       }(),
