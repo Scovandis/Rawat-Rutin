@@ -58,13 +58,17 @@ class ShoppingNotifier extends AsyncNotifier<List<ShoppingEntry>> {
     };
   }
 
-  Future<void> togglePurchased(ShoppingEntry entry) async {
+  Future<Failure?> togglePurchased(ShoppingEntry entry) async {
     final shopRepo = ref.read(shoppingRepositoryProvider);
-    await shopRepo.togglePurchased(
+    final result = await shopRepo.togglePurchased(
       itemId: entry.itemId,
       isPurchased: !entry.isPurchased,
     );
+    if (result case Error<void>(:final failure)) {
+      return failure;
+    }
     state = AsyncData(await _loadEntries());
+    return null;
   }
 }
 
@@ -160,9 +164,20 @@ class ShoppingScreen extends ConsumerWidget {
                               horizontal: AppSpacing.xs,
                             ),
                             value: entry.isPurchased,
-                            onChanged: (_) => ref
-                                .read(shoppingNotifierProvider.notifier)
-                                .togglePurchased(entry),
+                            onChanged: (_) async {
+                              final failure = await ref
+                                  .read(shoppingNotifierProvider.notifier)
+                                  .togglePurchased(entry);
+                              if (failure != null && context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      failure.localizedMessage(l10n),
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
                             title: Text(
                               entry.sparePartName,
                               style: TextStyle(
