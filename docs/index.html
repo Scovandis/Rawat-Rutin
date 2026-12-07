@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kebijakan Privasi RawatRutin</title>
+<meta name="description" content="Kebijakan privasi aplikasi RawatRutin (com.rawat.rawat) — pencatat jadwal dan riwayat perawatan barang 100% offline.">
+<style>
+  :root { --bg:#f4f6f8; --card:#fff; --text:#1f2933; --muted:#5b6472; --accent:#0284c7; --safe:#16a34a; --line:#dfe5ec; --note:#e0f2fe; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#121417; --card:#1a1e24; --text:#e4e9ef; --muted:#9aa6b2; --accent:#38bdf8; --safe:#22c55e; --line:#2a313b; --note:#132635; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 64px; }
+  header.top { display:flex; justify-content:flex-end; align-items:center; gap:8px; }
+  header.top label { color:var(--muted); font-size:.92rem; }
+  select { font:inherit; font-size:.95rem; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); max-width:100%; }
+  h1 { font-size:1.75rem; margin:4px 0 4px; line-height:1.3; }
+  h2 { font-size:1.15rem; margin:28px 0 8px; color:var(--accent); }
+  p, li { color:var(--text); }
+  .muted { color:var(--muted); font-size:.92rem; }
+  .note { background:var(--note); border-radius:8px; padding:10px 14px; font-size:.94rem; }
+  table { width:100%; border-collapse:collapse; margin:8px 0; font-size:.95rem; }
+  th, td { text-align:start; padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  section.lang { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 22px 24px; margin-top:16px; overflow-wrap:anywhere; }
+  a { color:var(--accent); }
+  code { font-size:.9em; }
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <label for="lang-select">&#127760;</label>
+  <select id="lang-select" aria-label="Language">
+    <option value="id">Bahasa Indonesia</option>
+    <option value="en">English</option>
+  </select>
+</header>
+
+<section class="lang" id="id" lang="id">
+<h1>Kebijakan Privasi RawatRutin</h1>
+<p class="muted">Berlaku sejak 7 Desember 2026 · Aplikasi Android <code>com.rawat.rawat</code></p>
+
+<h2>1. Tentang kebijakan ini</h2>
+<p><strong>RawatRutin</strong> adalah aplikasi pengingat dan buku servis berkala untuk barang pribadi serta rumah tangga (seperti kendaraan, AC, filter air, hobi, dan perlengkapan harian). Kebijakan ini menjelaskan data apa yang diproses aplikasi, di mana data disimpan, serta izin perangkat yang digunakan.</p>
+
+<h2>2. Seluruh data Anda tetap di perangkat</h2>
+<p>Semua catatan yang Anda masukkan disimpan <strong>hanya di database SQLite lokal perangkat Anda</strong>, yaitu:</p>
+<ul>
+  <li>daftar barang perawatan, kategori, cakupan (<em>Pribadi</em> / <em>Rumah</em>), dan nama penanggung jawab opsional;</li>
+  <li>jadwal siklus perawatan berbasis hari maupun pemakaian meter (km/liter), angka meter terakhir/terkini, dan status tunda (<em>snooze</em>);</li>
+  <li>catatan spesifikasi teknis, nama suku cadang rutin, serta status centang daftar belanja suku cadang;</li>
+  <li>riwayat catatan pengerjaan servis;</li>
+  <li>pengaturan antarmuka lokal (pilihan bahasa dan filter beranda terakhir).</li>
+</ul>
+<p>RawatRutin tidak memiliki server backend, tidak memerlukan pembuatan akun atau login, dan tidak mengirim, menjual, atau membagikan data Anda kepada pengembang maupun pihak ketiga mana pun.</p>
+
+<h2>3. Data teknis &amp; layanan pihak ketiga</h2>
+<table>
+  <tr><th>Layanan</th><th>Data yang Dikumpulkan</th><th>Tujuan</th></tr>
+  <tr><td>Analitik, Pelacakan, Iklan &amp; Server Cloud</td><td><strong>Tidak ada</strong></td><td>Tidak digunakan</td></tr>
+</table>
+<p class="note">RawatRutin versi Google Play bekerja <strong>100% luring (offline-first)</strong>. Aplikasi tidak menyertakan SDK iklan, pelacak perilaku, Firebase Analytics, ataupun layanan pelaporan otomatis ke server eksternal.</p>
+
+<h2>4. Izin perangkat</h2>
+<ul>
+  <li><strong>Notifikasi (<code>POST_NOTIFICATIONS</code>)</strong>: hanya digunakan untuk menampilkan pengingat lokal H-3 persiapan, Hari-H jadwal perawatan pukul 08:30 waktu perangkat, serta notifikasi uji yang Anda picu sendiri di menu Pengaturan.</li>
+  <li><strong>Berjalan saat perangkat dinyalakan ulang (<code>RECEIVE_BOOT_COMPLETED</code>)</strong>: hanya digunakan untuk menjadwalkan ulang alarm pengingat lokal aktif setelah perangkat di-restart atau aplikasi diperbarui agar jadwal perawatan tidak terlewat.</li>
+</ul>
+<p>RawatRutin tidak meminta izin akses kamera, mikrofon, lokasi, daftar kontak, Bluetooth, maupun penyimpanan berkas media di luar ruang internal aplikasi.</p>
+
+<h2>5. Cadangan (Backup) dan pemulihan</h2>
+<ul>
+  <li>Fitur <strong>Ekspor &amp; Salin Cadangan JSON</strong> hanya membuat salinan seluruh data lokal Anda saat Anda menekan tombol ekspor secara sadar, lalu menyalin teks JSON tersebut ke papan klip (<em>clipboard</em>) perangkat Anda.</li>
+  <li>File atau teks cadangan JSON bersifat <strong>tidak terenkripsi</strong>. Simpan cadangan di tempat yang aman; jika Anda menyimpannya ke aplikasi catatan atau layanan penyimpanan cloud, berlaku kebijakan privasi layanan tersebut.</li>
+  <li>Bila fitur cadangan sistem Android (Google Backup) aktif di perangkat Anda, Android dapat menyertakan data aplikasi dalam cadangan akun Google Anda atau saat pemindahan perangkat. Proses ini dikelola oleh Android dan Google, bukan oleh RawatRutin.</li>
+</ul>
+
+<h2>6. Penyimpanan dan penghapusan data</h2>
+<p>Data Anda tetap tersimpan di perangkat sampai Anda menghapus item terkait di dalam aplikasi, membersihkan data aplikasi lewat pengaturan Android (<em>Clear Data</em>), atau menghapus instalasi RawatRutin. Menghapus instalasi akan menghapus seluruh database lokal secara permanen, jadi buat salinan cadangan JSON terlebih dahulu bila diperlukan.</p>
+
+<h2>7. Keamanan</h2>
+<p>Database SQLite RawatRutin disimpan di penyimpanan internal privat aplikasi yang dilindungi oleh kotak pasir (<em>sandbox</em>) sistem Android sehingga tidak dapat dibaca oleh aplikasi lain. Teks cadangan JSON yang Anda ekspor tidak dienkripsi, sehingga lindungi seperti dokumen pribadi Anda lainnya.</p>
+
+<h2>8. Anak-anak</h2>
+<p>RawatRutin ditujukan bagi pemilik barang pribadi dan pengelola kebutuhan rumah tangga, tidak ditujukan untuk anak di bawah 13 tahun, dan tidak mengumpulkan data anak secara sadar.</p>
+
+<h2>9. Perubahan dan kontak</h2>
+<p>Kebijakan ini dapat diperbarui seiring perkembangan aplikasi; tanggal berlaku di atas akan ikut diperbarui. Jika ada pertanyaan mengenai privasi, hubungi pengembang melalui email <a href="mailto:hwaheedxy354@gmail.com">hwaheedxy354@gmail.com</a> atau repositori <a href="https://github.com/Scovandis/Rawat-Rutin">github.com/Scovandis/Rawat-Rutin</a>.</p>
+</section>
+
+<section class="lang" id="en" lang="en">
+<h1>RawatRutin Privacy Policy</h1>
+<p class="muted">Effective 7 December 2026 · Android app <code>com.rawat.rawat</code></p>
+<p class="note">Indonesian and English versions are maintained in sync. In case of discrepancy in the English-language store listing, this English text serves as reference.</p>
+
+<h2>1. About this policy</h2>
+<p><strong>RawatRutin</strong> is an offline-first maintenance log and reminder app for personal and household items (such as vehicles, air conditioners, water filters, hobby equipment, and home essentials). This policy explains what data the app processes, where it is stored, and what permissions it uses.</p>
+
+<h2>2. All of your data stays on your device</h2>
+<p>Everything you enter is stored <strong>only in a local SQLite database on your device</strong>, namely:</p>
+<ul>
+  <li>maintenance item definitions, categories, scope (<em>Personal</em> / <em>Household</em>), and optional assignee name;</li>
+  <li>time-based and meter/usage-based intervals (km/liters), current/last meter readings, and snooze dates;</li>
+  <li>technical specifications, routine spare part names, and shopping list check states;</li>
+  <li>service completion logs and notes;</li>
+  <li>local app preferences (selected language and last dashboard filters).</li>
+</ul>
+<p>RawatRutin has no backend server, requires no account or sign-in, and does not transmit, sell, or share your data with the developer or any third party.</p>
+
+<h2>3. Technical data &amp; third-party services</h2>
+<table>
+  <tr><th>Service</th><th>Data Collected</th><th>Purpose</th></tr>
+  <tr><td>Analytics, Tracking, Ads &amp; Cloud Servers</td><td><strong>None</strong></td><td>Not used</td></tr>
+</table>
+<p class="note">The Google Play release of RawatRutin runs <strong>100% offline-first</strong>. It contains no advertising SDKs, behavioral trackers, Firebase Analytics, or automated telemetry uploads to external servers.</p>
+
+<h2>4. Device permissions</h2>
+<ul>
+  <li><strong>Notifications (<code>POST_NOTIFICATIONS</code>)</strong>: used solely to deliver local 3-day preparation and due-day maintenance reminders at 08:30 AM device time, as well as manual test notifications triggered from Settings.</li>
+  <li><strong>Run at startup / after reboot (<code>RECEIVE_BOOT_COMPLETED</code>)</strong>: used solely to reschedule active local maintenance alarms after your device restarts or the app updates so scheduled reminders are not lost.</li>
+</ul>
+<p>RawatRutin does not request permission to access your camera, microphone, location, contacts, Bluetooth, or external shared media storage.</p>
+
+<h2>5. Backup and restore</h2>
+<ul>
+  <li>The <strong>Export &amp; Copy JSON Backup</strong> action generates a copy of your local data only when you explicitly tap it and copies the JSON payload to your device clipboard.</li>
+  <li>Exported JSON backup payloads are <strong>unencrypted</strong>. Store them safely; if you save them to a notes app or cloud storage service, that service's privacy policy applies.</li>
+  <li>If Android (Google) device backup is enabled on your device, Android may include app data in your Google account backup or during device transfer. This process is managed by Android and Google, not by RawatRutin.</li>
+</ul>
+
+<h2>6. Retention and deletion</h2>
+<p>Your data remains stored locally on your device until you delete items in the app, clear app data in Android system settings, or uninstall RawatRutin. Uninstalling removes all local database data permanently, so export a JSON backup first if needed.</p>
+
+<h2>7. Security</h2>
+<p>RawatRutin's SQLite database resides in the app's private internal storage protected by Android's application sandbox, preventing other apps from reading it. Exported JSON backups are unencrypted, so protect them like any other personal record.</p>
+
+<h2>8. Children</h2>
+<p>RawatRutin is designed for vehicle owners and household maintenance tracking, is not directed at children under 13, and does not knowingly collect their data.</p>
+
+<h2>9. Changes and contact</h2>
+<p>This policy may be updated as the app evolves; the effective date above will change accordingly. For privacy inquiries, contact the developer at <a href="mailto:hwaheedxy354@gmail.com">hwaheedxy354@gmail.com</a> or via <a href="https://github.com/Scovandis/Rawat-Rutin">github.com/Scovandis/Rawat-Rutin</a>.</p>
+</section>
+</main>
+
+<script>
+(function () {
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section.lang'));
+  var ids = sections.map(function (s) { return s.id; });
+  var select = document.getElementById('lang-select');
+
+  function match(tag) {
+    if (!tag) return null;
+    var t = String(tag).toLowerCase().replace(/_/g, '-');
+    for (var i = 0; i < ids.length; i++) if (ids[i].toLowerCase() === t) return ids[i];
+    var lang = t.split('-')[0];
+    if (lang === 'in') lang = 'id';
+    return ids.indexOf(lang) >= 0 ? lang : null;
+  }
+
+  function queryLang() {
+    var m = /[?&]lang=([^&#]*)/.exec(location.search);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+
+  function show(id) {
+    sections.forEach(function (s) { s.hidden = s.id !== id; });
+    var active = document.getElementById(id);
+    document.documentElement.lang = active.getAttribute('lang') || id;
+    var h1 = active.querySelector('h1');
+    if (h1) document.title = h1.textContent;
+    select.value = id;
+  }
+
+  function initial() {
+    var fromHash = match(location.hash.replace('#', ''));
+    if (fromHash) return fromHash;
+    var fromQuery = match(queryLang());
+    if (fromQuery) return fromQuery;
+    var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+    for (var i = 0; i < langs.length; i++) {
+      var found = match(langs[i]);
+      if (found) return found;
+    }
+    return 'id';
+  }
+
+  select.addEventListener('change', function () {
+    show(select.value);
+    if (history.replaceState) history.replaceState(null, '', '?lang=' + select.value);
+    window.scrollTo(0, 0);
+  });
+  window.addEventListener('hashchange', function () {
+    var id = match(location.hash.replace('#', ''));
+    if (id) show(id);
+  });
+
+  show(initial());
+})();
+</script>
+</body>
+</html>
