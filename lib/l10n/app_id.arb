@@ -13,6 +13,9 @@
   "emptyFilterTitle": "Tidak Ada Barang yang Cocok",
   "emptyFilterDesc": "Coba ubah atau hapus filter untuk melihat barang lainnya.",
   "clearFilterAction": "Hapus Filter",
+  "searchTooltip": "Cari barang",
+  "searchHint": "Cari nama barang atau sparepart",
+  "searchCloseTooltip": "Tutup pencarian",
   "@filterChipCount": {
     "placeholders": {
       "label": { "type": "String" },

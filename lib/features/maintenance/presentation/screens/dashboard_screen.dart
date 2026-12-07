@@ -115,7 +115,7 @@ class DashboardScreen extends ConsumerWidget {
           data: (state) {
             final isShortLandscape = MediaQuery.sizeOf(context).height < 480;
             final emptyState = state.visibleItems.isEmpty
-                ? state.selectedStatus != null
+                ? state.hasActiveFilter
                     ? EmptyStateView(
                         icon: Icons.filter_alt_off_outlined,
                         title: l10n.emptyFilterTitle,
@@ -123,7 +123,7 @@ class DashboardScreen extends ConsumerWidget {
                         actionLabel: l10n.clearFilterAction,
                         onAction: () => ref
                             .read(dashboardNotifierProvider.notifier)
-                            .setStatus(null),
+                            .clearFilters(),
                       )
                     : EmptyStateView(
                     icon: Icons.check_circle_outline_rounded,
@@ -159,6 +159,10 @@ class DashboardScreen extends ConsumerWidget {
               selectedScope: state.selectedScope,
               onScopeChanged: (scope) =>
                   ref.read(dashboardNotifierProvider.notifier).setScope(scope),
+              isSearchOpen: state.isSearchOpen,
+              onSearchToggle: () => ref
+                  .read(dashboardNotifierProvider.notifier)
+                  .setSearchOpen(open: !state.isSearchOpen),
             );
             final categoryBar = _CategoryFilterBar(
               selectedCategory: state.selectedCategory,
@@ -171,6 +175,20 @@ class DashboardScreen extends ConsumerWidget {
                   .read(dashboardNotifierProvider.notifier)
                   .setStatus(status),
             );
+            final filterSection = Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (state.isSearchOpen)
+                  _DashboardSearchField(
+                    query: state.searchQuery,
+                    onChanged: (q) => ref
+                        .read(dashboardNotifierProvider.notifier)
+                        .setSearchQuery(q),
+                  ),
+                categoryBar,
+              ],
+            );
 
             return Stack(
               children: [
@@ -178,7 +196,7 @@ class DashboardScreen extends ConsumerWidget {
                   CustomScrollView(
                     slivers: [
                       SliverToBoxAdapter(child: header),
-                      SliverToBoxAdapter(child: categoryBar),
+                      SliverToBoxAdapter(child: filterSection),
                       const SliverToBoxAdapter(child: Divider()),
                       if (emptyState != null)
                         SliverFillRemaining(
@@ -222,7 +240,7 @@ class DashboardScreen extends ConsumerWidget {
                       header,
 
                       // 2. Filter Kategori Horizontal
-                      categoryBar,
+                      filterSection,
                       const Divider(),
 
                       // 3. Daftar Kartu Perawatan Urut Urgensi
@@ -286,12 +304,16 @@ class _DashboardHeader extends StatelessWidget {
     required this.urgentCount,
     required this.selectedScope,
     required this.onScopeChanged,
+    required this.isSearchOpen,
+    required this.onSearchToggle,
   });
 
   final DateTime referenceDate;
   final int urgentCount;
   final MaintenanceScope selectedScope;
   final ValueChanged<MaintenanceScope> onScopeChanged;
+  final bool isSearchOpen;
+  final VoidCallback onSearchToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -377,9 +399,26 @@ class _DashboardHeader extends StatelessWidget {
               ),
             ],
           ),
-          _ScopeSegmentedToggle(
-            selectedScope: selectedScope,
-            onChanged: onScopeChanged,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: _ScopeSegmentedToggle(
+                  selectedScope: selectedScope,
+                  onChanged: onScopeChanged,
+                ),
+              ),
+              IconButton(
+                key: const ValueKey<String>('dashboard_search_toggle'),
+                tooltip: isSearchOpen
+                    ? l10n.searchCloseTooltip
+                    : l10n.searchTooltip,
+                isSelected: isSearchOpen,
+                onPressed: onSearchToggle,
+                icon: const Icon(Icons.search_rounded),
+                selectedIcon: const Icon(Icons.search_off_rounded),
+              ),
+            ],
           ),
         ],
       ),
@@ -496,6 +535,78 @@ class _ScopePillButton extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashboardSearchField extends StatefulWidget {
+  const _DashboardSearchField({required this.query, required this.onChanged});
+
+  final String query;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_DashboardSearchField> createState() => _DashboardSearchFieldState();
+}
+
+class _DashboardSearchFieldState extends State<_DashboardSearchField> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.query);
+
+  @override
+  void didUpdateWidget(covariant _DashboardSearchField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Sinkron saat query dihapus dari luar (mis. tombol Hapus Filter).
+    if (widget.query != _controller.text) {
+      _controller.text = widget.query;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Container(
+      color: theme.colorScheme.surface,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        0,
+      ),
+      child: TextField(
+        key: const ValueKey<String>('dashboard_search_field'),
+        controller: _controller,
+        autofocus: true,
+        textInputAction: TextInputAction.search,
+        onChanged: widget.onChanged,
+        decoration: InputDecoration(
+          isDense: true,
+          hintText: l10n.searchHint,
+          prefixIcon: const Icon(Icons.search_rounded),
+          suffixIcon: ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _controller,
+            builder: (context, value, _) => value.text.isEmpty
+                ? const SizedBox.shrink()
+                : IconButton(
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).deleteButtonTooltip,
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: () {
+                      _controller.clear();
+                      widget.onChanged('');
+                    },
+                  ),
           ),
         ),
       ),

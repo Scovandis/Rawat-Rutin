@@ -159,6 +159,20 @@ void main() {
         statusFilter: HealthLevel.safe,
       );
       expect(safeOnly.map((i) => i.id), <String>['safe_1']);
+
+      final searched = getSorted.filterAndSort(
+        items: <MaintenanceItem>[safeItem, criticalItem],
+        now: now,
+        searchQuery: '  merah KRITIS ',
+      );
+      expect(searched.map((i) => i.id), <String>['crit_1']);
+
+      final noMatch = getSorted.filterAndSort(
+        items: <MaintenanceItem>[safeItem, criticalItem],
+        now: now,
+        searchQuery: 'tidak-ada',
+      );
+      expect(noMatch, isEmpty);
     });
 
     test(

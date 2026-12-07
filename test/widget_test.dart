@@ -391,4 +391,53 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'Pencarian nama barang menyaring kartu, kosong menampilkan Hapus Filter (T6)',
+    (WidgetTester tester) async {
+      tester.platformDispatcher.localesTestValue = const <Locale>[
+        Locale('id', 'ID'),
+      ];
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+        tester.platformDispatcher.clearLocalesTestValue();
+      });
+
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
+      expect(find.text('Ganti Oli Motor Harian'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey<String>('dashboard_search_toggle')));
+      await tester.pumpAndSettle();
+      final field = find.byKey(const ValueKey<String>('dashboard_search_field'));
+      expect(field, findsOneWidget);
+
+      await tester.enterText(field, 'cuci ac');
+      await tester.pumpAndSettle();
+      expect(find.text('Cuci AC Ruang Tamu'), findsOneWidget);
+      expect(find.text('Ganti Oli Motor Harian'), findsNothing);
+
+      await tester.enterText(field, 'zzz-tidak-ada');
+      await tester.pumpAndSettle();
+      expect(find.text('Tidak Ada Barang yang Cocok'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Hapus Filter'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hapus Filter'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ganti Oli Motor Harian'), findsOneWidget);
+      expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+
+      // Menutup pencarian menyembunyikan kolom cari.
+      await tester.tap(find.byKey(const ValueKey<String>('dashboard_search_toggle')));
+      await tester.pumpAndSettle();
+      expect(field, findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

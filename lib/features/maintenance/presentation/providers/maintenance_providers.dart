@@ -28,6 +28,8 @@ class DashboardState extends Equatable {
     required this.referenceDate,
     this.selectedCategory,
     this.selectedStatus,
+    this.searchQuery = '',
+    this.isSearchOpen = false,
     this.recentCompletion,
     this.actionFailure,
     this.busyItemIds = const <String>{},
@@ -38,6 +40,10 @@ class DashboardState extends Equatable {
   final MaintenanceScope selectedScope;
   final MaintenanceCategory? selectedCategory;
   final HealthLevel? selectedStatus;
+  final String searchQuery;
+  final bool isSearchOpen;
+
+  bool get hasActiveFilter => selectedStatus != null || searchQuery.isNotEmpty;
   final DateTime referenceDate;
   final RecentCompletionToast? recentCompletion;
   final Failure? actionFailure;
@@ -80,6 +86,8 @@ class DashboardState extends Equatable {
     bool clearCategory = false,
     HealthLevel? selectedStatus,
     bool clearStatus = false,
+    String? searchQuery,
+    bool? isSearchOpen,
     DateTime? referenceDate,
     RecentCompletionToast? recentCompletion,
     bool clearRecentCompletion = false,
@@ -97,6 +105,8 @@ class DashboardState extends Equatable {
       selectedStatus: clearStatus
           ? null
           : (selectedStatus ?? this.selectedStatus),
+      searchQuery: searchQuery ?? this.searchQuery,
+      isSearchOpen: isSearchOpen ?? this.isSearchOpen,
       referenceDate: referenceDate ?? this.referenceDate,
       recentCompletion: clearRecentCompletion
           ? null
@@ -115,6 +125,8 @@ class DashboardState extends Equatable {
         selectedScope,
         selectedCategory,
         selectedStatus,
+        searchQuery,
+        isSearchOpen,
         referenceDate,
         recentCompletion,
         actionFailure,
@@ -126,6 +138,8 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
   MaintenanceScope _scope = MaintenanceScope.personal;
   MaintenanceCategory? _category;
   HealthLevel? _status;
+  String _query = '';
+  bool _searchOpen = false;
   final Set<String> _inFlightItemIds = <String>{};
 
   @override
@@ -155,11 +169,14 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
             scopeFilter: _scope,
             categoryFilter: _category,
             statusFilter: _status,
+            searchQuery: _query,
           ),
           allItems: allItems,
           selectedScope: _scope,
           selectedCategory: _category,
           selectedStatus: _status,
+          searchQuery: _query,
+          isSearchOpen: _searchOpen,
           referenceDate: now,
           recentCompletion: toast,
           actionFailure: actionFailure,
@@ -182,6 +199,45 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
 
   Future<void> setStatus(HealthLevel? status) async {
     _status = status;
+    state = AsyncData(await _loadDashboard());
+  }
+
+  /// Pencarian disaring dari data yang sudah dimuat agar tidak query DB tiap ketikan.
+  void setSearchQuery(String query) {
+    _query = query;
+    final current = state.value;
+    if (current == null) {
+      return;
+    }
+    state = AsyncData(
+      current.copyWith(
+        searchQuery: query,
+        visibleItems: ref.read(getSortedDashboardItemsProvider).filterAndSort(
+              items: current.allItems,
+              now: current.referenceDate,
+              scopeFilter: _scope,
+              categoryFilter: _category,
+              statusFilter: _status,
+              searchQuery: query,
+            ),
+      ),
+    );
+  }
+
+  void setSearchOpen({required bool open}) {
+    _searchOpen = open;
+    if (!open && _query.isNotEmpty) {
+      setSearchQuery('');
+    }
+    final current = state.value;
+    if (current != null) {
+      state = AsyncData(current.copyWith(isSearchOpen: open));
+    }
+  }
+
+  Future<void> clearFilters() async {
+    _status = null;
+    _query = '';
     state = AsyncData(await _loadDashboard());
   }
 

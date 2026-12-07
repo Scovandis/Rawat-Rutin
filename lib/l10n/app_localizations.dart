@@ -164,6 +164,24 @@ abstract class AppLocalizations {
   /// **'Hapus Filter'**
   String get clearFilterAction;
 
+  /// No description provided for @searchTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari barang'**
+  String get searchTooltip;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari nama barang atau sparepart'**
+  String get searchHint;
+
+  /// No description provided for @searchCloseTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup pencarian'**
+  String get searchCloseTooltip;
+
   /// No description provided for @catVehicle.
   ///
   /// In id, this message translates to:

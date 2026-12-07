@@ -46,6 +46,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get clearFilterAction => 'Hapus Filter';
 
   @override
+  String get searchTooltip => 'Cari barang';
+
+  @override
+  String get searchHint => 'Cari nama barang atau sparepart';
+
+  @override
+  String get searchCloseTooltip => 'Tutup pencarian';
+
+  @override
   String get catVehicle => 'Kendaraan';
 
   @override

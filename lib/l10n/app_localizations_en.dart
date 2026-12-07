@@ -46,6 +46,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearFilterAction => 'Clear Filter';
 
   @override
+  String get searchTooltip => 'Search items';
+
+  @override
+  String get searchHint => 'Search item or spare part name';
+
+  @override
+  String get searchCloseTooltip => 'Close search';
+
+  @override
   String get catVehicle => 'Vehicle';
 
   @override

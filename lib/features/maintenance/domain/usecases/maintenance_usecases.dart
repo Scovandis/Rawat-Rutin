@@ -52,8 +52,15 @@ class GetSortedDashboardItems {
     MaintenanceScope? scopeFilter,
     MaintenanceCategory? categoryFilter,
     HealthLevel? statusFilter,
+    String searchQuery = '',
   }) {
+    final query = searchQuery.trim().toLowerCase();
     final filtered = items.where((item) {
+      if (query.isNotEmpty &&
+          !item.name.toLowerCase().contains(query) &&
+          !(item.sparePartName?.toLowerCase().contains(query) ?? false)) {
+        return false;
+      }
       final matchScope = scopeFilter == null || item.scope == scopeFilter;
       final matchCat =
           categoryFilter == null || item.category == categoryFilter;
