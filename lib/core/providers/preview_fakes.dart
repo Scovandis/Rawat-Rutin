@@ -333,4 +333,18 @@ class InMemorySettingsRepository implements SettingsRepository {
   Future<void> saveLocaleCode(String? languageCode) async {
     _savedLocaleCode = languageCode;
   }
+
+  final Map<String, String> _values = <String, String>{};
+
+  @override
+  Future<String?> getValue(String key) async => _values[key];
+
+  @override
+  Future<void> saveValue(String key, String? value) async {
+    if (value == null || value.trim().isEmpty) {
+      _values.remove(key);
+    } else {
+      _values[key] = value.trim();
+    }
+  }
 }

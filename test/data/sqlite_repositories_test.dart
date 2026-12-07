@@ -221,6 +221,23 @@ void main() {
         expect(await settingsRepo.getSavedLocaleCode(), isNull);
       },
     );
+
+    test(
+      'SettingsRepositoryImpl menyimpan preferensi bebas per key tanpa mengganggu locale',
+      () async {
+        await settingsRepo.saveLocaleCode('en');
+        expect(await settingsRepo.getValue('dashboard_scope'), isNull);
+
+        await settingsRepo.saveValue('dashboard_scope', 'household');
+        await settingsRepo.saveValue('dashboard_status', 'critical');
+        expect(await settingsRepo.getValue('dashboard_scope'), 'household');
+        expect(await settingsRepo.getValue('dashboard_status'), 'critical');
+
+        await settingsRepo.saveValue('dashboard_status', null);
+        expect(await settingsRepo.getValue('dashboard_status'), isNull);
+        expect(await settingsRepo.getSavedLocaleCode(), 'en');
+      },
+    );
   });
 
   group('SQLite In-Memory Data Layer — Backup & Restore JSON Integrity', () {

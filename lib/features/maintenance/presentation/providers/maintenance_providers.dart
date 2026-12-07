@@ -145,7 +145,30 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
   @override
   Future<DashboardState> build() async {
     ref.watch(backupRestoreRevisionProvider);
+    await _restoreFilters();
     return _loadDashboard();
+  }
+
+  static const String _scopePrefKey = 'dashboard_scope';
+  static const String _categoryPrefKey = 'dashboard_category';
+  static const String _statusPrefKey = 'dashboard_status';
+
+  /// Memulihkan pilihan filter terakhir (scope, kategori, status) dari app_settings.
+  Future<void> _restoreFilters() async {
+    final settings = ref.read(settingsRepositoryProvider);
+    final scopeName = await settings.getValue(_scopePrefKey);
+    final categoryName = await settings.getValue(_categoryPrefKey);
+    final statusName = await settings.getValue(_statusPrefKey);
+    _scope = MaintenanceScope.values.asNameMap()[scopeName] ?? _scope;
+    _category = MaintenanceCategory.values.asNameMap()[categoryName];
+    _status = HealthLevel.values.asNameMap()[statusName];
+  }
+
+  Future<void> _persistFilters() async {
+    final settings = ref.read(settingsRepositoryProvider);
+    await settings.saveValue(_scopePrefKey, _scope.name);
+    await settings.saveValue(_categoryPrefKey, _category?.name);
+    await settings.saveValue(_statusPrefKey, _status?.name);
   }
 
   Future<DashboardState> _loadDashboard({
@@ -189,16 +212,19 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
       return;
     }
     _scope = scope;
+    await _persistFilters();
     state = AsyncData(await _loadDashboard());
   }
 
   Future<void> setCategory(MaintenanceCategory? category) async {
     _category = category;
+    await _persistFilters();
     state = AsyncData(await _loadDashboard());
   }
 
   Future<void> setStatus(HealthLevel? status) async {
     _status = status;
+    await _persistFilters();
     state = AsyncData(await _loadDashboard());
   }
 
@@ -238,6 +264,7 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
   Future<void> clearFilters() async {
     _status = null;
     _query = '';
+    await _persistFilters();
     state = AsyncData(await _loadDashboard());
   }
 
@@ -385,6 +412,7 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
       Error<MaintenanceItem>(:final failure) => failure,
       Success<MaintenanceItem>(:final data) => () async {
         _scope = data.scope;
+        await _persistFilters();
         ref.read(dataRevisionProvider.notifier).bump();
         state = AsyncData(await _loadDashboard());
         return null;

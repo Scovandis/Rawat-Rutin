@@ -440,4 +440,39 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'Pilihan scope, kategori, dan status tetap tersimpan setelah aplikasi dibuka ulang (T7)',
+    (WidgetTester tester) async {
+      tester.platformDispatcher.localesTestValue = const <Locale>[
+        Locale('id', 'ID'),
+      ];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      final settingsRepo = InMemorySettingsRepository();
+
+      await tester.pumpWidget(_buildTestApp(settingsRepo: settingsRepo));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rumah'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('status_filter_safe')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(await settingsRepo.getValue('dashboard_scope'), 'household');
+      expect(await settingsRepo.getValue('dashboard_status'), 'safe');
+
+      // Simulasi buka ulang aplikasi: ProviderScope baru, penyimpanan sama.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(_buildTestApp(settingsRepo: settingsRepo));
+      await tester.pumpAndSettle();
+
+      final safeChip = tester.widget<FilterChip>(
+        find.byKey(const ValueKey<String>('status_filter_safe')),
+      );
+      expect(safeChip.selected, isTrue);
+      expect(find.text('Ganti Oli Motor Harian'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

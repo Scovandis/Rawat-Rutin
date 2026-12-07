@@ -10,12 +10,19 @@ class SettingsRepositoryImpl implements SettingsRepository {
   final AppDatabase _db;
 
   @override
-  Future<String?> getSavedLocaleCode() async {
+  Future<String?> getSavedLocaleCode() => getValue(_localeKey);
+
+  @override
+  Future<void> saveLocaleCode(String? languageCode) =>
+      saveValue(_localeKey, languageCode);
+
+  @override
+  Future<String?> getValue(String key) async {
     try {
       final rows = await _db
           .customSelect(
             'SELECT value FROM app_settings WHERE key = ?',
-            variables: <Variable<Object>>[Variable.withString(_localeKey)],
+            variables: <Variable<Object>>[Variable.withString(key)],
           )
           .get();
       if (rows.isEmpty) {
@@ -27,18 +34,18 @@ class SettingsRepositoryImpl implements SettingsRepository {
       }
       return value.trim();
     } on Object catch (e) {
-      debugPrint('Gagal membaca preferensi locale: $e');
+      debugPrint('Gagal membaca preferensi "$key": $e');
       return null;
     }
   }
 
   @override
-  Future<void> saveLocaleCode(String? languageCode) async {
+  Future<void> saveValue(String key, String? value) async {
     try {
-      if (languageCode == null || languageCode.trim().isEmpty) {
+      if (value == null || value.trim().isEmpty) {
         await _db.customStatement(
           'DELETE FROM app_settings WHERE key = ?',
-          <Object?>[_localeKey],
+          <Object?>[key],
         );
         return;
       }
@@ -48,10 +55,10 @@ class SettingsRepositoryImpl implements SettingsRepository {
         VALUES (?, ?)
         ON CONFLICT(key) DO UPDATE SET value = excluded.value
         ''',
-        <Object?>[_localeKey, languageCode.trim()],
+        <Object?>[key, value.trim()],
       );
     } on Object catch (e) {
-      debugPrint('Gagal menyimpan preferensi locale: $e');
+      debugPrint('Gagal menyimpan preferensi "$key": $e');
     }
   }
 }
