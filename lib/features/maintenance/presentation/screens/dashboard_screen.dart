@@ -658,7 +658,7 @@ class _CategoryFilterBar extends StatelessWidget {
 
 /// Satu chip ringkas pembuka menu kategori agar filter kategori selalu terlihat
 /// di awal baris, tidak terdorong keluar layar oleh chip status.
-class _CategoryMenuChip extends StatelessWidget {
+class _CategoryMenuChip extends StatefulWidget {
   const _CategoryMenuChip({
     required this.selectedCategory,
     required this.onSelected,
@@ -668,42 +668,69 @@ class _CategoryMenuChip extends StatelessWidget {
   final ValueChanged<MaintenanceCategory?> onSelected;
 
   @override
+  State<_CategoryMenuChip> createState() => _CategoryMenuChipState();
+}
+
+class _CategoryMenuChipState extends State<_CategoryMenuChip> {
+  final MenuController _controller = MenuController();
+  bool _isMenuOpen = false;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final options = <MaintenanceCategory?>[null, ...MaintenanceCategory.values];
     String labelOf(MaintenanceCategory? cat) =>
         cat == null ? l10n.catAll : cat.localizedLabel(l10n);
 
-    return MenuAnchor(
-      menuChildren: [
-        for (final cat in options)
-          MenuItemButton(
-            key: ValueKey<String>('category_option_${cat?.name ?? 'all'}'),
-            leadingIcon: cat == selectedCategory
-                ? const Icon(Icons.check_rounded, size: 18)
-                : const SizedBox(width: 18),
-            onPressed: () => onSelected(cat),
-            child: Text(labelOf(cat)),
-          ),
-      ],
-      builder: (context, controller, _) => FilterChip(
-        key: const ValueKey<String>('category_filter_menu'),
-        avatar: const Icon(Icons.category_outlined, size: 16),
-        label: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              selectedCategory == null
-                  ? l10n.filterCategoryLabel
-                  : labelOf(selectedCategory),
+    return PopScope(
+      canPop: !_isMenuOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _isMenuOpen) {
+          _controller.close();
+        }
+      },
+      child: MenuAnchor(
+        controller: _controller,
+        onOpen: () {
+          if (mounted) {
+            setState(() => _isMenuOpen = true);
+          }
+        },
+        onClose: () {
+          if (mounted) {
+            setState(() => _isMenuOpen = false);
+          }
+        },
+        menuChildren: [
+          for (final cat in options)
+            MenuItemButton(
+              key: ValueKey<String>('category_option_${cat?.name ?? 'all'}'),
+              leadingIcon: cat == widget.selectedCategory
+                  ? const Icon(Icons.check_rounded, size: 18)
+                  : const SizedBox(width: 18),
+              onPressed: () => widget.onSelected(cat),
+              child: Text(labelOf(cat)),
             ),
-            const Icon(Icons.arrow_drop_down_rounded, size: 20),
-          ],
+        ],
+        builder: (context, controller, _) => FilterChip(
+          key: const ValueKey<String>('category_filter_menu'),
+          avatar: const Icon(Icons.category_outlined, size: 16),
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                widget.selectedCategory == null
+                    ? l10n.filterCategoryLabel
+                    : labelOf(widget.selectedCategory),
+              ),
+              const Icon(Icons.arrow_drop_down_rounded, size: 20),
+            ],
+          ),
+          selected: widget.selectedCategory != null,
+          showCheckmark: false,
+          onSelected: (_) =>
+              controller.isOpen ? controller.close() : controller.open(),
         ),
-        selected: selectedCategory != null,
-        showCheckmark: false,
-        onSelected: (_) =>
-            controller.isOpen ? controller.close() : controller.open(),
       ),
     );
   }

@@ -527,6 +527,22 @@ void main() {
 
       await tester.tap(menuChip);
       await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('category_option_all')),
+        findsOneWidget,
+      );
+
+      // Tombol Back menutup menu kategori alih-alih keluar dari aplikasi (RISK-4.3).
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('category_option_all')),
+        findsNothing,
+      );
+      expect(menuChip, findsOneWidget);
+
+      await tester.tap(menuChip);
+      await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey<String>('category_option_all')),
       );

@@ -262,6 +262,7 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
   }
 
   Future<void> clearFilters() async {
+    _category = null;
     _status = null;
     _query = '';
     await _persistFilters();
