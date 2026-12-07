@@ -33,7 +33,7 @@ class GetSortedDashboardItems {
     return switch (result) {
       Error<List<MaintenanceItem>>(:final failure) => Error(failure),
       Success<List<MaintenanceItem>>(:final data) => Success(
-          _filterAndSort(
+          filterAndSort(
             items: data,
             now: now,
             scopeFilter: scopeFilter,
@@ -43,7 +43,8 @@ class GetSortedDashboardItems {
     };
   }
 
-  List<MaintenanceItem> _filterAndSort({
+  /// Menyaring & mengurutkan daftar yang sudah dimuat, tanpa query DB tambahan.
+  List<MaintenanceItem> filterAndSort({
     required List<MaintenanceItem> items,
     required DateTime now,
     MaintenanceScope? scopeFilter,

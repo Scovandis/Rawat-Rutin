@@ -116,23 +116,18 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
     final useCase = ref.read(getSortedDashboardItemsProvider);
 
     final allResult = await repo.getAllItems();
-    final sortedResult = await useCase(
-      now: now,
-      scopeFilter: _scope,
-      categoryFilter: _category,
-    );
 
-    return switch ((allResult, sortedResult)) {
-      (Error<List<MaintenanceItem>>(:final failure), _) =>
+    return switch (allResult) {
+      Error<List<MaintenanceItem>>(:final failure) =>
         throw FailureException(failure),
-      (_, Error<List<MaintenanceItem>>(:final failure)) =>
-        throw FailureException(failure),
-      (
-        Success<List<MaintenanceItem>>(data: final allItems),
-        Success<List<MaintenanceItem>>(data: final visible),
-      ) =>
+      Success<List<MaintenanceItem>>(data: final allItems) =>
         DashboardState(
-          visibleItems: visible,
+          visibleItems: useCase.filterAndSort(
+            items: allItems,
+            now: now,
+            scopeFilter: _scope,
+            categoryFilter: _category,
+          ),
           allItems: allItems,
           selectedScope: _scope,
           selectedCategory: _category,
