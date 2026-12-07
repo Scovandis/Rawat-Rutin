@@ -423,5 +423,19 @@
     }
   },
   "notifSimulateEmpty": "Tambahkan minimal 1 barang berbasis waktu untuk simulasi.",
-  "notifBatteryHint": "Tips HP Samsung/Xiaomi: Atur baterai RawatRutin ke \"Tidak Dibatasi\" dan kecualikan dari mode Tidur Nyenyak agar alarm 08:30 tetap tepat waktu."
+  "notifBatteryHint": "Tips HP Samsung/Xiaomi: Atur baterai RawatRutin ke \"Tidak Dibatasi\" dan kecualikan dari mode Tidur Nyenyak agar alarm 08:30 tetap tepat waktu.",
+  "supportCardTitle": "Masukan & Privasi",
+  "supportCardDesc": "Kirim saran perbaikan ke pengembang atau baca kebijakan privasi aplikasi.",
+  "feedbackButton": "Masukan & Saran",
+  "feedbackEmailSubject": "Masukan RawatRutin",
+  "feedbackEmailPrompt": "Tulis masukan, saran, atau kendala yang Anda alami di sini:",
+  "feedbackDeviceInfoHeader": "Info perangkat (opsional, boleh dihapus):",
+  "feedbackNoEmailApp": "Tidak ada aplikasi email di perangkat ini. Hubungi hwaheedxy354@gmail.com.",
+  "privacyPolicyButton": "Kebijakan Privasi",
+  "privacyDialogTitle": "Kebijakan Privasi",
+  "privacySummaryOffline": "Seluruh data perawatan, catatan servis, daftar belanja, dan pengaturan disimpan 100% lokal di perangkat Anda. RawatRutin tidak memerlukan akun serta tidak mengirim data pribadi ke server atau SDK iklan.",
+  "privacySummaryFeedback": "Izin notifikasi dan mulai ulang hanya dipakai untuk pengingat lokal H-3 & Hari-H pukul 08:30. Menu Masukan & Saran menyisipkan info teknis perangkat di draf email yang baru terkirim bila Anda menekan kirim.",
+  "privacyReadOnlineButton": "Baca Versi Lengkap (Web)",
+  "privacyOpenBrowserError": "Tidak ada browser untuk membuka tautan kebijakan privasi.",
+  "closeAction": "Tutup"
 }

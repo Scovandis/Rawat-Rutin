@@ -755,4 +755,53 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get notifBatteryHint =>
       'Tips HP Samsung/Xiaomi: Atur baterai RawatRutin ke \"Tidak Dibatasi\" dan kecualikan dari mode Tidur Nyenyak agar alarm 08:30 tetap tepat waktu.';
+
+  @override
+  String get supportCardTitle => 'Masukan & Privasi';
+
+  @override
+  String get supportCardDesc =>
+      'Kirim saran perbaikan ke pengembang atau baca kebijakan privasi aplikasi.';
+
+  @override
+  String get feedbackButton => 'Masukan & Saran';
+
+  @override
+  String get feedbackEmailSubject => 'Masukan RawatRutin';
+
+  @override
+  String get feedbackEmailPrompt =>
+      'Tulis masukan, saran, atau kendala yang Anda alami di sini:';
+
+  @override
+  String get feedbackDeviceInfoHeader =>
+      'Info perangkat (opsional, boleh dihapus):';
+
+  @override
+  String get feedbackNoEmailApp =>
+      'Tidak ada aplikasi email di perangkat ini. Hubungi hwaheedxy354@gmail.com.';
+
+  @override
+  String get privacyPolicyButton => 'Kebijakan Privasi';
+
+  @override
+  String get privacyDialogTitle => 'Kebijakan Privasi';
+
+  @override
+  String get privacySummaryOffline =>
+      'Seluruh data perawatan, catatan servis, daftar belanja, dan pengaturan disimpan 100% lokal di perangkat Anda. RawatRutin tidak memerlukan akun serta tidak mengirim data pribadi ke server atau SDK iklan.';
+
+  @override
+  String get privacySummaryFeedback =>
+      'Izin notifikasi dan mulai ulang hanya dipakai untuk pengingat lokal H-3 & Hari-H pukul 08:30. Menu Masukan & Saran menyisipkan info teknis perangkat di draf email yang baru terkirim bila Anda menekan kirim.';
+
+  @override
+  String get privacyReadOnlineButton => 'Baca Versi Lengkap (Web)';
+
+  @override
+  String get privacyOpenBrowserError =>
+      'Tidak ada browser untuk membuka tautan kebijakan privasi.';
+
+  @override
+  String get closeAction => 'Tutup';
 }

@@ -22,6 +22,10 @@ class BackupScreen extends ConsumerStatefulWidget {
 }
 
 class _BackupScreenState extends ConsumerState<BackupScreen> {
+  static const String _developerEmail = 'hwaheedxy354@gmail.com';
+  static const String _privacyPolicyBaseUrl =
+      'https://scovandis.github.io/Rawat-Rutin-Privacy-policy/';
+
   String? _exportedJson;
   BackupSummary? _lastSummary;
   bool _isWorking = false;
@@ -202,6 +206,72 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         setState(() => _isWorking = false);
       }
     }
+  }
+
+  Future<void> _sendFeedback() async {
+    if (_isWorking) {
+      return;
+    }
+    final l10n = context.l10n;
+    final opened = await ref.read(supportServiceProvider).sendFeedbackEmail(
+          address: _developerEmail,
+          subjectPrefix: l10n.feedbackEmailSubject,
+          prompt: l10n.feedbackEmailPrompt,
+          deviceInfoHeader: l10n.feedbackDeviceInfoHeader,
+          languageTag: l10n.localeName,
+        );
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.feedbackNoEmailApp)),
+      );
+    }
+  }
+
+  Future<void> _openPrivacyPolicyWeb() async {
+    final l10n = context.l10n;
+    final url = '$_privacyPolicyBaseUrl?lang=${l10n.localeName}';
+    final opened = await ref.read(supportServiceProvider).openUrl(url);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.privacyOpenBrowserError)),
+      );
+    }
+  }
+
+  Future<void> _showPrivacyPolicyDialog() async {
+    final l10n = context.l10n;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.privacyDialogTitle),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.privacySummaryOffline),
+                const SizedBox(height: AppSpacing.sm),
+                Text(l10n.privacySummaryFeedback),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+                _openPrivacyPolicyWeb();
+              },
+              child: Text(l10n.privacyReadOnlineButton),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.closeAction),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -441,6 +511,65 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                           onPressed: _isWorking ? null : _showRestoreDialog,
                           icon: const Icon(Icons.upload_file_rounded),
                           label: Text(l10n.importJsonButton),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+
+              // 4. Masukan & Saran + Kebijakan Privasi
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.help_outline_rounded,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              l10n.supportCardTitle,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        l10n.supportCardDesc,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.72,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          key: const ValueKey<String>('settings_feedback_button'),
+                          onPressed: _isWorking ? null : _sendFeedback,
+                          icon: const Icon(Icons.feedback_outlined),
+                          label: Text(l10n.feedbackButton),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          key: const ValueKey<String>('settings_privacy_button'),
+                          onPressed: _isWorking ? null : _showPrivacyPolicyDialog,
+                          icon: const Icon(Icons.privacy_tip_outlined),
+                          label: Text(l10n.privacyPolicyButton),
                         ),
                       ),
                     ],

@@ -10,6 +10,7 @@ import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/router/app_router.dart';
 import 'package:rawat/core/services/notification_service.dart';
+import 'package:rawat/core/services/support_service.dart';
 import 'package:rawat/core/theme/app_theme.dart';
 import 'package:rawat/features/maintenance/data/datasources/maintenance_local_datasource.dart';
 import 'package:rawat/features/maintenance/data/repositories/maintenance_repository_impl.dart';
@@ -65,6 +66,9 @@ Future<void> main() async {
         settingsRepositoryProvider.overrideWithValue(settingsRepository),
         initialAppLocaleProvider.overrideWithValue(initialLocale),
         reminderSchedulerProvider.overrideWithValue(notificationService),
+        supportServiceProvider.overrideWithValue(
+          const MethodChannelSupportService(),
+        ),
       ],
       child: const RawatRutinApp(),
     ),

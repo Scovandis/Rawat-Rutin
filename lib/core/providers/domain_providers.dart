@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
+import 'package:rawat/core/services/support_service.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/repositories/maintenance_repository.dart';
 import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
@@ -39,6 +40,10 @@ final backupRepositoryProvider = Provider<BackupRepository>((ref) {
 
 final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
   return InMemorySettingsRepository();
+});
+
+final supportServiceProvider = Provider<SupportService>((ref) {
+  return const NoopSupportService();
 });
 
 final initialAppLocaleProvider = Provider<Locale?>((ref) => null);

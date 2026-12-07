@@ -227,5 +227,19 @@
   "notifSimulateButton": "Simulate Real Item Alarm (5s)",
   "notifSimulateScheduled": "Real alarm scheduled for \"{itemName}\" (fires in ~5s).",
   "notifSimulateEmpty": "Add at least 1 time-based item to simulate.",
-  "notifBatteryHint": "Samsung/Xiaomi tip: Set RawatRutin battery usage to \"Unrestricted\" and exclude it from Deep Sleeping apps so 08:30 AM alarms arrive on time."
+  "notifBatteryHint": "Samsung/Xiaomi tip: Set RawatRutin battery usage to \"Unrestricted\" and exclude it from Deep Sleeping apps so 08:30 AM alarms arrive on time.",
+  "supportCardTitle": "Feedback & Privacy",
+  "supportCardDesc": "Send suggestions to the developer or read the app privacy policy.",
+  "feedbackButton": "Feedback & Suggestions",
+  "feedbackEmailSubject": "RawatRutin Feedback",
+  "feedbackEmailPrompt": "Write your feedback, suggestions, or issue here:",
+  "feedbackDeviceInfoHeader": "Device info (optional, feel free to remove):",
+  "feedbackNoEmailApp": "No email app found on this device. Contact hwaheedxy354@gmail.com.",
+  "privacyPolicyButton": "Privacy Policy",
+  "privacyDialogTitle": "Privacy Policy",
+  "privacySummaryOffline": "All maintenance schedules, service logs, shopping lists, and settings are stored 100% locally on your device. RawatRutin requires no account and sends no personal data to external servers or ad SDKs.",
+  "privacySummaryFeedback": "Notification and startup permissions are used solely for local 08:30 AM H-3 & due-day reminders. Feedback & Suggestions only pre-fills device info in an email draft that is sent only if you tap send.",
+  "privacyReadOnlineButton": "Read Full Policy (Web)",
+  "privacyOpenBrowserError": "No browser app found to open the privacy policy link.",
+  "closeAction": "Close"
 }

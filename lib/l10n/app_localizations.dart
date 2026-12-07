@@ -1369,6 +1369,90 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tips HP Samsung/Xiaomi: Atur baterai RawatRutin ke \"Tidak Dibatasi\" dan kecualikan dari mode Tidur Nyenyak agar alarm 08:30 tetap tepat waktu.'**
   String get notifBatteryHint;
+
+  /// No description provided for @supportCardTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukan & Privasi'**
+  String get supportCardTitle;
+
+  /// No description provided for @supportCardDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim saran perbaikan ke pengembang atau baca kebijakan privasi aplikasi.'**
+  String get supportCardDesc;
+
+  /// No description provided for @feedbackButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukan & Saran'**
+  String get feedbackButton;
+
+  /// No description provided for @feedbackEmailSubject.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukan RawatRutin'**
+  String get feedbackEmailSubject;
+
+  /// No description provided for @feedbackEmailPrompt.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis masukan, saran, atau kendala yang Anda alami di sini:'**
+  String get feedbackEmailPrompt;
+
+  /// No description provided for @feedbackDeviceInfoHeader.
+  ///
+  /// In id, this message translates to:
+  /// **'Info perangkat (opsional, boleh dihapus):'**
+  String get feedbackDeviceInfoHeader;
+
+  /// No description provided for @feedbackNoEmailApp.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada aplikasi email di perangkat ini. Hubungi hwaheedxy354@gmail.com.'**
+  String get feedbackNoEmailApp;
+
+  /// No description provided for @privacyPolicyButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Kebijakan Privasi'**
+  String get privacyPolicyButton;
+
+  /// No description provided for @privacyDialogTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kebijakan Privasi'**
+  String get privacyDialogTitle;
+
+  /// No description provided for @privacySummaryOffline.
+  ///
+  /// In id, this message translates to:
+  /// **'Seluruh data perawatan, catatan servis, daftar belanja, dan pengaturan disimpan 100% lokal di perangkat Anda. RawatRutin tidak memerlukan akun serta tidak mengirim data pribadi ke server atau SDK iklan.'**
+  String get privacySummaryOffline;
+
+  /// No description provided for @privacySummaryFeedback.
+  ///
+  /// In id, this message translates to:
+  /// **'Izin notifikasi dan mulai ulang hanya dipakai untuk pengingat lokal H-3 & Hari-H pukul 08:30. Menu Masukan & Saran menyisipkan info teknis perangkat di draf email yang baru terkirim bila Anda menekan kirim.'**
+  String get privacySummaryFeedback;
+
+  /// No description provided for @privacyReadOnlineButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Baca Versi Lengkap (Web)'**
+  String get privacyReadOnlineButton;
+
+  /// No description provided for @privacyOpenBrowserError.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada browser untuk membuka tautan kebijakan privasi.'**
+  String get privacyOpenBrowserError;
+
+  /// No description provided for @closeAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup'**
+  String get closeAction;
 }
 
 class _AppLocalizationsDelegate

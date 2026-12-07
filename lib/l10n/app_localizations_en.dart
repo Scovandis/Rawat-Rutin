@@ -751,4 +751,53 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifBatteryHint =>
       'Samsung/Xiaomi tip: Set RawatRutin battery usage to \"Unrestricted\" and exclude it from Deep Sleeping apps so 08:30 AM alarms arrive on time.';
+
+  @override
+  String get supportCardTitle => 'Feedback & Privacy';
+
+  @override
+  String get supportCardDesc =>
+      'Send suggestions to the developer or read the app privacy policy.';
+
+  @override
+  String get feedbackButton => 'Feedback & Suggestions';
+
+  @override
+  String get feedbackEmailSubject => 'RawatRutin Feedback';
+
+  @override
+  String get feedbackEmailPrompt =>
+      'Write your feedback, suggestions, or issue here:';
+
+  @override
+  String get feedbackDeviceInfoHeader =>
+      'Device info (optional, feel free to remove):';
+
+  @override
+  String get feedbackNoEmailApp =>
+      'No email app found on this device. Contact hwaheedxy354@gmail.com.';
+
+  @override
+  String get privacyPolicyButton => 'Privacy Policy';
+
+  @override
+  String get privacyDialogTitle => 'Privacy Policy';
+
+  @override
+  String get privacySummaryOffline =>
+      'All maintenance schedules, service logs, shopping lists, and settings are stored 100% locally on your device. RawatRutin requires no account and sends no personal data to external servers or ad SDKs.';
+
+  @override
+  String get privacySummaryFeedback =>
+      'Notification and startup permissions are used solely for local 08:30 AM H-3 & due-day reminders. Feedback & Suggestions only pre-fills device info in an email draft that is sent only if you tap send.';
+
+  @override
+  String get privacyReadOnlineButton => 'Read Full Policy (Web)';
+
+  @override
+  String get privacyOpenBrowserError =>
+      'No browser app found to open the privacy policy link.';
+
+  @override
+  String get closeAction => 'Close';
 }

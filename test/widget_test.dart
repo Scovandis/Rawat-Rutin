@@ -5,6 +5,7 @@ import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
+import 'package:rawat/core/services/support_service.dart';
 import 'package:rawat/core/widgets/rawat_logo_mark.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
@@ -615,6 +616,94 @@ void main() {
       expect(okContainer.read(dataRevisionProvider), okBefore + 1);
     },
   );
+
+  testWidgets(
+    'Pengaturan menampilkan tombol Masukan & Saran dan dialog Kebijakan Privasi dengan link web',
+    (WidgetTester tester) async {
+      tester.platformDispatcher.localesTestValue = const <Locale>[
+        Locale('id', 'ID'),
+      ];
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+        tester.platformDispatcher.clearLocalesTestValue();
+      });
+
+      final spySupport = _SpySupportService();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            maintenanceRepositoryProvider.overrideWithValue(
+              InMemoryMaintenanceRepository(),
+            ),
+            shoppingRepositoryProvider.overrideWithValue(
+              InMemoryShoppingRepository(),
+            ),
+            backupRepositoryProvider.overrideWithValue(
+              InMemoryBackupRepository(),
+            ),
+            settingsRepositoryProvider.overrideWithValue(
+              InMemorySettingsRepository(),
+            ),
+            reminderSchedulerProvider.overrideWithValue(
+              const InMemoryReminderScheduler(),
+            ),
+            supportServiceProvider.overrideWithValue(spySupport),
+            clockProvider.overrideWithValue(_testClock),
+          ],
+          child: const RawatRutinApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Pengaturan'));
+      await tester.pumpAndSettle();
+
+      final settingsScroll = find.byType(Scrollable).last;
+      final feedbackBtn = find.byKey(
+        const ValueKey<String>('settings_feedback_button'),
+      );
+      await tester.scrollUntilVisible(
+        feedbackBtn,
+        300,
+        scrollable: settingsScroll,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(feedbackBtn);
+      await tester.pumpAndSettle();
+      expect(spySupport.feedbackCalls.length, 1);
+      expect(
+        spySupport.feedbackCalls.single.address,
+        'hwaheedxy354@gmail.com',
+      );
+      expect(spySupport.feedbackCalls.single.languageTag, 'id');
+
+      final privacyBtn = find.byKey(
+        const ValueKey<String>('settings_privacy_button'),
+      );
+      await tester.scrollUntilVisible(
+        privacyBtn,
+        300,
+        scrollable: settingsScroll,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(privacyBtn);
+      await tester.pumpAndSettle();
+      expect(find.text('Baca Versi Lengkap (Web)'), findsOneWidget);
+
+      await tester.tap(find.text('Baca Versi Lengkap (Web)'));
+      await tester.pumpAndSettle();
+      expect(
+        spySupport.openedUrls,
+        <String>['https://scovandis.github.io/Rawat-Rutin-Privacy-policy/?lang=id'],
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 class _RecordingCancelScheduler extends InMemoryReminderScheduler {
@@ -635,5 +724,34 @@ class _FailingDeleteRepo extends InMemoryMaintenanceRepository {
         code: FailureCode.databaseDeleteItem,
       ),
     );
+  }
+}
+
+class _SpySupportService implements SupportService {
+  final List<String> openedUrls = <String>[];
+  final List<({String address, String languageTag, String subjectPrefix})>
+      feedbackCalls =
+      <({String address, String languageTag, String subjectPrefix})>[];
+
+  @override
+  Future<bool> openUrl(String url) async {
+    openedUrls.add(url);
+    return true;
+  }
+
+  @override
+  Future<bool> sendFeedbackEmail({
+    required String address,
+    required String subjectPrefix,
+    required String prompt,
+    required String deviceInfoHeader,
+    required String languageTag,
+  }) async {
+    feedbackCalls.add((
+      address: address,
+      languageTag: languageTag,
+      subjectPrefix: subjectPrefix,
+    ));
+    return true;
   }
 }
