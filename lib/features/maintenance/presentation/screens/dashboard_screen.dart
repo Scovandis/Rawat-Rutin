@@ -94,13 +94,16 @@ class DashboardScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        onPressed: onOpenAddItem,
-        tooltip: l10n.addItemTooltip,
-        backgroundColor: theme.colorScheme.primary,
-        foregroundColor: theme.colorScheme.onPrimary,
-        child: const Icon(Icons.add_rounded, size: 28),
-      ),
+      // Disembunyikan saat mode cari agar tidak melayang menutupi hasil di atas keyboard.
+      floatingActionButton: (asyncDashboard.value?.isSearchOpen ?? false)
+          ? null
+          : FloatingActionButton(
+              onPressed: onOpenAddItem,
+              tooltip: l10n.addItemTooltip,
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: theme.colorScheme.onPrimary,
+              child: const Icon(Icons.add_rounded, size: 28),
+            ),
       body: SafeArea(
         child: asyncDashboard.when(
           loading: () => const _DashboardSkeletonView(),

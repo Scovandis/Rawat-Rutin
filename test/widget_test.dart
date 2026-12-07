@@ -61,6 +61,7 @@ void main() {
       // Pastikan logo identitas resmi, judul aplikasi, dan item Pribadi muncul
       expect(find.byType(RawatLogoMark), findsOneWidget);
       expect(find.text('RawatRutin'), findsOneWidget);
+      expect(find.byType(FloatingActionButton), findsOneWidget);
       expect(find.text('Ganti Oli Motor Harian'), findsOneWidget);
       expect(find.text('Cuci AC Ruang Tamu'), findsOneWidget);
 
@@ -425,6 +426,7 @@ void main() {
       expect(field, findsOneWidget);
       // Mode cari menyembunyikan baris brand agar hasil tetap terlihat (F3).
       expect(find.text('RawatRutin'), findsNothing);
+      expect(find.byType(FloatingActionButton), findsNothing);
 
       await tester.enterText(field, 'cuci ac');
       await tester.pumpAndSettle();
@@ -435,7 +437,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Tidak Ada Barang yang Cocok'), findsOneWidget);
       expect(find.byIcon(Icons.filter_alt_off_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.add_rounded), findsOneWidget); // hanya FAB
+      expect(find.byIcon(Icons.add_rounded), findsNothing); // FAB disembunyikan saat mencari
 
       await tester.ensureVisible(find.text('Hapus Filter'));
       await tester.pumpAndSettle();
@@ -449,6 +451,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('dashboard_search_toggle')));
       await tester.pumpAndSettle();
       expect(field, findsNothing);
+      expect(find.byType(FloatingActionButton), findsOneWidget);
       expect(find.text('RawatRutin'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
