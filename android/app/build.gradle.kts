@@ -83,6 +83,42 @@ android {
     }
 }
 
+base {
+    archivesName.set("rawatrutin-${flutter.versionName}")
+}
+
+androidComponents {
+    onVariants { variant ->
+        val appVersion = flutter.versionName
+        val flavor = variant.flavorName.orEmpty().lowercase()
+        val buildTypeName = variant.buildType.orEmpty().lowercase()
+        val variantTag = if (flavor.isNotEmpty()) "$flavor-$buildTypeName" else buildTypeName
+        val copyTaskName = "copyFlutterApks${variant.name.replaceFirstChar { it.uppercase() }}"
+        val flutterApkDirProvider = layout.buildDirectory.dir("outputs/flutter-apk")
+
+        tasks.matching { it.name == copyTaskName }.configureEach {
+            doLast {
+                val flutterApkDir = flutterApkDirProvider.get().asFile
+                val suffixPrefix = if (flavor.isNotEmpty()) "-$flavor-$buildTypeName" else "-$buildTypeName"
+                outputs.files.forEach { srcApk ->
+                    if (srcApk.exists() && srcApk.extension == "apk") {
+                        val middle = srcApk.nameWithoutExtension
+                            .removePrefix("app")
+                            .removeSuffix(suffixPrefix)
+                            .trimStart('-')
+                        val targetName = if (middle.isNotEmpty()) {
+                            "rawatrutin-$appVersion-$variantTag-$middle.apk"
+                        } else {
+                            "rawatrutin-$appVersion-$variantTag.apk"
+                        }
+                        srcApk.copyTo(flutterApkDir.resolve(targetName), overwrite = true)
+                    }
+                }
+            }
+        }
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

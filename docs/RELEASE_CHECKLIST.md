@@ -27,6 +27,7 @@ Konfigurasi Gradle di `android/app/build.gradle.kts` sudah mendukung `android/ke
    flutter pub get
    flutter build appbundle --release --flavor prod --dart-define=FLAVOR=prod
    ```
+   Hasil otomatis dinamai `build/app/outputs/bundle/prodRelease/rawatrutin-<version>-prod-release.aab` (dan `build/app/outputs/flutter-apk/rawatrutin-<version>-prod-release.apk` untuk build APK).
 
 ---
 
