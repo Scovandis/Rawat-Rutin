@@ -35,7 +35,7 @@ Konfigurasi Gradle di `android/app/build.gradle.kts` sudah mendukung `android/ke
 
 | Item Play Console | Cara Pemenuhan Cepat | Sumber / Referensi |
 | :--- | :--- | :--- |
-| **Privacy Policy URL** | Aktifkan **GitHub Pages** (*Deploy from branch `main` → folder `/docs`*) agar [docs/index.html](index.html) tayang di `https://scovandis.github.io/Rawat-Rutin/` (mendukung `?lang=id` / `?lang=en`). | Biaya hosting **Rp 0** |
+| **Privacy Policy URL** | Aktifkan **GitHub Pages** (*Deploy from branch `main` → folder `/ (root)`*) di repo [`Scovandis/Rawat-Rutin-Privacy-policy`](https://github.com/Scovandis/Rawat-Rutin-Privacy-policy) agar tayang di `https://scovandis.github.io/Rawat-Rutin-Privacy-policy/` (`?lang=id` / `?lang=en`). | Biaya hosting **Rp 0** |
 | **Data Safety Form** | Pilih **"No, does not collect or share user data"** (100% offline SQLite lokal, tanpa server/SDK iklan). | Sesuai arsitektur *Offline-First* |
 | **App Icon 512x512** | Resize dari aset resmi 1024px. | [docs/brand/rawat_icon_1024.png](brand/rawat_icon_1024.png) |
 | **Feature Graphic 1024x500** | Export banner dari sumber desain. | [docs/Rawat_Brand.figcraft](Rawat_Brand.figcraft) |

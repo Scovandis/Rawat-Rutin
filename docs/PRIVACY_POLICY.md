@@ -1,7 +1,7 @@
 # Kebijakan Privasi — RawatRutin
 
 **Berlaku sejak:** 7 Desember 2026 · Aplikasi Android `com.rawat.rawat`  
-**Versi Web (GitHub Pages):** [docs/index.html](index.html) (mendukung parameter `?lang=id` & `?lang=en`)
+**Versi Web (GitHub Pages):** https://scovandis.github.io/Rawat-Rutin-Privacy-policy/ (repo khusus [Rawat-Rutin-Privacy-policy](https://github.com/Scovandis/Rawat-Rutin-Privacy-policy), mendukung `?lang=id` & `?lang=en`)
 
 **RawatRutin** adalah aplikasi pengingat perawatan barang pribadi dan rumah tangga yang bekerja **100% secara luring (*offline-first*)** di perangkat pengguna.
 
