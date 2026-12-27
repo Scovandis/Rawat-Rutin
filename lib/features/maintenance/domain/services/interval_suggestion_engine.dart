@@ -201,38 +201,38 @@ class IntervalSuggestionEngine {
     ),
   ];
 
-  /// Mengembalikan hingga [limit] saran berdasarkan kata kunci nama barang (cocok parsial huruf kecil).
+  /// Mengembalikan hingga [limit] saran berdasarkan kata kunci nama barang (batas kata utuh & prefix).
   static List<IntervalSuggestion> suggest(String query, {int limit = 3}) {
-    final normalized = query.trim().toLowerCase();
+    final normalized = query
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'\s+'), ' ');
     if (normalized.length < 2) {
       return const <IntervalSuggestion>[];
     }
 
-    final scored = <({IntervalSuggestion item, int score})>[];
+    final exactMatches = <({IntervalSuggestion item, int score})>[];
+    final prefixMatches = <({IntervalSuggestion item, int score})>[];
+
     for (final rule in rules) {
       var bestKeywordLen = 0;
       for (final kw in rule.keywords) {
-        if (normalized.contains(kw)) {
+        final pattern = RegExp('(?:^|\\s)${RegExp.escape(kw)}(?:\\s|\$)');
+        if (pattern.hasMatch(normalized)) {
           if (kw.length > bestKeywordLen) {
             bestKeywordLen = kw.length;
           }
         }
       }
       if (bestKeywordLen > 0) {
-        // Kata kunci lebih panjang & lebih spesifik (mis. "oli mobil") mendapat prioritas lebih tinggi.
-        scored.add((item: rule, score: bestKeywordLen * 10));
-      } else {
-        // Cocokkan prefix awal kata untuk mengetik cepat (mis. "akua" -> "akuarium").
-        final prefixMatch = rule.keywords.any(
-          (kw) => kw.startsWith(normalized) || normalized.split(' ').any((w) => w.length >= 3 && kw.contains(w)),
-        );
-        if (prefixMatch) {
-          scored.add((item: rule, score: normalized.length));
-        }
+        exactMatches.add((item: rule, score: bestKeywordLen * 10));
+      } else if (rule.keywords.any((kw) => kw.startsWith(normalized))) {
+        prefixMatches.add((item: rule, score: normalized.length));
       }
     }
 
-    scored.sort((a, b) => b.score.compareTo(a.score));
-    return scored.take(limit).map((e) => e.item).toList(growable: false);
+    final active = exactMatches.isNotEmpty ? exactMatches : prefixMatches;
+    active.sort((a, b) => b.score.compareTo(a.score));
+    return active.take(limit).map((e) => e.item).toList(growable: false);
   }
 }

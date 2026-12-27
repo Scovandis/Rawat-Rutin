@@ -514,10 +514,15 @@ void main() {
         expect(roSuggestions.first.intervalValue, 1000);
         expect(roSuggestions.first.unitCode, 'liter');
 
-        final pumpSuggestions = IntervalSuggestionEngine.suggest('Pompa Air Jet');
-        expect(pumpSuggestions, isNotEmpty);
+        final pumpSuggestions = IntervalSuggestionEngine.suggest('Pompa air');
+        expect(pumpSuggestions.length, 1);
         expect(pumpSuggestions.first.id, 'sug_water_pump');
         expect(pumpSuggestions.first.intervalValue, 180);
+
+        expect(
+          IntervalSuggestionEngine.suggest('Kaca Jendela').map((e) => e.id),
+          isNot(contains('sug_ac')),
+        );
 
         final carOil = IntervalSuggestionEngine.suggest('Oli Mobil Avanza');
         expect(carOil.first.id, 'sug_car_oil');
