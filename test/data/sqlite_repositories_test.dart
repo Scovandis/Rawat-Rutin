@@ -917,4 +917,259 @@ void main() {
       },
     );
   });
+
+  group('SQLite Schema Migration (onUpgrade v1 -> v3 & v2 -> v3 lanjutan)', () {
+    void createV1SchemaAndSeed(void Function(String sql) execute) {
+      execute('''
+        CREATE TABLE maintenance_items (
+          id TEXT PRIMARY KEY NOT NULL,
+          name TEXT NOT NULL,
+          category TEXT NOT NULL,
+          scope TEXT NOT NULL,
+          assignee_name TEXT,
+          trigger_type TEXT NOT NULL,
+          interval_value INTEGER NOT NULL,
+          unit_label TEXT NOT NULL,
+          last_completed_at_ms INTEGER NOT NULL,
+          last_completed_meter INTEGER NOT NULL DEFAULT 0,
+          current_meter INTEGER NOT NULL DEFAULT 0,
+          tech_spec_note TEXT NOT NULL DEFAULT '',
+          spare_part_name TEXT,
+          snoozed_until_ms INTEGER
+        )
+      ''');
+      execute('''
+        CREATE TABLE maintenance_logs (
+          id TEXT PRIMARY KEY NOT NULL,
+          item_id TEXT NOT NULL,
+          completed_at_ms INTEGER NOT NULL,
+          meter_reading INTEGER,
+          note TEXT NOT NULL DEFAULT '',
+          previous_last_completed_at_ms INTEGER NOT NULL,
+          previous_last_completed_meter INTEGER NOT NULL DEFAULT 0,
+          FOREIGN KEY (item_id) REFERENCES maintenance_items(id) ON DELETE CASCADE
+        )
+      ''');
+      execute('''
+        CREATE TABLE shopping_checks (
+          item_id TEXT PRIMARY KEY NOT NULL,
+          is_purchased INTEGER NOT NULL DEFAULT 0
+        )
+      ''');
+      execute('''
+        INSERT INTO maintenance_items (
+          id, name, category, scope, assignee_name, trigger_type,
+          interval_value, unit_label, last_completed_at_ms,
+          last_completed_meter, current_meter, tech_spec_note,
+          spare_part_name, snoozed_until_ms
+        ) VALUES (
+          'legacy_v1_ac', 'Cuci AC Lama', 'homeElectronics', 'personal',
+          NULL, 'time', 90, 'hari', 1790000000000, 0, 0,
+          'AC 1 PK', 'Filter AC', NULL
+        )
+      ''');
+      execute('''
+        INSERT INTO maintenance_logs (
+          id, item_id, completed_at_ms, meter_reading, note,
+          previous_last_completed_at_ms, previous_last_completed_meter
+        ) VALUES (
+          'legacy_v1_log', 'legacy_v1_ac', 1790000000000, NULL,
+          'Servis versi 1', 1782000000000, 0
+        )
+      ''');
+      execute('''
+        INSERT INTO shopping_checks (item_id, is_purchased)
+        VALUES ('legacy_v1_ac', 1)
+      ''');
+    }
+
+    test(
+      'Migrasi DB v1 -> v3 membuat app_settings, assets, & kolom baru tanpa menghilangkan data lama',
+      () async {
+        final db = AppDatabase(
+          NativeDatabase.memory(
+            setup: (rawDb) {
+              createV1SchemaAndSeed(rawDb.execute);
+              rawDb.execute('PRAGMA user_version = 1');
+            },
+          ),
+          false,
+        );
+        addTearDown(db.close);
+
+        final maintRepo = MaintenanceRepositoryImpl(
+          MaintenanceLocalDataSource(db),
+        );
+        final assetRepo = AssetRepositoryImpl(AssetLocalDataSource(db));
+        final settingsRepo = SettingsRepositoryImpl(db);
+        final shoppingRepo = ShoppingRepositoryImpl(db);
+
+        final versionRows = await db.customSelect('PRAGMA user_version').get();
+        expect(versionRows.single.read<int>('user_version'), 3);
+
+        final itemRes = await maintRepo.getItemById('legacy_v1_ac');
+        expect(itemRes.isSuccess, isTrue);
+        final item = (itemRes as Success<MaintenanceItem>).data;
+        expect(item.name, 'Cuci AC Lama');
+        expect(item.assetId, isNull);
+
+        final logsRes = await maintRepo.getLogsForItem('legacy_v1_ac');
+        expect(logsRes.isSuccess, isTrue);
+        final oldLog = (logsRes as Success<List<MaintenanceLog>>).data.single;
+        expect(oldLog.note, 'Servis versi 1');
+        expect(oldLog.costAmount, isNull);
+        expect(oldLog.wasSnoozed, isFalse);
+
+        final purchased =
+            (await shoppingRepo.getPurchasedItemIds() as Success<Set<String>>)
+                .data;
+        expect(purchased, equals(<String>{'legacy_v1_ac'}));
+
+        await settingsRepo.saveLocaleCode('id');
+        expect(await settingsRepo.getSavedLocaleCode(), 'id');
+
+        const newAsset = AssetIdentity(
+          id: 'asset_ac_1',
+          name: 'AC Kamar Utama',
+          category: MaintenanceCategory.homeElectronics,
+          brandModel: 'Daikin 1 PK',
+        );
+        expect((await assetRepo.saveAsset(newAsset)).isSuccess, isTrue);
+
+        final completeRes = await maintRepo.completeToday(
+          itemId: 'legacy_v1_ac',
+          completedAt: DateTime(2026, 12, 20),
+          note: 'Pasca migrasi v3',
+          costAmount: 85000,
+        );
+        expect(completeRes.isSuccess, isTrue);
+        final (_, newLog) =
+            (completeRes as Success<(MaintenanceItem, MaintenanceLog)>).data;
+        expect(newLog.costAmount, 85000);
+      },
+    );
+
+    test(
+      'Migrasi DB v2 -> v3 menjaga app_settings & riwayat v2 serta mendukung kolom aset/biaya v3',
+      () async {
+        final db = AppDatabase(
+          NativeDatabase.memory(
+            setup: (rawDb) {
+              createV1SchemaAndSeed(rawDb.execute);
+              rawDb.execute('''
+                CREATE TABLE app_settings (
+                  key TEXT PRIMARY KEY NOT NULL,
+                  value TEXT
+                )
+              ''');
+              rawDb.execute('''
+                INSERT INTO app_settings (key, value)
+                VALUES ('app_locale', 'en')
+              ''');
+              rawDb.execute('PRAGMA user_version = 2');
+            },
+          ),
+          false,
+        );
+        addTearDown(db.close);
+
+        final maintRepo = MaintenanceRepositoryImpl(
+          MaintenanceLocalDataSource(db),
+        );
+        final assetRepo = AssetRepositoryImpl(AssetLocalDataSource(db));
+        final settingsRepo = SettingsRepositoryImpl(db);
+
+        final versionRows = await db.customSelect('PRAGMA user_version').get();
+        expect(versionRows.single.read<int>('user_version'), 3);
+        expect(await settingsRepo.getSavedLocaleCode(), 'en');
+
+        final oldItem =
+            (await maintRepo.getItemById('legacy_v1_ac')
+                    as Success<MaintenanceItem>)
+                .data;
+        expect(oldItem.sparePartName, 'Filter AC');
+
+        const linkedAsset = AssetIdentity(
+          id: 'asset_ac_v2',
+          name: 'AC Ruang Tamu',
+          category: MaintenanceCategory.homeElectronics,
+        );
+        expect((await assetRepo.saveAsset(linkedAsset)).isSuccess, isTrue);
+        expect(
+          (await maintRepo.saveItem(
+            oldItem.copyWith(assetId: linkedAsset.id),
+          ))
+              .isSuccess,
+          isTrue,
+        );
+
+        final updatedItem =
+            (await maintRepo.getItemById('legacy_v1_ac')
+                    as Success<MaintenanceItem>)
+                .data;
+        expect(updatedItem.assetId, 'asset_ac_v2');
+      },
+    );
+
+    test(
+      'Migrasi DB v2 -> v3 bersifat idempoten saat tabel assets / kolom asset_id sudah ada',
+      () async {
+        final db = AppDatabase(
+          NativeDatabase.memory(
+            setup: (rawDb) {
+              createV1SchemaAndSeed(rawDb.execute);
+              rawDb.execute('''
+                CREATE TABLE app_settings (
+                  key TEXT PRIMARY KEY NOT NULL,
+                  value TEXT
+                )
+              ''');
+              rawDb.execute('''
+                CREATE TABLE assets (
+                  id TEXT PRIMARY KEY NOT NULL,
+                  name TEXT NOT NULL,
+                  category TEXT NOT NULL,
+                  brand_model TEXT NOT NULL DEFAULT '',
+                  storage_location TEXT NOT NULL DEFAULT '',
+                  photo_path TEXT,
+                  custom_specs_json TEXT NOT NULL DEFAULT '[]',
+                  purchase_date_ms INTEGER,
+                  purchase_price INTEGER,
+                  vendor_name TEXT NOT NULL DEFAULT '',
+                  serial_number TEXT NOT NULL DEFAULT '',
+                  warranty_expires_at_ms INTEGER,
+                  receipt_photo_path TEXT
+                )
+              ''');
+              rawDb.execute(
+                'ALTER TABLE maintenance_items ADD COLUMN asset_id TEXT',
+              );
+              rawDb.execute('PRAGMA user_version = 2');
+            },
+          ),
+          false,
+        );
+        addTearDown(db.close);
+
+        final maintRepo = MaintenanceRepositoryImpl(
+          MaintenanceLocalDataSource(db),
+        );
+        await maintRepo.snoozeItem(
+          itemId: 'legacy_v1_ac',
+          snoozedUntil: DateTime(2026, 12, 25),
+        );
+        final completeRes = await maintRepo.completeToday(
+          itemId: 'legacy_v1_ac',
+          completedAt: DateTime(2026, 12, 22),
+          costAmount: 120000,
+        );
+        expect(completeRes.isSuccess, isTrue);
+        final (_, log) =
+            (completeRes as Success<(MaintenanceItem, MaintenanceLog)>).data;
+        expect(log.costAmount, 120000);
+        expect(log.dueAtCompletion, DateTime(2026, 12, 25));
+        expect(log.wasSnoozed, isTrue);
+      },
+    );
+  });
 }
