@@ -341,5 +341,15 @@
     "placeholders": {
       "days": { "type": "int" }
     }
-  }
+  },
+
+  "scanReceiptButton": "Scan Receipt (OCR)",
+  "scanReceiptTitle": "Scan Service / Purchase Receipt",
+  "scanReceiptDesc": "Capture or pick a receipt photo to extract total cost, date, and line summary offline on-device.",
+  "scanReceiptPasteOption": "Paste Receipt Text Manually",
+  "scanReceiptNoTextToast": "No readable text found in the receipt image.",
+  "scanReceiptPasteTitle": "Extract Receipt Details",
+  "scanReceiptPasteHintDesc": "Paste or type receipt text to auto-fill cost & summary:",
+  "scanReceiptPasteFieldHint": "AUTO SERVICE SHOP\n25/11/2026\nEngine Oil + Filter\nTOTAL Rp 275.000",
+  "scanReceiptExtractButton": "Extract Details"
 }

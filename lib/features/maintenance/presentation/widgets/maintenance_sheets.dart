@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/rawat_formatters.dart';
 import 'package:rawat/core/constants/spacing_tokens.dart';
@@ -7,6 +8,7 @@ import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/theme/app_theme.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
+import 'package:rawat/features/maintenance/presentation/widgets/receipt_scan_sheet.dart';
 
 typedef LogNoteInput = ({String note, int? costAmount});
 
@@ -189,7 +191,7 @@ Future<LogNoteInput?> showLogNoteSheet(
   );
 }
 
-class _LogNoteSheetBody extends StatefulWidget {
+class _LogNoteSheetBody extends ConsumerStatefulWidget {
   const _LogNoteSheetBody({
     required this.itemName,
     required this.initialNote,
@@ -201,10 +203,10 @@ class _LogNoteSheetBody extends StatefulWidget {
   final int? initialCostAmount;
 
   @override
-  State<_LogNoteSheetBody> createState() => _LogNoteSheetBodyState();
+  ConsumerState<_LogNoteSheetBody> createState() => _LogNoteSheetBodyState();
 }
 
-class _LogNoteSheetBodyState extends State<_LogNoteSheetBody> {
+class _LogNoteSheetBodyState extends ConsumerState<_LogNoteSheetBody> {
   late final TextEditingController _controller;
   late final TextEditingController _costController;
 
@@ -224,6 +226,24 @@ class _LogNoteSheetBodyState extends State<_LogNoteSheetBody> {
     _controller.dispose();
     _costController.dispose();
     super.dispose();
+  }
+
+  Future<void> _scanReceipt() async {
+    final parsed = await showReceiptScanFlow(context, ref);
+    if (parsed == null || !mounted) {
+      return;
+    }
+    setState(() {
+      if (parsed.totalAmount != null) {
+        _costController.text = '${parsed.totalAmount}';
+      }
+      if (parsed.summaryNote.isNotEmpty) {
+        final existing = _controller.text.trim();
+        _controller.text = existing.isEmpty
+            ? parsed.summaryNote
+            : '$existing\n${parsed.summaryNote}';
+      }
+    });
   }
 
   @override
@@ -278,6 +298,13 @@ class _LogNoteSheetBodyState extends State<_LogNoteSheetBody> {
                 hintText: l10n.serviceCostHint,
                 prefixText: 'Rp ',
               ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            OutlinedButton.icon(
+              key: const ValueKey<String>('log_scan_receipt_button'),
+              onPressed: _scanReceipt,
+              icon: const Icon(Icons.document_scanner_outlined, size: 18),
+              label: Text(l10n.scanReceiptButton),
             ),
             const SizedBox(height: AppSpacing.md),
             FilledButton.icon(
@@ -368,14 +395,16 @@ Widget updateMeterSheetPreview() {
   wrapper: rawatPreviewHost,
 )
 Widget logNoteSheetPreview() {
-  return const Align(
-    alignment: Alignment.bottomCenter,
-    child: Material(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
-      clipBehavior: Clip.antiAlias,
-      child: _LogNoteSheetBody(
-        itemName: 'Cuci AC Ruang Tamu',
-        initialNote: 'Cek tekanan freon & bersihkan filter',
+  return const ProviderScope(
+    child: Align(
+      alignment: Alignment.bottomCenter,
+      child: Material(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+        clipBehavior: Clip.antiAlias,
+        child: _LogNoteSheetBody(
+          itemName: 'Cuci AC Ruang Tamu',
+          initialNote: 'Cek tekanan freon & bersihkan filter',
+        ),
       ),
     ),
   );

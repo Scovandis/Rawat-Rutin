@@ -1987,6 +1987,60 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{days} hari lagi'**
   String widgetTaskDaysLeft(int days);
+
+  /// No description provided for @scanReceiptButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Scan Struk (OCR)'**
+  String get scanReceiptButton;
+
+  /// No description provided for @scanReceiptTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Scan Struk Servis / Pembelian'**
+  String get scanReceiptTitle;
+
+  /// No description provided for @scanReceiptDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto atau pilih gambar struk untuk mengekstrak tanggal, nominal total, dan catatan secara offline on-device.'**
+  String get scanReceiptDesc;
+
+  /// No description provided for @scanReceiptPasteOption.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempel Teks Struk Manual'**
+  String get scanReceiptPasteOption;
+
+  /// No description provided for @scanReceiptNoTextToast.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada teks terbaca pada gambar struk.'**
+  String get scanReceiptNoTextToast;
+
+  /// No description provided for @scanReceiptPasteTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekstrak Data Struk'**
+  String get scanReceiptPasteTitle;
+
+  /// No description provided for @scanReceiptPasteHintDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempel atau ketik isi nota/struk untuk otomatis mengisi biaya & ringkasan:'**
+  String get scanReceiptPasteHintDesc;
+
+  /// No description provided for @scanReceiptPasteFieldHint.
+  ///
+  /// In id, this message translates to:
+  /// **'BENGKEL MAJU JAYA\n25/11/2026\nGanti Oli + Filter\nTOTAL Rp 275.000'**
+  String get scanReceiptPasteFieldHint;
+
+  /// No description provided for @scanReceiptExtractButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekstrak Nominal'**
+  String get scanReceiptExtractButton;
 }
 
 class _AppLocalizationsDelegate

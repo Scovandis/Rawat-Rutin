@@ -599,5 +599,15 @@
     "placeholders": {
       "days": { "type": "int" }
     }
-  }
+  },
+
+  "scanReceiptButton": "Scan Struk (OCR)",
+  "scanReceiptTitle": "Scan Struk Servis / Pembelian",
+  "scanReceiptDesc": "Foto atau pilih gambar struk untuk mengekstrak tanggal, nominal total, dan catatan secara offline on-device.",
+  "scanReceiptPasteOption": "Tempel Teks Struk Manual",
+  "scanReceiptNoTextToast": "Tidak ada teks terbaca pada gambar struk.",
+  "scanReceiptPasteTitle": "Ekstrak Data Struk",
+  "scanReceiptPasteHintDesc": "Tempel atau ketik isi nota/struk untuk otomatis mengisi biaya & ringkasan:",
+  "scanReceiptPasteFieldHint": "BENGKEL MAJU JAYA\n25/11/2026\nGanti Oli + Filter\nTOTAL Rp 275.000",
+  "scanReceiptExtractButton": "Ekstrak Nominal"
 }

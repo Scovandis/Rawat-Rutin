@@ -4,6 +4,7 @@ import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/services/file_transfer_service.dart';
 import 'package:rawat/core/services/media_service.dart';
+import 'package:rawat/core/services/receipt_ocr_service.dart';
 import 'package:rawat/core/services/support_service.dart';
 import 'package:rawat/core/services/widget_sync_service.dart';
 import 'package:rawat/features/maintenance/data/datasources/template_pack_datasource.dart';
@@ -68,6 +69,10 @@ final mediaServiceProvider = Provider<MediaService>((ref) {
 
 final widgetSyncServiceProvider = Provider<WidgetSyncService>((ref) {
   return const NoopWidgetSyncService();
+});
+
+final receiptOcrServiceProvider = Provider<ReceiptOcrService>((ref) {
+  return const NoopReceiptOcrService();
 });
 
 final initialAppLocaleProvider = Provider<Locale?>((ref) => null);

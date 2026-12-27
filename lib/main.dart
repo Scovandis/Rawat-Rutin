@@ -12,6 +12,7 @@ import 'package:rawat/core/router/app_router.dart';
 import 'package:rawat/core/services/file_transfer_service.dart';
 import 'package:rawat/core/services/media_service.dart';
 import 'package:rawat/core/services/notification_service.dart';
+import 'package:rawat/core/services/receipt_ocr_service.dart';
 import 'package:rawat/core/services/support_service.dart';
 import 'package:rawat/core/services/widget_sync_service.dart';
 import 'package:rawat/core/theme/app_theme.dart';
@@ -89,6 +90,9 @@ Future<void> main() async {
         mediaServiceProvider.overrideWithValue(PlatformMediaService()),
         widgetSyncServiceProvider.overrideWithValue(
           const MethodChannelWidgetSyncService(),
+        ),
+        receiptOcrServiceProvider.overrideWithValue(
+          const MlKitReceiptOcrService(),
         ),
       ],
       child: const RawatRutinApp(),

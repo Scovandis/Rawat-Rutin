@@ -1109,4 +1109,35 @@ class AppLocalizationsId extends AppLocalizations {
   String widgetTaskDaysLeft(int days) {
     return '$days hari lagi';
   }
+
+  @override
+  String get scanReceiptButton => 'Scan Struk (OCR)';
+
+  @override
+  String get scanReceiptTitle => 'Scan Struk Servis / Pembelian';
+
+  @override
+  String get scanReceiptDesc =>
+      'Foto atau pilih gambar struk untuk mengekstrak tanggal, nominal total, dan catatan secara offline on-device.';
+
+  @override
+  String get scanReceiptPasteOption => 'Tempel Teks Struk Manual';
+
+  @override
+  String get scanReceiptNoTextToast =>
+      'Tidak ada teks terbaca pada gambar struk.';
+
+  @override
+  String get scanReceiptPasteTitle => 'Ekstrak Data Struk';
+
+  @override
+  String get scanReceiptPasteHintDesc =>
+      'Tempel atau ketik isi nota/struk untuk otomatis mengisi biaya & ringkasan:';
+
+  @override
+  String get scanReceiptPasteFieldHint =>
+      'BENGKEL MAJU JAYA\n25/11/2026\nGanti Oli + Filter\nTOTAL Rp 275.000';
+
+  @override
+  String get scanReceiptExtractButton => 'Ekstrak Nominal';
 }

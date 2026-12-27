@@ -8,6 +8,7 @@ import 'package:rawat/core/services/media_service.dart';
 import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/presentation/providers/asset_providers.dart';
+import 'package:rawat/features/maintenance/presentation/widgets/receipt_scan_sheet.dart';
 import 'package:uuid/uuid.dart';
 
 class AssetFormScreen extends ConsumerStatefulWidget {
@@ -131,6 +132,32 @@ class _AssetFormScreenState extends ConsumerState<AssetFormScreen> {
         }
       });
     }
+  }
+
+  Future<void> _scanReceipt() async {
+    final parsed = await showReceiptScanFlow(
+      context,
+      ref,
+      onPhotoSaved: (relPath) {
+        if (mounted) {
+          setState(() => _receiptPhotoPath = relPath);
+        }
+      },
+    );
+    if (parsed == null || !mounted) {
+      return;
+    }
+    setState(() {
+      if (parsed.totalAmount != null) {
+        _priceCtrl.text = '${parsed.totalAmount}';
+      }
+      if (parsed.merchantName != null && _vendorCtrl.text.trim().isEmpty) {
+        _vendorCtrl.text = parsed.merchantName!;
+      }
+      if (parsed.receiptDate != null) {
+        _purchaseDate = parsed.receiptDate;
+      }
+    });
   }
 
   Future<void> _submit() async {
@@ -473,6 +500,17 @@ class _AssetFormScreenState extends ConsumerState<AssetFormScreen> {
                                         size: 16,
                                       ),
                                       label: Text(l10n.assetReceiptPhotoLabel),
+                                    ),
+                                    OutlinedButton.icon(
+                                      key: const ValueKey<String>(
+                                        'asset_scan_receipt_button',
+                                      ),
+                                      onPressed: _scanReceipt,
+                                      icon: const Icon(
+                                        Icons.document_scanner_outlined,
+                                        size: 16,
+                                      ),
+                                      label: Text(l10n.scanReceiptButton),
                                     ),
                                   ],
                                 ),

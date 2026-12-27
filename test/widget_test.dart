@@ -1344,6 +1344,77 @@ void main() {
       expect(updatedAc.lastCompletedAt, _testClock());
     },
   );
+
+  testWidgets(
+    'Scan Struk mengekstrak nominal biaya & catatan di LogNoteSheet bebas overflow 320dp + 1.5x',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+      });
+
+      final repo = InMemoryMaintenanceRepository();
+      await tester.pumpWidget(
+        _buildTestApp(
+          repo: repo,
+          initialLocale: const Locale('id'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Buka Detail AC -> tap Catat + Catatan -> tap Scan Struk (OCR)
+      final acCard = find.text('Cuci AC Ruang Tamu');
+      await tester.scrollUntilVisible(
+        acCard,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(acCard);
+      await tester.pumpAndSettle();
+
+      final logWithNoteBtn = find.byIcon(Icons.check_circle_outline_rounded);
+      await tester.tap(logWithNoteBtn);
+      await tester.pumpAndSettle();
+
+      final scanBtn = find.byKey(
+        const ValueKey<String>('log_scan_receipt_button'),
+      );
+      await tester.ensureVisible(scanBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(scanBtn);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('receipt_paste_field')),
+        'BENGKEL DINGIN\nCuci AC Inverter\nTOTAL Rp 275.000',
+      );
+      await tester.tap(
+        find.byKey(const ValueKey<String>('receipt_parse_confirm_button')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('275000'), findsOneWidget);
+
+      final saveNoteBtn = find.text('Simpan Catatan');
+      await tester.ensureVisible(saveNoteBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(saveNoteBtn);
+      await tester.pumpAndSettle();
+
+      final logs =
+          (await repo.getLogsForItem('seed_cuci_ac')
+                  as Success<List<MaintenanceLog>>)
+              .data;
+      expect(logs.first.costAmount, 275000);
+      expect(logs.first.note, contains('BENGKEL DINGIN'));
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 class _SpyWidgetSyncService implements WidgetSyncService {

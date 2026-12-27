@@ -16,6 +16,7 @@ import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dar
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
 import 'package:rawat/features/maintenance/domain/services/interval_suggestion_engine.dart';
+import 'package:rawat/features/maintenance/domain/services/receipt_parser.dart';
 import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
 import 'package:rawat/features/maintenance/presentation/providers/asset_providers.dart';
 
@@ -573,6 +574,38 @@ void main() {
         final parsed = jsonDecode(snapshot.toJsonString()) as Map<String, dynamic>;
         expect(parsed['dueTodayCount'], 2);
         expect((parsed['tasks'] as List<dynamic>).length, 3);
+      },
+    );
+
+    test(
+      'ReceiptParser mengekstrak nominal total, tanggal, nama toko, dan catatan serta mengabaikan nomor HP',
+      () {
+        const sampleReceipt = '''
+BENGKEL MAJU JAYA
+Telp: 081234567890
+Tanggal: 25 Nov 2026
+Oli Mesin SAE 10W-40   Rp 185.000
+Jasa Ganti Oli         Rp 50.000
+GRAND TOTAL            Rp 235.000,00
+Kembali                Rp 15.000
+Terima kasih
+''';
+
+        final parsed = ReceiptParser.parse(sampleReceipt);
+        expect(parsed.merchantName, 'BENGKEL MAJU JAYA');
+        expect(parsed.totalAmount, 235000);
+        expect(parsed.receiptDate, DateTime(2026, 11, 25));
+        expect(parsed.summaryNote, contains('Oli Mesin'));
+        expect(parsed.summaryNote, isNot(contains('Terima kasih')));
+
+        const fallbackReceipt = '''
+TOKO SPAREPART SEJAHTERA
+14/02/2027
+Cartridge Filter RO 10 inch Rp 120.000
+''';
+        final fallback = ReceiptParser.parse(fallbackReceipt);
+        expect(fallback.totalAmount, 120000);
+        expect(fallback.receiptDate, DateTime(2027, 2, 14));
       },
     );
   });

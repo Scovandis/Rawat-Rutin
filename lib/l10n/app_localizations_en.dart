@@ -1132,4 +1132,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String widgetTaskDaysLeft(int days) {
     return '${days}d left';
   }
+
+  @override
+  String get scanReceiptButton => 'Scan Receipt (OCR)';
+
+  @override
+  String get scanReceiptTitle => 'Scan Service / Purchase Receipt';
+
+  @override
+  String get scanReceiptDesc =>
+      'Capture or pick a receipt photo to extract total cost, date, and line summary offline on-device.';
+
+  @override
+  String get scanReceiptPasteOption => 'Paste Receipt Text Manually';
+
+  @override
+  String get scanReceiptNoTextToast =>
+      'No readable text found in the receipt image.';
+
+  @override
+  String get scanReceiptPasteTitle => 'Extract Receipt Details';
+
+  @override
+  String get scanReceiptPasteHintDesc =>
+      'Paste or type receipt text to auto-fill cost & summary:';
+
+  @override
+  String get scanReceiptPasteFieldHint =>
+      'AUTO SERVICE SHOP\n25/11/2026\nEngine Oil + Filter\nTOTAL Rp 275.000';
+
+  @override
+  String get scanReceiptExtractButton => 'Extract Details';
 }
