@@ -759,6 +759,16 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           maintenanceRepositoryProvider.overrideWithValue(repo),
+          assetRepositoryProvider.overrideWithValue(
+            InMemoryAssetRepository(<AssetIdentity>[
+              AssetIdentity(
+                id: 'warranty_asset_1',
+                name: 'AC Daikin',
+                category: MaintenanceCategory.homeElectronics,
+                warrantyExpiresAt: DateTime(2027, 8, 1),
+              ),
+            ]),
+          ),
           settingsRepositoryProvider.overrideWithValue(
             InMemorySettingsRepository(),
           ),
@@ -796,6 +806,13 @@ void main() {
       await Future.wait<void>([f1, f2]);
 
       expect(scheduler.reconciledLangs, <String?>['en', 'id']);
+      expect(
+        scheduler.reconciledAssetBatches,
+        <List<String>>[
+          <String>['warranty_asset_1'],
+          <String>['warranty_asset_1'],
+        ],
+      );
     },
   );
 
@@ -1473,6 +1490,7 @@ class _DelayedConcurrencyRepo extends InMemoryMaintenanceRepository {
 class _RecordingLocaleScheduler extends InMemoryReminderScheduler {
   String? _currentLang;
   final List<String?> reconciledLangs = <String?>[];
+  final List<List<String>> reconciledAssetBatches = <List<String>>[];
 
   @override
   void setPreferredLanguageCode(String? languageCode) {
@@ -1486,8 +1504,10 @@ class _RecordingLocaleScheduler extends InMemoryReminderScheduler {
     List<AssetIdentity> assets = const <AssetIdentity>[],
   }) async {
     final langAtStart = _currentLang;
+    final assetIds = assets.map((a) => a.id).toList(growable: false);
     await Future<void>.delayed(Duration.zero);
     reconciledLangs.add(langAtStart);
+    reconciledAssetBatches.add(assetIds);
   }
 }
 

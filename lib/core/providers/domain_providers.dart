@@ -8,6 +8,7 @@ import 'package:rawat/core/services/receipt_ocr_service.dart';
 import 'package:rawat/core/services/support_service.dart';
 import 'package:rawat/core/services/widget_sync_service.dart';
 import 'package:rawat/features/maintenance/data/datasources/template_pack_datasource.dart';
+import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/repositories/asset_repository.dart';
 import 'package:rawat/features/maintenance/domain/repositories/maintenance_repository.dart';
@@ -111,13 +112,21 @@ class AppLocaleNotifier extends Notifier<Locale?> {
     final settingsRepo = ref.read(settingsRepositoryProvider);
     final scheduler = ref.read(reminderSchedulerProvider);
     final maintRepo = ref.read(maintenanceRepositoryProvider);
+    final assetRepo = ref.read(assetRepositoryProvider);
 
     final next = _localeSyncQueue.catchError((Object _) {}).then((_) async {
       await settingsRepo.saveLocaleCode(langCode);
       scheduler.setPreferredLanguageCode(langCode);
-      final result = await maintRepo.getAllItems();
-      if (result case Success<List<MaintenanceItem>>(:final data)) {
-        await scheduler.reconcileAll(data);
+      final (itemsRes, assetsRes) = await (
+        maintRepo.getAllItems(),
+        assetRepo.getAllAssets(),
+      ).wait;
+      if (itemsRes case Success<List<MaintenanceItem>>(:final data)) {
+        final assets = switch (assetsRes) {
+          Success<List<AssetIdentity>>(data: final list) => list,
+          _ => const <AssetIdentity>[],
+        };
+        await scheduler.reconcileAll(data, assets: assets);
       }
     });
     _localeSyncQueue = next;
