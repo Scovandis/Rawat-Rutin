@@ -15,10 +15,12 @@ import 'package:rawat/features/maintenance/presentation/screens/item_detail_scre
 import 'package:rawat/features/maintenance/presentation/screens/template_pack_screen.dart';
 import 'package:rawat/features/settings/presentation/screens/backup_screen.dart';
 import 'package:rawat/features/shopping/presentation/screens/shopping_screen.dart';
+import 'package:rawat/features/statistics/presentation/screens/statistics_screen.dart';
 
 abstract final class AppRoutes {
   static const String dashboard = 'dashboard';
   static const String shopping = 'shopping';
+  static const String statistics = 'statistics';
   static const String backup = 'backup';
   static const String addItem = 'add-item';
   static const String templatePacks = 'template-packs';
@@ -70,6 +72,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     pathParameters: <String, String>{'id': id},
                   ),
                 ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/statistik',
+                name: AppRoutes.statistics,
+                builder: (context, state) => const StatisticsScreen(),
               ),
             ],
           ),
@@ -264,6 +275,11 @@ class _MainNavigationShell extends ConsumerWidget {
               child: const Icon(Icons.shopping_cart_rounded),
             ),
             label: l10n.navShopping,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.bar_chart_outlined),
+            selectedIcon: const Icon(Icons.bar_chart_rounded),
+            label: l10n.navStats,
           ),
           NavigationDestination(
             icon: const Icon(Icons.settings_outlined),

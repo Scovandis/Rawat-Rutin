@@ -538,5 +538,39 @@
     }
   },
   "assetLinkedFieldLabel": "Kartu Aset Terkait (Opsional)",
-  "assetLinkedNone": "Tanpa Kartu Aset"
+  "assetLinkedNone": "Tanpa Kartu Aset",
+
+  "navStats": "Statistik",
+  "serviceCostLabel": "Biaya Servis (Rp, Opsional)",
+  "serviceCostHint": "Misal 150000",
+  "statsTitle": "Statistik Perawatan",
+  "statsSubtitle": "Ringkasan biaya, kepatuhan jadwal, dan estimasi bulan depan",
+  "statsMonthlyExpense": "Biaya Bulan Ini",
+  "statsYearlyExpense": "Biaya Tahun Ini",
+  "statsCompletedVsPending": "Selesai vs Tertunda",
+  "statsCompletedPendingSummary": "{done} selesai • {pending} perlu rawat",
+  "@statsCompletedPendingSummary": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "pending": { "type": "int" }
+    }
+  },
+  "statsComplianceTitle": "Rasio Kepatuhan Jadwal",
+  "statsComplianceEmpty": "Belum ada riwayat penyelesaian servis untuk menghitung rasio kepatuhan.",
+  "statsComplianceBreakdown": "{onTime} tepat waktu • {delayed} ditunda/terlambat",
+  "@statsComplianceBreakdown": {
+    "placeholders": {
+      "onTime": { "type": "int" },
+      "delayed": { "type": "int" }
+    }
+  },
+  "statsRankingTitle": "Pengeluaran per Aset / Barang",
+  "statsRankingEmpty": "Catat biaya servis pada riwayat agar grafik ranking pengeluaran tahun ini muncul.",
+  "statsForecastTitle": "Perkiraan Biaya 30 Hari ke Depan",
+  "statsForecastHint": "Berdasarkan rata-rata riwayat biaya dari {count} tugas yang jatuh tempo dalam 30 hari ke depan.",
+  "@statsForecastHint": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
 }

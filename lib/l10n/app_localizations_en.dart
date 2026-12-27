@@ -1024,4 +1024,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assetLinkedNone => 'No Linked Asset';
+
+  @override
+  String get navStats => 'Stats';
+
+  @override
+  String get serviceCostLabel => 'Service Cost (Rp, Optional)';
+
+  @override
+  String get serviceCostHint => 'e.g. 150000';
+
+  @override
+  String get statsTitle => 'Maintenance Statistics';
+
+  @override
+  String get statsSubtitle =>
+      'Cost summary, schedule compliance, and 30-day forecast';
+
+  @override
+  String get statsMonthlyExpense => 'This Month';
+
+  @override
+  String get statsYearlyExpense => 'This Year';
+
+  @override
+  String get statsCompletedVsPending => 'Done vs Due';
+
+  @override
+  String statsCompletedPendingSummary(int done, int pending) {
+    return '$done done • $pending due';
+  }
+
+  @override
+  String get statsComplianceTitle => 'Schedule Compliance Ratio';
+
+  @override
+  String get statsComplianceEmpty =>
+      'No completed service logs yet to compute schedule compliance.';
+
+  @override
+  String statsComplianceBreakdown(int onTime, int delayed) {
+    return '$onTime on time • $delayed snoozed/late';
+  }
+
+  @override
+  String get statsRankingTitle => 'Spending by Asset / Item';
+
+  @override
+  String get statsRankingEmpty =>
+      'Add service costs in your logs to see this year\'s expense ranking.';
+
+  @override
+  String get statsForecastTitle => 'Estimated Cost (Next 30 Days)';
+
+  @override
+  String statsForecastHint(int count) {
+    return 'Estimated from historical average costs across $count upcoming or due tasks in the next 30 days.';
+  }
 }

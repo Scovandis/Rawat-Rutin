@@ -64,17 +64,20 @@ class DashboardScreen extends ConsumerWidget {
     WidgetRef ref,
     RecentCompletionToast recent,
   ) async {
-    final note = await showLogNoteSheet(
+    final input = await showLogNoteSheet(
       context,
       itemName: recent.itemName,
       initialNote: recent.log.note,
+      initialCostAmount: recent.log.costAmount,
     );
-    if (note == null || !context.mounted) {
+    if (input == null || !context.mounted) {
       return;
     }
-    await ref
-        .read(dashboardNotifierProvider.notifier)
-        .saveLogNote(logId: recent.log.id, note: note);
+    await ref.read(dashboardNotifierProvider.notifier).saveLogNote(
+          logId: recent.log.id,
+          note: input.note,
+          costAmount: input.costAmount,
+        );
   }
 
   @override

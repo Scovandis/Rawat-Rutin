@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/rawat_formatters.dart';
@@ -6,6 +7,8 @@ import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/theme/app_theme.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
+
+typedef LogNoteInput = ({String note, int? costAmount});
 
 Future<int?> showUpdateMeterSheet(
   BuildContext context, {
@@ -165,12 +168,13 @@ class _UpdateMeterSheetBodyState extends State<_UpdateMeterSheetBody> {
   }
 }
 
-Future<String?> showLogNoteSheet(
+Future<LogNoteInput?> showLogNoteSheet(
   BuildContext context, {
   required String itemName,
   String initialNote = '',
+  int? initialCostAmount,
 }) {
-  return showModalBottomSheet<String>(
+  return showModalBottomSheet<LogNoteInput>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -180,6 +184,7 @@ Future<String?> showLogNoteSheet(
     builder: (ctx) => _LogNoteSheetBody(
       itemName: itemName,
       initialNote: initialNote,
+      initialCostAmount: initialCostAmount,
     ),
   );
 }
@@ -188,10 +193,12 @@ class _LogNoteSheetBody extends StatefulWidget {
   const _LogNoteSheetBody({
     required this.itemName,
     required this.initialNote,
+    this.initialCostAmount,
   });
 
   final String itemName;
   final String initialNote;
+  final int? initialCostAmount;
 
   @override
   State<_LogNoteSheetBody> createState() => _LogNoteSheetBodyState();
@@ -199,16 +206,23 @@ class _LogNoteSheetBody extends StatefulWidget {
 
 class _LogNoteSheetBodyState extends State<_LogNoteSheetBody> {
   late final TextEditingController _controller;
+  late final TextEditingController _costController;
 
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.initialNote);
+    _costController = TextEditingController(
+      text: widget.initialCostAmount != null && widget.initialCostAmount! > 0
+          ? '${widget.initialCostAmount}'
+          : '',
+    );
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _costController.dispose();
     super.dispose();
   }
 
@@ -252,10 +266,29 @@ class _LogNoteSheetBodyState extends State<_LogNoteSheetBody> {
                 hintText: l10n.techNoteHint,
               ),
             ),
+            const SizedBox(height: AppSpacing.sm),
+            TextField(
+              controller: _costController,
+              keyboardType: TextInputType.number,
+              inputFormatters: <TextInputFormatter>[
+                FilteringTextInputFormatter.digitsOnly,
+              ],
+              decoration: InputDecoration(
+                labelText: l10n.serviceCostLabel,
+                hintText: l10n.serviceCostHint,
+                prefixText: 'Rp ',
+              ),
+            ),
             const SizedBox(height: AppSpacing.md),
             FilledButton.icon(
-              onPressed: () =>
-                  Navigator.of(context).pop(_controller.text.trim()),
+              onPressed: () {
+                final rawCost = _costController.text.trim();
+                final parsedCost =
+                    rawCost.isEmpty ? null : int.tryParse(rawCost);
+                Navigator.of(context).pop<LogNoteInput>(
+                  (note: _controller.text.trim(), costAmount: parsedCost),
+                );
+              },
               icon: const Icon(Icons.check_rounded),
               label: Text(l10n.saveNoteButton),
             ),

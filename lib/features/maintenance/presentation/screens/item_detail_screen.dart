@@ -91,15 +91,16 @@ class ItemDetailScreen extends ConsumerWidget {
       }
     }
 
-    final note = await showLogNoteSheet(context, itemName: item.name);
-    if (note == null || !context.mounted) {
+    final input = await showLogNoteSheet(context, itemName: item.name);
+    if (input == null || !context.mounted) {
       return;
     }
 
     await ref.read(dashboardNotifierProvider.notifier).completeItemToday(
           item,
           meterReading: meterReading,
-          note: note,
+          note: input.note,
+          costAmount: input.costAmount,
         );
   }
 
@@ -504,17 +505,22 @@ class ItemDetailScreen extends ConsumerWidget {
                               log: log,
                               unitLabel: unit,
                               onEditNote: () async {
-                                final updatedNote = await showLogNoteSheet(
+                                final input = await showLogNoteSheet(
                                   context,
                                   itemName: item.name,
                                   initialNote: log.note,
+                                  initialCostAmount: log.costAmount,
                                 );
-                                if (updatedNote == null || !context.mounted) {
+                                if (input == null || !context.mounted) {
                                   return;
                                 }
                                 final saved = await ref
                                     .read(dashboardNotifierProvider.notifier)
-                                    .saveLogNote(logId: log.id, note: updatedNote);
+                                    .saveLogNote(
+                                      logId: log.id,
+                                      note: input.note,
+                                      costAmount: input.costAmount,
+                                    );
                                 if (!saved && context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(content: Text(l10n.saveNoteFailed)),
@@ -611,8 +617,24 @@ class _LogHistoryCard extends StatelessWidget {
           subtitle,
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
         ),
-        subtitle: Text(
-          log.note.isEmpty ? l10n.historyTapToAddNote : log.note,
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(log.note.isEmpty ? l10n.historyTapToAddNote : log.note),
+            if (log.costAmount != null && log.costAmount! > 0) ...[
+              const SizedBox(height: 4),
+              Text(
+                RawatFormatters.currencyIdr(
+                  log.costAmount!,
+                  localeName: l10n.localeName,
+                ),
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ],
+          ],
         ),
         trailing: IconButton(
           tooltip: l10n.editNoteTooltip,

@@ -1801,6 +1801,102 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tanpa Kartu Aset'**
   String get assetLinkedNone;
+
+  /// No description provided for @navStats.
+  ///
+  /// In id, this message translates to:
+  /// **'Statistik'**
+  String get navStats;
+
+  /// No description provided for @serviceCostLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya Servis (Rp, Opsional)'**
+  String get serviceCostLabel;
+
+  /// No description provided for @serviceCostHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Misal 150000'**
+  String get serviceCostHint;
+
+  /// No description provided for @statsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Statistik Perawatan'**
+  String get statsTitle;
+
+  /// No description provided for @statsSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkasan biaya, kepatuhan jadwal, dan estimasi bulan depan'**
+  String get statsSubtitle;
+
+  /// No description provided for @statsMonthlyExpense.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya Bulan Ini'**
+  String get statsMonthlyExpense;
+
+  /// No description provided for @statsYearlyExpense.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya Tahun Ini'**
+  String get statsYearlyExpense;
+
+  /// No description provided for @statsCompletedVsPending.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai vs Tertunda'**
+  String get statsCompletedVsPending;
+
+  /// No description provided for @statsCompletedPendingSummary.
+  ///
+  /// In id, this message translates to:
+  /// **'{done} selesai • {pending} perlu rawat'**
+  String statsCompletedPendingSummary(int done, int pending);
+
+  /// No description provided for @statsComplianceTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Rasio Kepatuhan Jadwal'**
+  String get statsComplianceTitle;
+
+  /// No description provided for @statsComplianceEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada riwayat penyelesaian servis untuk menghitung rasio kepatuhan.'**
+  String get statsComplianceEmpty;
+
+  /// No description provided for @statsComplianceBreakdown.
+  ///
+  /// In id, this message translates to:
+  /// **'{onTime} tepat waktu • {delayed} ditunda/terlambat'**
+  String statsComplianceBreakdown(int onTime, int delayed);
+
+  /// No description provided for @statsRankingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengeluaran per Aset / Barang'**
+  String get statsRankingTitle;
+
+  /// No description provided for @statsRankingEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat biaya servis pada riwayat agar grafik ranking pengeluaran tahun ini muncul.'**
+  String get statsRankingEmpty;
+
+  /// No description provided for @statsForecastTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Perkiraan Biaya 30 Hari ke Depan'**
+  String get statsForecastTitle;
+
+  /// No description provided for @statsForecastHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Berdasarkan rata-rata riwayat biaya dari {count} tugas yang jatuh tempo dalam 30 hari ke depan.'**
+  String statsForecastHint(int count);
 }
 
 class _AppLocalizationsDelegate

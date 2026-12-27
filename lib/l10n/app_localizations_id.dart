@@ -1000,4 +1000,61 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get assetLinkedNone => 'Tanpa Kartu Aset';
+
+  @override
+  String get navStats => 'Statistik';
+
+  @override
+  String get serviceCostLabel => 'Biaya Servis (Rp, Opsional)';
+
+  @override
+  String get serviceCostHint => 'Misal 150000';
+
+  @override
+  String get statsTitle => 'Statistik Perawatan';
+
+  @override
+  String get statsSubtitle =>
+      'Ringkasan biaya, kepatuhan jadwal, dan estimasi bulan depan';
+
+  @override
+  String get statsMonthlyExpense => 'Biaya Bulan Ini';
+
+  @override
+  String get statsYearlyExpense => 'Biaya Tahun Ini';
+
+  @override
+  String get statsCompletedVsPending => 'Selesai vs Tertunda';
+
+  @override
+  String statsCompletedPendingSummary(int done, int pending) {
+    return '$done selesai • $pending perlu rawat';
+  }
+
+  @override
+  String get statsComplianceTitle => 'Rasio Kepatuhan Jadwal';
+
+  @override
+  String get statsComplianceEmpty =>
+      'Belum ada riwayat penyelesaian servis untuk menghitung rasio kepatuhan.';
+
+  @override
+  String statsComplianceBreakdown(int onTime, int delayed) {
+    return '$onTime tepat waktu • $delayed ditunda/terlambat';
+  }
+
+  @override
+  String get statsRankingTitle => 'Pengeluaran per Aset / Barang';
+
+  @override
+  String get statsRankingEmpty =>
+      'Catat biaya servis pada riwayat agar grafik ranking pengeluaran tahun ini muncul.';
+
+  @override
+  String get statsForecastTitle => 'Perkiraan Biaya 30 Hari ke Depan';
+
+  @override
+  String statsForecastHint(int count) {
+    return 'Berdasarkan rata-rata riwayat biaya dari $count tugas yang jatuh tempo dalam 30 hari ke depan.';
+  }
 }

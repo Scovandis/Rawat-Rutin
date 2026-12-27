@@ -15,6 +15,7 @@ import 'package:rawat/core/widgets/rawat_logo_mark.dart';
 import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
 import 'package:rawat/features/maintenance/presentation/providers/maintenance_providers.dart';
 import 'package:rawat/features/settings/domain/entities/backup_summary.dart';
 import 'package:rawat/main.dart';
@@ -1058,6 +1059,73 @@ void main() {
       expect(copiedText, contains('*Ban Mobil Avanza*'));
       expect(copiedText, contains('Bridgestone Ecopia'));
       expect(copiedText, contains('Ukuran: 195/65 R15'));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Statistik menampilkan ringkasan biaya, kepatuhan, ranking, & forecast bebas overflow di 320dp + 1.5x',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+      });
+
+      final assetRepo = InMemoryAssetRepository(<AssetIdentity>[
+        const AssetIdentity(
+          id: 'asset_mobil_1',
+          name: 'Mobil Harian',
+          category: MaintenanceCategory.vehicle,
+        ),
+      ]);
+      final maintRepo = InMemoryMaintenanceRepository(
+        initialItems: <MaintenanceItem>[
+          MaintenanceItem(
+            id: 'item_oli_1',
+            name: 'Ganti Oli Mesin',
+            category: MaintenanceCategory.vehicle,
+            scope: MaintenanceScope.personal,
+            triggerType: TriggerType.time,
+            intervalValue: 30,
+            unitLabel: 'hari',
+            lastCompletedAt: DateTime(2026, 10, 30),
+            assetId: 'asset_mobil_1',
+          ),
+        ],
+        initialLogs: <MaintenanceLog>[
+          MaintenanceLog(
+            id: 'log_stat_1',
+            itemId: 'item_oli_1',
+            completedAt: DateTime(2026, 11, 20),
+            previousLastCompletedAt: DateTime(2026, 10, 20),
+            costAmount: 350000,
+            dueAtCompletion: DateTime(2026, 11, 21),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          repo: maintRepo,
+          assetRepo: assetRepo,
+          initialLocale: const Locale('id'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.bar_chart_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Statistik Perawatan'), findsWidgets);
+      expect(find.textContaining('350.000'), findsWidgets);
+      expect(find.textContaining('100%'), findsWidgets);
+      expect(find.textContaining('Mobil Harian'), findsWidgets);
+      await tester.drag(find.byType(CustomScrollView).last, const Offset(0, -400));
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     },
   );

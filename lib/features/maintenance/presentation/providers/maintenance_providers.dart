@@ -309,6 +309,7 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
     MaintenanceItem item, {
     int? meterReading,
     String note = '',
+    int? costAmount,
   }) async {
     if (_inFlightItemIds.contains(item.id)) {
       return null;
@@ -322,6 +323,7 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
         completedAt: now,
         meterReading: meterReading,
         note: note,
+        costAmount: costAmount,
       );
 
       switch (result) {
@@ -382,12 +384,18 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
   Future<bool> saveLogNote({
     required String logId,
     required String note,
+    int? costAmount,
   }) async {
     final repo = ref.read(maintenanceRepositoryProvider);
-    final result = await repo.updateLogNote(logId: logId, note: note.trim());
+    final result = await repo.updateLogNote(
+      logId: logId,
+      note: note.trim(),
+      costAmount: costAmount,
+    );
     if (result.isError) {
       return false;
     }
+    ref.read(dataRevisionProvider.notifier).bump();
     state = AsyncData(await _loadDashboard());
     return true;
   }
