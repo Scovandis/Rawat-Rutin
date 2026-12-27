@@ -350,5 +350,18 @@
   "scanReceiptPasteTitle": "Extract Receipt Details",
   "scanReceiptPasteHintDesc": "Paste or type receipt text to auto-fill cost & summary:",
   "scanReceiptPasteFieldHint": "AUTO SERVICE SHOP\n25/11/2026\nEngine Oil + Filter\nTOTAL Rp 275.000",
-  "scanReceiptExtractButton": "Extract Details"
+  "scanReceiptExtractButton": "Extract Details",
+
+  "tourSkipButton": "Skip",
+  "tourNextButton": "Next",
+  "tourDoneButton": "Done",
+  "tourAssetsTitle": "Asset Identity Cards & Warranty",
+  "tourAssetsDesc": "Save brands, locations, photos, copy specs in one tap, and enable 30-day warranty expiry alerts.",
+  "tourTemplateFabTitle": "Quick Add & Preset Packs",
+  "tourTemplateFabDesc": "Start with ready-made care packs (Car, AC, Aquarium, Power Tools) or get automatic interval suggestions as you type.",
+  "tourStatsTitle": "Statistics & Cost Forecast",
+  "tourStatsDesc": "Track monthly and yearly maintenance spending, schedule compliance rate, asset cost ranking, and 30-day forecasts.",
+  "tourBackupTitle": "ZIP Backups, PDF/CSV & Widgets",
+  "tourBackupDesc": "Export full backups with photos to ZIP, create PDF/CSV history books, and pin 2x2 or 4x2 Home Screen Widgets.",
+  "replayFeatureTourButton": "Replay New Features Tour"
 }

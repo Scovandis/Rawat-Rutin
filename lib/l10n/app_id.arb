@@ -608,5 +608,18 @@
   "scanReceiptPasteTitle": "Ekstrak Data Struk",
   "scanReceiptPasteHintDesc": "Tempel atau ketik isi nota/struk untuk otomatis mengisi biaya & ringkasan:",
   "scanReceiptPasteFieldHint": "BENGKEL MAJU JAYA\n25/11/2026\nGanti Oli + Filter\nTOTAL Rp 275.000",
-  "scanReceiptExtractButton": "Ekstrak Nominal"
+  "scanReceiptExtractButton": "Ekstrak Nominal",
+
+  "tourSkipButton": "Lewati",
+  "tourNextButton": "Lanjut",
+  "tourDoneButton": "Selesai",
+  "tourAssetsTitle": "Kartu Identitas Aset & Garansi",
+  "tourAssetsDesc": "Simpan merek, lokasi, foto aset, salin spesifikasi sekali tekan, dan aktifkan pengingat garansi H-30.",
+  "tourTemplateFabTitle": "Tambah Cepat & Paket Template",
+  "tourTemplateFabDesc": "Gunakan paket siap pakai (Mobil, AC, Akuarium, Perkakas) atau ketik nama barang untuk saran interval otomatis.",
+  "tourStatsTitle": "Statistik & Perkiraan Biaya",
+  "tourStatsDesc": "Pantau biaya bulanan dan tahunan, rasio kepatuhan jadwal, ranking aset, serta estimasi biaya 30 hari ke depan.",
+  "tourBackupTitle": "Cadangan ZIP, PDF/CSV & Widget",
+  "tourBackupDesc": "Ekspor cadangan lengkap beserta foto ke ZIP, cetak buku riwayat PDF/CSV, dan pasang Widget Layar Utama 2x2 atau 4x2.",
+  "replayFeatureTourButton": "Panduan Fitur Baru"
 }

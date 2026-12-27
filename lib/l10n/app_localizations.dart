@@ -2035,6 +2035,78 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ekstrak Nominal'**
   String get scanReceiptExtractButton;
+
+  /// No description provided for @tourSkipButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Lewati'**
+  String get tourSkipButton;
+
+  /// No description provided for @tourNextButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut'**
+  String get tourNextButton;
+
+  /// No description provided for @tourDoneButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai'**
+  String get tourDoneButton;
+
+  /// No description provided for @tourAssetsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu Identitas Aset & Garansi'**
+  String get tourAssetsTitle;
+
+  /// No description provided for @tourAssetsDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan merek, lokasi, foto aset, salin spesifikasi sekali tekan, dan aktifkan pengingat garansi H-30.'**
+  String get tourAssetsDesc;
+
+  /// No description provided for @tourTemplateFabTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Cepat & Paket Template'**
+  String get tourTemplateFabTitle;
+
+  /// No description provided for @tourTemplateFabDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Gunakan paket siap pakai (Mobil, AC, Akuarium, Perkakas) atau ketik nama barang untuk saran interval otomatis.'**
+  String get tourTemplateFabDesc;
+
+  /// No description provided for @tourStatsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Statistik & Perkiraan Biaya'**
+  String get tourStatsTitle;
+
+  /// No description provided for @tourStatsDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Pantau biaya bulanan dan tahunan, rasio kepatuhan jadwal, ranking aset, serta estimasi biaya 30 hari ke depan.'**
+  String get tourStatsDesc;
+
+  /// No description provided for @tourBackupTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Cadangan ZIP, PDF/CSV & Widget'**
+  String get tourBackupTitle;
+
+  /// No description provided for @tourBackupDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor cadangan lengkap beserta foto ke ZIP, cetak buku riwayat PDF/CSV, dan pasang Widget Layar Utama 2x2 atau 4x2.'**
+  String get tourBackupDesc;
+
+  /// No description provided for @replayFeatureTourButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Panduan Fitur Baru'**
+  String get replayFeatureTourButton;
 }
 
 class _AppLocalizationsDelegate

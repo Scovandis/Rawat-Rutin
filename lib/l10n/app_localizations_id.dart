@@ -1136,4 +1136,44 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get scanReceiptExtractButton => 'Ekstrak Nominal';
+
+  @override
+  String get tourSkipButton => 'Lewati';
+
+  @override
+  String get tourNextButton => 'Lanjut';
+
+  @override
+  String get tourDoneButton => 'Selesai';
+
+  @override
+  String get tourAssetsTitle => 'Kartu Identitas Aset & Garansi';
+
+  @override
+  String get tourAssetsDesc =>
+      'Simpan merek, lokasi, foto aset, salin spesifikasi sekali tekan, dan aktifkan pengingat garansi H-30.';
+
+  @override
+  String get tourTemplateFabTitle => 'Tambah Cepat & Paket Template';
+
+  @override
+  String get tourTemplateFabDesc =>
+      'Gunakan paket siap pakai (Mobil, AC, Akuarium, Perkakas) atau ketik nama barang untuk saran interval otomatis.';
+
+  @override
+  String get tourStatsTitle => 'Statistik & Perkiraan Biaya';
+
+  @override
+  String get tourStatsDesc =>
+      'Pantau biaya bulanan dan tahunan, rasio kepatuhan jadwal, ranking aset, serta estimasi biaya 30 hari ke depan.';
+
+  @override
+  String get tourBackupTitle => 'Cadangan ZIP, PDF/CSV & Widget';
+
+  @override
+  String get tourBackupDesc =>
+      'Ekspor cadangan lengkap beserta foto ke ZIP, cetak buku riwayat PDF/CSV, dan pasang Widget Layar Utama 2x2 atau 4x2.';
+
+  @override
+  String get replayFeatureTourButton => 'Panduan Fitur Baru';
 }

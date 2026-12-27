@@ -1160,4 +1160,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanReceiptExtractButton => 'Extract Details';
+
+  @override
+  String get tourSkipButton => 'Skip';
+
+  @override
+  String get tourNextButton => 'Next';
+
+  @override
+  String get tourDoneButton => 'Done';
+
+  @override
+  String get tourAssetsTitle => 'Asset Identity Cards & Warranty';
+
+  @override
+  String get tourAssetsDesc =>
+      'Save brands, locations, photos, copy specs in one tap, and enable 30-day warranty expiry alerts.';
+
+  @override
+  String get tourTemplateFabTitle => 'Quick Add & Preset Packs';
+
+  @override
+  String get tourTemplateFabDesc =>
+      'Start with ready-made care packs (Car, AC, Aquarium, Power Tools) or get automatic interval suggestions as you type.';
+
+  @override
+  String get tourStatsTitle => 'Statistics & Cost Forecast';
+
+  @override
+  String get tourStatsDesc =>
+      'Track monthly and yearly maintenance spending, schedule compliance rate, asset cost ranking, and 30-day forecasts.';
+
+  @override
+  String get tourBackupTitle => 'ZIP Backups, PDF/CSV & Widgets';
+
+  @override
+  String get tourBackupDesc =>
+      'Export full backups with photos to ZIP, create PDF/CSV history books, and pin 2x2 or 4x2 Home Screen Widgets.';
+
+  @override
+  String get replayFeatureTourButton => 'Replay New Features Tour';
 }
