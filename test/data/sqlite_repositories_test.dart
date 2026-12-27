@@ -803,5 +803,77 @@ void main() {
         );
       },
     );
+
+    test(
+      'importBackupJson dengan RestoreConflictMode.merge menggabungkan item baru tanpa menimpa data lokal yang sudah ada',
+      () async {
+        final targetMaint = MaintenanceRepositoryImpl(
+          MaintenanceLocalDataSource(targetDb),
+        );
+        final localExtra = MaintenanceItem(
+          id: 'local_only_1',
+          name: 'Lokal Eksklusif',
+          category: MaintenanceCategory.powerTools,
+          scope: MaintenanceScope.personal,
+          triggerType: TriggerType.time,
+          intervalValue: 30,
+          unitLabel: 'hari',
+          lastCompletedAt: DateTime(2026, 12, 1),
+        );
+        await targetMaint.saveItem(localExtra);
+
+        final schedulerSpy = _RecordingReminderScheduler();
+        final backupRepo = BackupRepositoryImpl(targetDb, schedulerSpy);
+        const incomingJson = '''
+        {
+          "app": "RawatRutin",
+          "schema_version": 3,
+          "items": [
+            {
+              "id": "local_only_1",
+              "name": "Versi Cadangan Jangan Menimpa",
+              "category": "vehicle",
+              "scope": "personal",
+              "trigger_type": "time",
+              "interval_value": 15,
+              "unit_label": "hari",
+              "last_completed_at_ms": 1700000000000
+            },
+            {
+              "id": "merged_new_2",
+              "name": "Item Baru Hasil Gabung",
+              "category": "hobby",
+              "scope": "personal",
+              "trigger_type": "time",
+              "interval_value": 14,
+              "unit_label": "hari",
+              "last_completed_at_ms": 1795000000000
+            }
+          ]
+        }
+        ''';
+
+        final res = await backupRepo.importBackupJson(
+          incomingJson,
+          mode: RestoreConflictMode.merge,
+        );
+        expect(res.isSuccess, isTrue);
+
+        final existingKept =
+            (await targetMaint.getItemById('local_only_1')
+                    as Success<MaintenanceItem>)
+                .data;
+        expect(existingKept.name, 'Lokal Eksklusif');
+
+        final newlyAdded =
+            (await targetMaint.getItemById('merged_new_2')
+                    as Success<MaintenanceItem>)
+                .data;
+        expect(newlyAdded.name, 'Item Baru Hasil Gabung');
+
+        // 5 seed + local_only_1 + merged_new_2 = 7 items direkonsiliasi
+        expect(schedulerSpy.reconciledBatches.single.length, 7);
+      },
+    );
   });
 }

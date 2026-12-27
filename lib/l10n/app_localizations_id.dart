@@ -857,4 +857,33 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get templatePickAtLeastOne =>
       'Centang minimal 1 tugas untuk disimpan.';
+
+  @override
+  String get saveJsonFileButton => 'Simpan ke File JSON (.json)';
+
+  @override
+  String get shareJsonFileButton => 'Bagikan File Cadangan';
+
+  @override
+  String get backupFileSavedToast => 'File cadangan berhasil disimpan.';
+
+  @override
+  String get backupFileSaveCancelled =>
+      'Penyimpanan file dibatalkan atau gagal.';
+
+  @override
+  String get pickJsonFileButton => 'Pilih File .json';
+
+  @override
+  String get restoreModeLabel => 'Mode Pemulihan:';
+
+  @override
+  String get restoreModeOverwrite => 'Timpa Semua';
+
+  @override
+  String get restoreModeMerge => 'Gabung (Merge)';
+
+  @override
+  String get restoreModeMergeHint =>
+      'Data yang sudah ada dipertahankan; barang & riwayat baru dari cadangan ditambahkan.';
 }

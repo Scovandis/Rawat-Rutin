@@ -882,4 +882,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get templatePickAtLeastOne => 'Select at least 1 task to save.';
+
+  @override
+  String get saveJsonFileButton => 'Save as JSON File (.json)';
+
+  @override
+  String get shareJsonFileButton => 'Share Backup File';
+
+  @override
+  String get backupFileSavedToast => 'Backup file saved.';
+
+  @override
+  String get backupFileSaveCancelled => 'File save was cancelled or failed.';
+
+  @override
+  String get pickJsonFileButton => 'Choose .json File';
+
+  @override
+  String get restoreModeLabel => 'Restore Mode:';
+
+  @override
+  String get restoreModeOverwrite => 'Overwrite';
+
+  @override
+  String get restoreModeMerge => 'Merge';
+
+  @override
+  String get restoreModeMergeHint =>
+      'Existing items stay intact; new items and logs from the backup are added.';
 }

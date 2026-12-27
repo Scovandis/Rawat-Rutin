@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -156,12 +158,75 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     }
   }
 
+  Future<void> _exportToFile({required bool share}) async {
+    if (_isWorking) {
+      return;
+    }
+    setState(() => _isWorking = true);
+    try {
+      final l10n = context.l10n;
+      final repo = ref.read(backupRepositoryProvider);
+      final now = ref.read(clockProvider)();
+      final res = await repo.exportBackupJson(now);
+      if (!mounted) {
+        return;
+      }
+      switch (res) {
+        case Error<(String, BackupSummary)>(:final failure):
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(failure.localizedMessage(l10n))),
+          );
+        case Success<(String, BackupSummary)>(:final data):
+          setState(() {
+            _exportedJson = data.$1;
+            _lastSummary = data.$2;
+          });
+          final bytes = Uint8List.fromList(utf8.encode(data.$1));
+          final stamp =
+              '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+          final fileName = 'rawatrutin_backup_$stamp.json';
+          final transfer = ref.read(fileTransferServiceProvider);
+          final ok = share
+              ? await transfer.shareFile(
+                  fileName: fileName,
+                  bytes: bytes,
+                  mimeType: 'application/json',
+                  subject: 'RawatRutin Backup',
+                )
+              : await transfer.saveFile(
+                  fileName: fileName,
+                  bytes: bytes,
+                  mimeType: 'application/json',
+                  extensions: const <String>['json'],
+                );
+          if (!mounted) {
+            return;
+          }
+          if (!share) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  ok ? l10n.backupFileSavedToast : l10n.backupFileSaveCancelled,
+                ),
+              ),
+            );
+          }
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isWorking = false);
+      }
+    }
+  }
+
   Future<void> _showRestoreDialog() async {
     if (_isWorking) {
       return;
     }
-    final jsonInput = await showModalBottomSheet<String>(
+    final selection =
+        await showModalBottomSheet<({String json, RestoreConflictMode mode})>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       shape: const RoundedRectangleBorder(
@@ -170,7 +235,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       builder: (_) => const _RestoreBackupSheet(),
     );
 
-    if (jsonInput == null || jsonInput.isEmpty || !mounted) {
+    if (selection == null || selection.json.isEmpty || !mounted) {
       return;
     }
 
@@ -178,7 +243,10 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     try {
       final l10n = context.l10n;
       final repo = ref.read(backupRepositoryProvider);
-      final res = await repo.importBackupJson(jsonInput);
+      final res = await repo.importBackupJson(
+        selection.json,
+        mode: selection.mode,
+      );
 
       if (!mounted) {
         return;
@@ -499,8 +567,32 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton.icon(
+                          key: const ValueKey<String>('settings_save_json_button'),
+                          onPressed: _isWorking
+                              ? null
+                              : () => _exportToFile(share: false),
+                          icon: const Icon(Icons.save_alt_rounded),
+                          label: Text(l10n.saveJsonFileButton),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          key: const ValueKey<String>('settings_share_json_button'),
+                          onPressed: _isWorking
+                              ? null
+                              : () => _exportToFile(share: true),
+                          icon: const Icon(Icons.share_outlined),
+                          label: Text(l10n.shareJsonFileButton),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
                           onPressed: _isWorking ? null : _exportData,
-                          icon: const Icon(Icons.download_rounded),
+                          icon: const Icon(Icons.copy_rounded),
                           label: Text(l10n.exportJsonButton),
                         ),
                       ),
@@ -508,6 +600,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
+                          key: const ValueKey<String>('settings_restore_button'),
                           onPressed: _isWorking ? null : _showRestoreDialog,
                           icon: const Icon(Icons.upload_file_rounded),
                           label: Text(l10n.importJsonButton),
@@ -630,15 +723,17 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   }
 }
 
-class _RestoreBackupSheet extends StatefulWidget {
+class _RestoreBackupSheet extends ConsumerStatefulWidget {
   const _RestoreBackupSheet();
 
   @override
-  State<_RestoreBackupSheet> createState() => _RestoreBackupSheetState();
+  ConsumerState<_RestoreBackupSheet> createState() => _RestoreBackupSheetState();
 }
 
-class _RestoreBackupSheetState extends State<_RestoreBackupSheet> {
+class _RestoreBackupSheetState extends ConsumerState<_RestoreBackupSheet> {
   final TextEditingController _controller = TextEditingController();
+  RestoreConflictMode _mode = RestoreConflictMode.overwrite;
+  bool _isPickingFile = false;
 
   @override
   void dispose() {
@@ -646,9 +741,30 @@ class _RestoreBackupSheetState extends State<_RestoreBackupSheet> {
     super.dispose();
   }
 
+  Future<void> _pickFile() async {
+    if (_isPickingFile) {
+      return;
+    }
+    setState(() => _isPickingFile = true);
+    try {
+      final picked = await ref.read(fileTransferServiceProvider).pickFile(
+            label: 'RawatRutin JSON',
+            extensions: const <String>['json'],
+          );
+      if (picked != null && mounted) {
+        _controller.text = utf8.decode(picked.bytes, allowMalformed: true);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isPickingFile = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -664,24 +780,68 @@ class _RestoreBackupSheetState extends State<_RestoreBackupSheet> {
           children: [
             Text(
               l10n.restoreSheetTitle,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(l10n.restoreSheetDesc),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.restoreModeLabel,
+              style: theme.textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            SegmentedButton<RestoreConflictMode>(
+              key: const ValueKey<String>('restore_mode_selector'),
+              segments: [
+                ButtonSegment(
+                  value: RestoreConflictMode.overwrite,
+                  label: Text(l10n.restoreModeOverwrite),
+                ),
+                ButtonSegment(
+                  value: RestoreConflictMode.merge,
+                  label: Text(l10n.restoreModeMerge),
+                ),
+              ],
+              selected: <RestoreConflictMode>{_mode},
+              onSelectionChanged: (v) {
+                setState(() => _mode = v.first);
+              },
+            ),
+            if (_mode == RestoreConflictMode.merge) ...[
+              const SizedBox(height: 6),
+              Text(
+                l10n.restoreModeMergeHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.sm),
+            OutlinedButton.icon(
+              key: const ValueKey<String>('restore_pick_file_button'),
+              onPressed: _isPickingFile ? null : _pickFile,
+              icon: const Icon(Icons.folder_open_rounded),
+              label: Text(l10n.pickJsonFileButton),
+            ),
+            const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: _controller,
-              maxLines: 6,
+              maxLines: 5,
               decoration: const InputDecoration(
-                hintText: '{ "app": "RawatRutin", "schema_version": 2 ... }',
+                hintText: '{ "app": "RawatRutin", "schema_version": 3 ... }',
               ),
             ),
             const SizedBox(height: AppSpacing.md),
             FilledButton.icon(
-              onPressed: () =>
-                  Navigator.of(context).pop(_controller.text.trim()),
+              key: const ValueKey<String>('restore_confirm_button'),
+              onPressed: () => Navigator.of(context).pop((
+                json: _controller.text.trim(),
+                mode: _mode,
+              )),
               icon: const Icon(Icons.restore_rounded),
               label: Text(l10n.restoreNowButton),
             ),

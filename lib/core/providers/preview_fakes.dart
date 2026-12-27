@@ -346,7 +346,10 @@ class InMemoryBackupRepository implements BackupRepository {
   }
 
   @override
-  Future<Result<BackupSummary>> importBackupJson(String jsonPayload) async {
+  Future<Result<BackupSummary>> importBackupJson(
+    String jsonPayload, {
+    RestoreConflictMode mode = RestoreConflictMode.overwrite,
+  }) async {
     return Success(
       BackupSummary(exportedAt: DateTime(2026, 11, 25), itemCount: 4, logCount: 1),
     );

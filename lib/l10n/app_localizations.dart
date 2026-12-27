@@ -1543,6 +1543,60 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Centang minimal 1 tugas untuk disimpan.'**
   String get templatePickAtLeastOne;
+
+  /// No description provided for @saveJsonFileButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan ke File JSON (.json)'**
+  String get saveJsonFileButton;
+
+  /// No description provided for @shareJsonFileButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan File Cadangan'**
+  String get shareJsonFileButton;
+
+  /// No description provided for @backupFileSavedToast.
+  ///
+  /// In id, this message translates to:
+  /// **'File cadangan berhasil disimpan.'**
+  String get backupFileSavedToast;
+
+  /// No description provided for @backupFileSaveCancelled.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyimpanan file dibatalkan atau gagal.'**
+  String get backupFileSaveCancelled;
+
+  /// No description provided for @pickJsonFileButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih File .json'**
+  String get pickJsonFileButton;
+
+  /// No description provided for @restoreModeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode Pemulihan:'**
+  String get restoreModeLabel;
+
+  /// No description provided for @restoreModeOverwrite.
+  ///
+  /// In id, this message translates to:
+  /// **'Timpa Semua'**
+  String get restoreModeOverwrite;
+
+  /// No description provided for @restoreModeMerge.
+  ///
+  /// In id, this message translates to:
+  /// **'Gabung (Merge)'**
+  String get restoreModeMerge;
+
+  /// No description provided for @restoreModeMergeHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Data yang sudah ada dipertahankan; barang & riwayat baru dari cadangan ditambahkan.'**
+  String get restoreModeMergeHint;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:rawat/core/error/result.dart';
 
+enum RestoreConflictMode { overwrite, merge }
+
 class BackupSummary extends Equatable {
   const BackupSummary({
     required this.exportedAt,
@@ -23,5 +25,8 @@ abstract interface class BackupRepository {
     DateTime now,
   );
 
-  Future<Result<BackupSummary>> importBackupJson(String jsonPayload);
+  Future<Result<BackupSummary>> importBackupJson(
+    String jsonPayload, {
+    RestoreConflictMode mode = RestoreConflictMode.overwrite,
+  });
 }

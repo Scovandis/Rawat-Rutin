@@ -87,7 +87,10 @@ class BackupRepositoryImpl implements BackupRepository {
   }
 
   @override
-  Future<Result<BackupSummary>> importBackupJson(String jsonPayload) async {
+  Future<Result<BackupSummary>> importBackupJson(
+    String jsonPayload, {
+    RestoreConflictMode mode = RestoreConflictMode.overwrite,
+  }) async {
     try {
       final trimmed = jsonPayload.trim();
       if (trimmed.isEmpty) {
@@ -252,16 +255,21 @@ class BackupRepositoryImpl implements BackupRepository {
         }
       }
 
+      final isMerge = mode == RestoreConflictMode.merge;
+      final insertVerb = isMerge ? 'INSERT OR IGNORE' : 'INSERT';
+
       await _db.transaction(() async {
-        await _db.customStatement('DELETE FROM maintenance_logs');
-        await _db.customStatement('DELETE FROM shopping_checks');
-        await _db.customStatement('DELETE FROM maintenance_items');
-        await _db.customStatement('DELETE FROM assets');
+        if (!isMerge) {
+          await _db.customStatement('DELETE FROM maintenance_logs');
+          await _db.customStatement('DELETE FROM shopping_checks');
+          await _db.customStatement('DELETE FROM maintenance_items');
+          await _db.customStatement('DELETE FROM assets');
+        }
 
         for (final asset in validatedAssets) {
           await _db.customStatement(
             '''
-            INSERT INTO assets (
+            $insertVerb INTO assets (
               id, name, category, brand_model, storage_location, photo_path,
               custom_specs_json, purchase_date_ms, purchase_price, vendor_name,
               serial_number, warranty_expires_at_ms, receipt_photo_path
@@ -288,7 +296,7 @@ class BackupRepositoryImpl implements BackupRepository {
         for (final item in validatedItems) {
           await _db.customStatement(
             '''
-            INSERT INTO maintenance_items (
+            $insertVerb INTO maintenance_items (
               id, name, category, scope, assignee_name, trigger_type,
               interval_value, unit_label, last_completed_at_ms,
               last_completed_meter, current_meter, tech_spec_note,
@@ -318,7 +326,7 @@ class BackupRepositoryImpl implements BackupRepository {
         for (final log in validatedLogs) {
           await _db.customStatement(
             '''
-            INSERT INTO maintenance_logs (
+            $insertVerb INTO maintenance_logs (
               id, item_id, completed_at_ms, meter_reading, note,
               previous_last_completed_at_ms, previous_last_completed_meter,
               cost_amount, due_at_completion_ms, was_snoozed
@@ -341,15 +349,17 @@ class BackupRepositoryImpl implements BackupRepository {
 
         for (final (itemId, isPurchased) in validatedChecks) {
           await _db.customStatement(
-            'INSERT INTO shopping_checks (item_id, is_purchased) VALUES (?, ?)',
+            '$insertVerb INTO shopping_checks (item_id, is_purchased) VALUES (?, ?)',
             <Object?>[itemId, isPurchased],
           );
         }
       });
 
       // Jadwalkan ulang notifikasi HANYA setelah transaksi database berhasil commit.
-      final restoredEntities = validatedItems
-          .map((m) => m.toEntity())
+      final allCurrentRows =
+          await _db.customSelect('SELECT * FROM maintenance_items').get();
+      final restoredEntities = allCurrentRows
+          .map((row) => MaintenanceItemModel.fromMap(row.data).toEntity())
           .toList(growable: false);
       await _reconcileNotificationsSafely(restoredEntities);
 

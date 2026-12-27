@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
+import 'package:rawat/core/services/file_transfer_service.dart';
 import 'package:rawat/core/services/support_service.dart';
 import 'package:rawat/features/maintenance/data/datasources/template_pack_datasource.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
@@ -53,6 +54,10 @@ final templatePackRepositoryProvider = Provider<TemplatePackRepository>((ref) {
 
 final supportServiceProvider = Provider<SupportService>((ref) {
   return const NoopSupportService();
+});
+
+final fileTransferServiceProvider = Provider<FileTransferService>((ref) {
+  return const NoopFileTransferService();
 });
 
 final initialAppLocaleProvider = Provider<Locale?>((ref) => null);

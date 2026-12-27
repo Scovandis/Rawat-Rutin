@@ -468,5 +468,15 @@
       "count": { "type": "int" }
     }
   },
-  "templatePickAtLeastOne": "Centang minimal 1 tugas untuk disimpan."
+  "templatePickAtLeastOne": "Centang minimal 1 tugas untuk disimpan.",
+
+  "saveJsonFileButton": "Simpan ke File JSON (.json)",
+  "shareJsonFileButton": "Bagikan File Cadangan",
+  "backupFileSavedToast": "File cadangan berhasil disimpan.",
+  "backupFileSaveCancelled": "Penyimpanan file dibatalkan atau gagal.",
+  "pickJsonFileButton": "Pilih File .json",
+  "restoreModeLabel": "Mode Pemulihan:",
+  "restoreModeOverwrite": "Timpa Semua",
+  "restoreModeMerge": "Gabung (Merge)",
+  "restoreModeMergeHint": "Data yang sudah ada dipertahankan; barang & riwayat baru dari cadangan ditambahkan."
 }

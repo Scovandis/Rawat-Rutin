@@ -257,5 +257,15 @@
   "templateStartDatePrefix": "Start:",
   "templateSaveSelectedButton": "Save {count} Tasks & Activate Alarms",
   "templateSavedToast": "{count} maintenance schedules added.",
-  "templatePickAtLeastOne": "Select at least 1 task to save."
+  "templatePickAtLeastOne": "Select at least 1 task to save.",
+
+  "saveJsonFileButton": "Save as JSON File (.json)",
+  "shareJsonFileButton": "Share Backup File",
+  "backupFileSavedToast": "Backup file saved.",
+  "backupFileSaveCancelled": "File save was cancelled or failed.",
+  "pickJsonFileButton": "Choose .json File",
+  "restoreModeLabel": "Restore Mode:",
+  "restoreModeOverwrite": "Overwrite",
+  "restoreModeMerge": "Merge",
+  "restoreModeMergeHint": "Existing items stay intact; new items and logs from the backup are added."
 }

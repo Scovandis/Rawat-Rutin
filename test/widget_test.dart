@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,12 +9,14 @@ import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
+import 'package:rawat/core/services/file_transfer_service.dart';
 import 'package:rawat/core/services/support_service.dart';
 import 'package:rawat/core/widgets/rawat_logo_mark.dart';
 import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/presentation/providers/maintenance_providers.dart';
+import 'package:rawat/features/settings/domain/entities/backup_summary.dart';
 import 'package:rawat/main.dart';
 
 DateTime _testClock() => DateTime(2026, 11, 25);
@@ -686,6 +690,7 @@ void main() {
             settingsRepositoryProvider.overrideWithValue(
               InMemorySettingsRepository(),
             ),
+            initialAppLocaleProvider.overrideWithValue(const Locale('id')),
             reminderSchedulerProvider.overrideWithValue(
               const InMemoryReminderScheduler(),
             ),
@@ -857,6 +862,94 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'Pengaturan dapat mengekspor ke file JSON dan mengimpor file JSON dengan mode Gabung (Merge)',
+    (WidgetTester tester) async {
+      final spyTransfer = _SpyFileTransferService(
+        pickedFile: (
+          name: 'backup_test.json',
+          bytes: Uint8List.fromList(
+            utf8.encode('{"app":"RawatRutin","schema_version":3,"items":[]}'),
+          ),
+        ),
+      );
+      final spyBackupRepo = _SpyBackupRepo();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            maintenanceRepositoryProvider.overrideWithValue(
+              InMemoryMaintenanceRepository(),
+            ),
+            assetRepositoryProvider.overrideWithValue(
+              InMemoryAssetRepository(),
+            ),
+            shoppingRepositoryProvider.overrideWithValue(
+              InMemoryShoppingRepository(),
+            ),
+            backupRepositoryProvider.overrideWithValue(spyBackupRepo),
+            settingsRepositoryProvider.overrideWithValue(
+              InMemorySettingsRepository(),
+            ),
+            initialAppLocaleProvider.overrideWithValue(const Locale('id')),
+            reminderSchedulerProvider.overrideWithValue(
+              const InMemoryReminderScheduler(),
+            ),
+            fileTransferServiceProvider.overrideWithValue(spyTransfer),
+            clockProvider.overrideWithValue(_testClock),
+          ],
+          child: const RawatRutinApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Pengaturan'));
+      await tester.pumpAndSettle();
+
+      final saveBtn = find.byKey(const ValueKey<String>('settings_save_json_button'));
+      await tester.scrollUntilVisible(
+        saveBtn,
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(saveBtn);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(spyTransfer.savedFiles.single, startsWith('rawatrutin_backup_'));
+
+      final restoreBtn = find.byKey(const ValueKey<String>('settings_restore_button'));
+      await tester.scrollUntilVisible(
+        restoreBtn,
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(restoreBtn);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Gabung (Merge)'));
+      await tester.pumpAndSettle();
+
+      final pickFileBtn =
+          find.byKey(const ValueKey<String>('restore_pick_file_button'));
+      await tester.ensureVisible(pickFileBtn);
+      await tester.tap(pickFileBtn);
+      await tester.pumpAndSettle();
+
+      final confirmBtn =
+          find.byKey(const ValueKey<String>('restore_confirm_button'));
+      await tester.ensureVisible(confirmBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(confirmBtn);
+      await tester.pumpAndSettle();
+
+      expect(spyBackupRepo.lastMode, RestoreConflictMode.merge);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 class _DelayedConcurrencyRepo extends InMemoryMaintenanceRepository {
@@ -948,5 +1041,55 @@ class _SpySupportService implements SupportService {
       subjectPrefix: subjectPrefix,
     ));
     return true;
+  }
+}
+
+class _SpyFileTransferService implements FileTransferService {
+  _SpyFileTransferService({this.pickedFile});
+
+  final PickedRawFile? pickedFile;
+  final List<String> savedFiles = <String>[];
+  final List<String> sharedFiles = <String>[];
+
+  @override
+  Future<PickedRawFile?> pickFile({
+    required String label,
+    required List<String> extensions,
+  }) async =>
+      pickedFile;
+
+  @override
+  Future<bool> saveFile({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+    required List<String> extensions,
+  }) async {
+    savedFiles.add(fileName);
+    return true;
+  }
+
+  @override
+  Future<bool> shareFile({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+    String? subject,
+  }) async {
+    sharedFiles.add(fileName);
+    return true;
+  }
+}
+
+class _SpyBackupRepo extends InMemoryBackupRepository {
+  RestoreConflictMode? lastMode;
+
+  @override
+  Future<Result<BackupSummary>> importBackupJson(
+    String jsonPayload, {
+    RestoreConflictMode mode = RestoreConflictMode.overwrite,
+  }) {
+    lastMode = mode;
+    return super.importBackupJson(jsonPayload, mode: mode);
   }
 }

@@ -9,6 +9,7 @@ import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/router/app_router.dart';
+import 'package:rawat/core/services/file_transfer_service.dart';
 import 'package:rawat/core/services/notification_service.dart';
 import 'package:rawat/core/services/support_service.dart';
 import 'package:rawat/core/theme/app_theme.dart';
@@ -73,6 +74,9 @@ Future<void> main() async {
         reminderSchedulerProvider.overrideWithValue(notificationService),
         supportServiceProvider.overrideWithValue(
           const MethodChannelSupportService(),
+        ),
+        fileTransferServiceProvider.overrideWithValue(
+          const PlatformFileTransferService(),
         ),
       ],
       child: const RawatRutinApp(),
