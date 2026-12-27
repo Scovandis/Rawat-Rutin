@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rawat/core/error/result.dart';
@@ -71,23 +69,28 @@ final backupRestoreRevisionProvider =
 /// Mengatur bahasa aplikasi (null = ikuti sistem perangkat, 'id', atau 'en')
 /// serta menyimpannya secara persisten ke database lokal.
 class AppLocaleNotifier extends Notifier<Locale?> {
+  Future<void> _localeSyncQueue = Future<void>.value();
+
   @override
   Locale? build() => ref.watch(initialAppLocaleProvider);
 
-  Future<void> setLocale(Locale? locale) async {
+  Future<void> setLocale(Locale? locale) {
     state = locale;
     final langCode = locale?.languageCode;
-    await ref.read(settingsRepositoryProvider).saveLocaleCode(langCode);
+    final settingsRepo = ref.read(settingsRepositoryProvider);
     final scheduler = ref.read(reminderSchedulerProvider);
-    scheduler.setPreferredLanguageCode(langCode);
     final maintRepo = ref.read(maintenanceRepositoryProvider);
-    unawaited(
-      maintRepo.getAllItems().then((result) async {
-        if (result case Success<List<MaintenanceItem>>(:final data)) {
-          await scheduler.reconcileAll(data);
-        }
-      }),
-    );
+
+    final next = _localeSyncQueue.catchError((Object _) {}).then((_) async {
+      await settingsRepo.saveLocaleCode(langCode);
+      scheduler.setPreferredLanguageCode(langCode);
+      final result = await maintRepo.getAllItems();
+      if (result case Success<List<MaintenanceItem>>(:final data)) {
+        await scheduler.reconcileAll(data);
+      }
+    });
+    _localeSyncQueue = next;
+    return next;
   }
 }
 

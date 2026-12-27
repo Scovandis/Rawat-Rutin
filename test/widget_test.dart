@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -704,6 +706,97 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  test(
+    'DashboardNotifier mengunci aksi snooze/delete ganda dan AppLocaleNotifier menserikan sync bahasa (RISK-3.1)',
+    () async {
+      final gate = Completer<void>();
+      final repo = _DelayedConcurrencyRepo(gate.future);
+      final scheduler = _RecordingLocaleScheduler();
+      final container = ProviderContainer(
+        overrides: [
+          maintenanceRepositoryProvider.overrideWithValue(repo),
+          settingsRepositoryProvider.overrideWithValue(
+            InMemorySettingsRepository(),
+          ),
+          reminderSchedulerProvider.overrideWithValue(scheduler),
+          clockProvider.overrideWithValue(_testClock),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final dashState = await container.read(dashboardNotifierProvider.future);
+      final targetItem = dashState.visibleItems.first;
+      final notifier = container.read(dashboardNotifierProvider.notifier);
+
+      final firstSnooze = notifier.snoozeItem(item: targetItem, days: 3);
+      final secondSnooze = notifier.snoozeItem(item: targetItem, days: 5);
+      final overlappingDelete = notifier.deleteItem(targetItem.id);
+
+      expect(
+        container.read(dashboardNotifierProvider).value?.busyItemIds,
+        contains(targetItem.id),
+      );
+      gate.complete();
+      await Future.wait<Object?>([firstSnooze, secondSnooze, overlappingDelete]);
+
+      expect(repo.snoozeCallCount, 1);
+      expect(repo.deleteCallCount, 0);
+      expect(
+        container.read(dashboardNotifierProvider).value?.busyItemIds,
+        isEmpty,
+      );
+
+      final localeNotifier = container.read(appLocaleProvider.notifier);
+      final f1 = localeNotifier.setLocale(const Locale('en'));
+      final f2 = localeNotifier.setLocale(const Locale('id'));
+      await Future.wait<void>([f1, f2]);
+
+      expect(scheduler.reconciledLangs, <String?>['en', 'id']);
+    },
+  );
+}
+
+class _DelayedConcurrencyRepo extends InMemoryMaintenanceRepository {
+  _DelayedConcurrencyRepo(this._gate);
+
+  final Future<void> _gate;
+  int snoozeCallCount = 0;
+  int deleteCallCount = 0;
+
+  @override
+  Future<Result<MaintenanceItem>> snoozeItem({
+    required String itemId,
+    required DateTime snoozedUntil,
+  }) async {
+    snoozeCallCount++;
+    await _gate;
+    return super.snoozeItem(itemId: itemId, snoozedUntil: snoozedUntil);
+  }
+
+  @override
+  Future<Result<void>> deleteItem(String itemId) async {
+    deleteCallCount++;
+    return super.deleteItem(itemId);
+  }
+}
+
+class _RecordingLocaleScheduler extends InMemoryReminderScheduler {
+  String? _currentLang;
+  final List<String?> reconciledLangs = <String?>[];
+
+  @override
+  void setPreferredLanguageCode(String? languageCode) {
+    _currentLang = languageCode;
+    super.setPreferredLanguageCode(languageCode);
+  }
+
+  @override
+  Future<void> reconcileAll(List<MaintenanceItem> items) async {
+    final langAtStart = _currentLang;
+    await Future<void>.delayed(Duration.zero);
+    reconciledLangs.add(langAtStart);
+  }
 }
 
 class _RecordingCancelScheduler extends InMemoryReminderScheduler {

@@ -394,16 +394,27 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
     required MaintenanceItem item,
     required int newMeter,
   }) async {
-    final useCase = ref.read(updateUsageMeterProvider);
-    final result = await useCase(item: item, newMeterReading: newMeter);
-    return switch (result) {
-      Error<MaintenanceItem>(:final failure) => failure,
-      Success<MaintenanceItem>() => () async {
-        ref.read(dataRevisionProvider.notifier).bump();
-        state = AsyncData(await _loadDashboard());
-        return null;
-      }(),
-    };
+    if (_inFlightItemIds.contains(item.id)) {
+      return null;
+    }
+    _setBusy(item.id, true);
+    try {
+      final useCase = ref.read(updateUsageMeterProvider);
+      final result = await useCase(item: item, newMeterReading: newMeter);
+      switch (result) {
+        case Error<MaintenanceItem>(:final failure):
+          return failure;
+        case Success<MaintenanceItem>():
+          ref.read(dataRevisionProvider.notifier).bump();
+          _inFlightItemIds.remove(item.id);
+          state = AsyncData(await _loadDashboard());
+          return null;
+      }
+    } finally {
+      if (_inFlightItemIds.contains(item.id)) {
+        _setBusy(item.id, false);
+      }
+    }
   }
 
   Future<Failure?> saveItem(MaintenanceItem item) async {
@@ -422,35 +433,57 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
   }
 
   Future<Failure?> deleteItem(String itemId) async {
-    final repo = ref.read(maintenanceRepositoryProvider);
-    final scheduler = ref.read(reminderSchedulerProvider);
-    final result = await repo.deleteItem(itemId);
-    return switch (result) {
-      Error<void>(:final failure) => failure,
-      Success<void>() => () async {
-        await scheduler.cancelForItem(itemId);
-        ref.read(dataRevisionProvider.notifier).bump();
-        state = AsyncData(await _loadDashboard());
-        return null;
-      }(),
-    };
+    if (_inFlightItemIds.contains(itemId)) {
+      return null;
+    }
+    _setBusy(itemId, true);
+    try {
+      final repo = ref.read(maintenanceRepositoryProvider);
+      final scheduler = ref.read(reminderSchedulerProvider);
+      final result = await repo.deleteItem(itemId);
+      switch (result) {
+        case Error<void>(:final failure):
+          return failure;
+        case Success<void>():
+          await scheduler.cancelForItem(itemId);
+          ref.read(dataRevisionProvider.notifier).bump();
+          _inFlightItemIds.remove(itemId);
+          state = AsyncData(await _loadDashboard());
+          return null;
+      }
+    } finally {
+      if (_inFlightItemIds.contains(itemId)) {
+        _setBusy(itemId, false);
+      }
+    }
   }
 
   Future<Failure?> snoozeItem({
     required MaintenanceItem item,
     required int days,
   }) async {
-    final now = ref.read(clockProvider)();
-    final useCase = ref.read(snoozeMaintenanceReminderProvider);
-    final result = await useCase(item: item, now: now, snoozeDays: days);
-    return switch (result) {
-      Error<MaintenanceItem>(:final failure) => failure,
-      Success<MaintenanceItem>() => () async {
-        ref.read(dataRevisionProvider.notifier).bump();
-        state = AsyncData(await _loadDashboard());
-        return null;
-      }(),
-    };
+    if (_inFlightItemIds.contains(item.id)) {
+      return null;
+    }
+    _setBusy(item.id, true);
+    try {
+      final now = ref.read(clockProvider)();
+      final useCase = ref.read(snoozeMaintenanceReminderProvider);
+      final result = await useCase(item: item, now: now, snoozeDays: days);
+      switch (result) {
+        case Error<MaintenanceItem>(:final failure):
+          return failure;
+        case Success<MaintenanceItem>():
+          ref.read(dataRevisionProvider.notifier).bump();
+          _inFlightItemIds.remove(item.id);
+          state = AsyncData(await _loadDashboard());
+          return null;
+      }
+    } finally {
+      if (_inFlightItemIds.contains(item.id)) {
+        _setBusy(item.id, false);
+      }
+    }
   }
 }
 
