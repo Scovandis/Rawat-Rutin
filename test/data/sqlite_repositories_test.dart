@@ -406,6 +406,59 @@ void main() {
             ''',
             FailureCode.backupCorruptColumns,
           ),
+          (
+            '''
+            {
+              "app": "RawatRutin",
+              "schema_version": 2,
+              "items": [
+                {
+                  "id": "dup_1",
+                  "name": "Barang A",
+                  "category": "vehicle",
+                  "scope": "personal",
+                  "trigger_type": "time",
+                  "interval_value": 30,
+                  "unit_label": "hari",
+                  "last_completed_at_ms": 1700000000000
+                },
+                {
+                  "id": "dup_1",
+                  "name": "Barang B",
+                  "category": "vehicle",
+                  "scope": "personal",
+                  "trigger_type": "time",
+                  "interval_value": 30,
+                  "unit_label": "hari",
+                  "last_completed_at_ms": 1700000000000
+                }
+              ]
+            }
+            ''',
+            FailureCode.backupInvalidEntry,
+          ),
+          (
+            '''
+            {
+              "app": "RawatRutin",
+              "schema_version": 2,
+              "items": [
+                {
+                  "id": "bad_type_item",
+                  "name": "Barang Opsional Rusak",
+                  "category": "vehicle",
+                  "scope": "personal",
+                  "assignee_name": 123,
+                  "trigger_type": "time",
+                  "interval_value": 30,
+                  "unit_label": "hari",
+                  "last_completed_at_ms": 1700000000000
+                }
+              ]
+            }
+            ''',
+            FailureCode.backupCorruptColumns,
+          ),
         ];
 
         for (final (badPayload, expectedCode) in invalidPayloads) {
@@ -532,6 +585,47 @@ void main() {
         expect(items.single.id, 'legacy_item_1');
         expect(items.single.techSpecNote, '');
         expect(schedulerSpy.reconciledBatches.length, 1);
+      },
+    );
+
+    test(
+      'importBackupJson melewati log bertipe opsional rusak tanpa melempar TypeError (RISK-1.1)',
+      () async {
+        final schedulerSpy = _RecordingReminderScheduler();
+        final backupRepo = BackupRepositoryImpl(sourceDb, schedulerSpy);
+        const badLogNotePayload = '''
+        {
+          "app": "RawatRutin",
+          "schema_version": 2,
+          "items": [
+            {
+              "id": "ok_item",
+              "name": "Barang Valid",
+              "category": "vehicle",
+              "scope": "personal",
+              "trigger_type": "time",
+              "interval_value": 30,
+              "unit_label": "hari",
+              "last_completed_at_ms": 1700000000000
+            }
+          ],
+          "logs": [
+            {
+              "id": "bad_log",
+              "item_id": "ok_item",
+              "completed_at_ms": 1700000000000,
+              "note": 999,
+              "previous_last_completed_at_ms": 1690000000000
+            }
+          ]
+        }
+        ''';
+
+        final importRes = await backupRepo.importBackupJson(badLogNotePayload);
+        expect(importRes.isSuccess, isTrue);
+        final summary = (importRes as Success<BackupSummary>).data;
+        expect(summary.itemCount, 1);
+        expect(summary.logCount, 0);
       },
     );
   });

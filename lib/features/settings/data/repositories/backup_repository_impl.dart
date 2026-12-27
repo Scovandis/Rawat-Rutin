@@ -172,8 +172,15 @@ class BackupRepositoryImpl implements BackupRepository {
             ),
           );
         }
+        if (!validItemIds.add(model.id)) {
+          return const Error(
+            BackupFailure(
+              'Terdapat ID barang duplikat di dalam JSON.',
+              code: FailureCode.backupInvalidEntry,
+            ),
+          );
+        }
         validatedItems.add(model);
-        validItemIds.add(model.id);
       }
 
       final validatedLogs = <MaintenanceLogModel>[];
@@ -397,21 +404,34 @@ class BackupRepositoryImpl implements BackupRepository {
       return null;
     }
 
+    final assigneeName = entry['assignee_name'];
+    if (assigneeName is! String?) return null;
+    final lastCompletedMeter = entry['last_completed_meter'];
+    if (lastCompletedMeter is! num?) return null;
+    final currentMeter = entry['current_meter'];
+    if (currentMeter is! num?) return null;
+    final techSpecNote = entry['tech_spec_note'];
+    if (techSpecNote is! String?) return null;
+    final sparePartName = entry['spare_part_name'];
+    if (sparePartName is! String?) return null;
+    final snoozedUntilMs = entry['snoozed_until_ms'];
+    if (snoozedUntilMs is! num?) return null;
+
     return MaintenanceItemModel(
       id: id,
       name: name,
       category: category,
       scope: scope,
-      assigneeName: entry['assignee_name'] as String?,
+      assigneeName: assigneeName,
       triggerType: triggerType,
       intervalValue: intervalValue.toInt(),
       unitLabel: unitLabel,
       lastCompletedAtMs: lastCompletedAtMs.toInt(),
-      lastCompletedMeter: (entry['last_completed_meter'] as num?)?.toInt() ?? 0,
-      currentMeter: (entry['current_meter'] as num?)?.toInt() ?? 0,
-      techSpecNote: (entry['tech_spec_note'] as String?) ?? '',
-      sparePartName: entry['spare_part_name'] as String?,
-      snoozedUntilMs: (entry['snoozed_until_ms'] as num?)?.toInt(),
+      lastCompletedMeter: lastCompletedMeter?.toInt() ?? 0,
+      currentMeter: currentMeter?.toInt() ?? 0,
+      techSpecNote: techSpecNote ?? '',
+      sparePartName: sparePartName,
+      snoozedUntilMs: snoozedUntilMs?.toInt(),
     );
   }
 
@@ -429,15 +449,21 @@ class BackupRepositoryImpl implements BackupRepository {
       return null;
     }
 
+    final meterReading = entry['meter_reading'];
+    if (meterReading is! num?) return null;
+    final note = entry['note'];
+    if (note is! String?) return null;
+    final prevMeter = entry['previous_last_completed_meter'];
+    if (prevMeter is! num?) return null;
+
     return MaintenanceLogModel(
       id: id,
       itemId: itemId,
       completedAtMs: completedAtMs.toInt(),
-      meterReading: (entry['meter_reading'] as num?)?.toInt(),
-      note: (entry['note'] as String?) ?? '',
+      meterReading: meterReading?.toInt(),
+      note: note ?? '',
       previousLastCompletedAtMs: prevAtMs.toInt(),
-      previousLastCompletedMeter:
-          (entry['previous_last_completed_meter'] as num?)?.toInt() ?? 0,
+      previousLastCompletedMeter: prevMeter?.toInt() ?? 0,
     );
   }
 }
