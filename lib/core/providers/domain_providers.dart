@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/services/support_service.dart';
+import 'package:rawat/features/maintenance/data/datasources/template_pack_datasource.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/repositories/asset_repository.dart';
 import 'package:rawat/features/maintenance/domain/repositories/maintenance_repository.dart';
+import 'package:rawat/features/maintenance/domain/repositories/template_pack_repository.dart';
 import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
 import 'package:rawat/features/settings/domain/entities/backup_summary.dart';
 import 'package:rawat/features/settings/domain/repositories/settings_repository.dart';
@@ -43,6 +45,10 @@ final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
 
 final assetRepositoryProvider = Provider<AssetRepository>((ref) {
   return InMemoryAssetRepository();
+});
+
+final templatePackRepositoryProvider = Provider<TemplatePackRepository>((ref) {
+  return const AssetTemplatePackRepository();
 });
 
 final supportServiceProvider = Provider<SupportService>((ref) {

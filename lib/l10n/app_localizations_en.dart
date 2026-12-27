@@ -842,4 +842,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closeAction => 'Close';
+
+  @override
+  String get addFromTemplateButton => 'Add from Template Pack';
+
+  @override
+  String get templatePacksTitle => 'Choose Maintenance Pack';
+
+  @override
+  String get templatePacksSubtitle =>
+      'Pick a category and bundle to activate multiple schedules and alarms at once.';
+
+  @override
+  String get templateAllCategories => 'All Categories';
+
+  @override
+  String templateTaskCountChip(int count) {
+    return '$count tasks';
+  }
+
+  @override
+  String get templateCreateAssetToggle => 'Also create Asset Identity Card';
+
+  @override
+  String get templateAssetNameLabel => 'Asset / Bundle Name';
+
+  @override
+  String get templateStartDatePrefix => 'Start:';
+
+  @override
+  String templateSaveSelectedButton(int count) {
+    return 'Save $count Tasks & Activate Alarms';
+  }
+
+  @override
+  String templateSavedToast(int count) {
+    return '$count maintenance schedules added.';
+  }
+
+  @override
+  String get templatePickAtLeastOne => 'Select at least 1 task to save.';
 }

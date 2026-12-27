@@ -19,10 +19,12 @@ class AddItemScreen extends ConsumerStatefulWidget {
     required this.onSaved,
     super.key,
     this.existingItem,
+    this.onOpenTemplatePacks,
   });
 
   final MaintenanceItem? existingItem;
   final VoidCallback onSaved;
+  final VoidCallback? onOpenTemplatePacks;
 
   @override
   ConsumerState<AddItemScreen> createState() => _AddItemScreenState();
@@ -246,12 +248,27 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                       children: [
             // 1. Template Siap Pakai (Hanya saat tambah baru)
             if (!_isEditing) ...[
-              Text(
-                l10n.templatesHeading,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.templatesHeading,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
               ),
+              if (widget.onOpenTemplatePacks != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                OutlinedButton.icon(
+                  key: const ValueKey<String>('add_from_template_button'),
+                  onPressed: widget.onOpenTemplatePacks,
+                  icon: const Icon(Icons.auto_awesome_mosaic_outlined, size: 18),
+                  label: Text(l10n.addFromTemplateButton),
+                ),
+              ],
               const SizedBox(height: AppSpacing.xs),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,

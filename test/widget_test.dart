@@ -9,6 +9,7 @@ import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/services/support_service.dart';
 import 'package:rawat/core/widgets/rawat_logo_mark.dart';
+import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/presentation/providers/maintenance_providers.dart';
@@ -24,6 +25,7 @@ Future<void> _scrollDashboardToTop(WidgetTester tester) async {
 
 Widget _buildTestApp({
   InMemoryMaintenanceRepository? repo,
+  InMemoryAssetRepository? assetRepo,
   InMemorySettingsRepository? settingsRepo,
   Locale? initialLocale,
 }) {
@@ -31,6 +33,9 @@ Widget _buildTestApp({
     overrides: [
       maintenanceRepositoryProvider.overrideWithValue(
         repo ?? InMemoryMaintenanceRepository(),
+      ),
+      assetRepositoryProvider.overrideWithValue(
+        assetRepo ?? InMemoryAssetRepository(),
       ),
       shoppingRepositoryProvider.overrideWithValue(
         InMemoryShoppingRepository(),
@@ -783,6 +788,73 @@ void main() {
       await Future.wait<void>([f1, f2]);
 
       expect(scheduler.reconciledLangs, <String?>['en', 'id']);
+    },
+  );
+
+  testWidgets(
+    'Tambah dari Template Paket menampilkan kategori, checklist tugas, dan menyimpan batch tanpa overflow di 320dp',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+      });
+
+      final repo = InMemoryMaintenanceRepository(initialItems: const []);
+      final assetRepo = InMemoryAssetRepository();
+      await tester.pumpWidget(
+        _buildTestApp(
+          repo: repo,
+          assetRepo: assetRepo,
+          initialLocale: const Locale('id'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Tambah Barang'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey<String>('add_from_template_button')));
+      await tester.pumpAndSettle();
+
+      // Pilih kategori Kendaraan lalu pilih paket Mobil Harian
+      final catChip = find.byKey(const ValueKey<String>('tpl_cat_vehicle'));
+      await tester.ensureVisible(catChip);
+      await tester.tap(catChip);
+      await tester.pumpAndSettle();
+      final carCard = find.byKey(const ValueKey<String>('pack_card_pack_daily_car'));
+      await tester.ensureVisible(carCard);
+      await tester.tap(carCard);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Simpan 5 Tugas & Aktifkan Alarm'), findsOneWidget);
+
+      // Hapus centang 1 tugas ("Cek Aki & Tegangan Pengisian")
+      final batteryCheckbox = find.text('Cek Aki & Tegangan Pengisian');
+      await tester.scrollUntilVisible(
+        batteryCheckbox,
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(batteryCheckbox);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Simpan 4 Tugas & Aktifkan Alarm'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey<String>('template_save_batch_button')));
+      await tester.pumpAndSettle();
+
+      final savedItems =
+          (await repo.getAllItems() as Success<List<MaintenanceItem>>).data;
+      final savedAssets =
+          (await assetRepo.getAllAssets() as Success<List<AssetIdentity>>).data;
+      expect(savedItems.length, 4);
+      expect(savedAssets.length, 1);
+      expect(tester.takeException(), isNull);
     },
   );
 }

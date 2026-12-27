@@ -245,5 +245,17 @@
   "privacySummaryFeedback": "Notification and startup permissions are used solely for local 08:30 AM H-3 & due-day reminders. Feedback & Suggestions only pre-fills device info in an email draft that is sent only if you tap send.",
   "privacyReadOnlineButton": "Read Full Policy (Web)",
   "privacyOpenBrowserError": "No browser app found to open the privacy policy link.",
-  "closeAction": "Close"
+  "closeAction": "Close",
+
+  "addFromTemplateButton": "Add from Template Pack",
+  "templatePacksTitle": "Choose Maintenance Pack",
+  "templatePacksSubtitle": "Pick a category and bundle to activate multiple schedules and alarms at once.",
+  "templateAllCategories": "All Categories",
+  "templateTaskCountChip": "{count} tasks",
+  "templateCreateAssetToggle": "Also create Asset Identity Card",
+  "templateAssetNameLabel": "Asset / Bundle Name",
+  "templateStartDatePrefix": "Start:",
+  "templateSaveSelectedButton": "Save {count} Tasks & Activate Alarms",
+  "templateSavedToast": "{count} maintenance schedules added.",
+  "templatePickAtLeastOne": "Select at least 1 task to save."
 }

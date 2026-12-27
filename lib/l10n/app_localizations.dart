@@ -1477,6 +1477,72 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tutup'**
   String get closeAction;
+
+  /// No description provided for @addFromTemplateButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah dari Template Paket'**
+  String get addFromTemplateButton;
+
+  /// No description provided for @templatePacksTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Paket Perawatan'**
+  String get templatePacksTitle;
+
+  /// No description provided for @templatePacksSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kategori dan paket untuk langsung mengaktifkan beberapa jadwal sekaligus.'**
+  String get templatePacksSubtitle;
+
+  /// No description provided for @templateAllCategories.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua Kategori'**
+  String get templateAllCategories;
+
+  /// No description provided for @templateTaskCountChip.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} tugas'**
+  String templateTaskCountChip(int count);
+
+  /// No description provided for @templateCreateAssetToggle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat juga Kartu Identitas Aset'**
+  String get templateCreateAssetToggle;
+
+  /// No description provided for @templateAssetNameLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama Aset / Paket'**
+  String get templateAssetNameLabel;
+
+  /// No description provided for @templateStartDatePrefix.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai:'**
+  String get templateStartDatePrefix;
+
+  /// No description provided for @templateSaveSelectedButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan {count} Tugas & Aktifkan Alarm'**
+  String templateSaveSelectedButton(int count);
+
+  /// No description provided for @templateSavedToast.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} jadwal perawatan berhasil ditambahkan.'**
+  String templateSavedToast(int count);
+
+  /// No description provided for @templatePickAtLeastOne.
+  ///
+  /// In id, this message translates to:
+  /// **'Centang minimal 1 tugas untuk disimpan.'**
+  String get templatePickAtLeastOne;
 }
 
 class _AppLocalizationsDelegate

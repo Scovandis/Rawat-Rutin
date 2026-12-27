@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "id": "pack_freshwater_aquarium",
+      "category": "hobby",
+      "title_id": "Akuarium Air Tawar",
+      "title_en": "Freshwater Aquarium",
+      "subtitle_id": "4 perawatan rutin air, filter & suhu akuarium",
+      "subtitle_en": "4 routine care tasks for water, filters & heater",
+      "tasks": [
+        {
+          "id": "aq_water_change",
+          "name_id": "Kuras Air 20-30%",
+          "name_en": "20-30% Water Change",
+          "trigger_type": "time",
+          "interval_value": 7,
+          "unit_label": "hari",
+          "tech_spec_id": "Tambahkan antiklorin sesuai volume kuras",
+          "tech_spec_en": "Dose dechlorinator according to replaced volume",
+          "spare_part_id": "Obat Antiklorin",
+          "spare_part_en": "Water Dechlorinator"
+        },
+        {
+          "id": "aq_sponge_filter",
+          "name_id": "Bersihkan Spons Filter",
+          "name_en": "Rinse Filter Sponge",
+          "trigger_type": "time",
+          "interval_value": 30,
+          "unit_label": "hari",
+          "tech_spec_id": "Bilas memakai air akuarium agar bakteri baik terjaga",
+          "tech_spec_en": "Rinse gently in old tank water to preserve bio-bacteria"
+        },
+        {
+          "id": "aq_chem_media",
+          "name_id": "Cek / Ganti Media Filter Kimia",
+          "name_en": "Check / Replace Chemical Media",
+          "trigger_type": "time",
+          "interval_value": 90,
+          "unit_label": "hari",
+          "tech_spec_id": "Karbon aktif / resin penyerap amonia",
+          "tech_spec_en": "Activated carbon / ammonia absorber cartridge",
+          "spare_part_id": "Media Filter Kimia",
+          "spare_part_en": "Chemical Filter Media"
+        },
+        {
+          "id": "aq_heater_calib",
+          "name_id": "Kalibrasi / Cek Suhu & Pemanas",
+          "name_en": "Check & Calibrate Heater / Thermometer",
+          "trigger_type": "time",
+          "interval_value": 180,
+          "unit_label": "hari",
+          "tech_spec_id": "Pastikan suhu stabil sesuai jenis ikan (24-27 C)",
+          "tech_spec_en": "Verify stable temperature matching livestock target"
+        }
+      ]
+    },
+    {
+      "id": "pack_daily_car",
+      "category": "vehicle",
+      "title_id": "Mobil Harian",
+      "title_en": "Daily Car",
+      "subtitle_id": "5 jadwal perawatan ban, cairan, oli & aki mobil",
+      "subtitle_en": "5 essential car care tasks (tires, fluids, oil & battery)",
+      "tasks": [
+        {
+          "id": "car_tire_pressure",
+          "name_id": "Cek Tekanan Angin & Alur Ban",
+          "name_en": "Check Tire Pressure & Tread",
+          "trigger_type": "time",
+          "interval_value": 14,
+          "unit_label": "hari",
+          "tech_spec_id": "Cek saat kondisi ban dingin (mis. 32-34 psi)",
+          "tech_spec_en": "Measure when tires are cold (e.g. 32-34 psi)"
+        },
+        {
+          "id": "car_fluids",
+          "name_id": "Cek Air Radiator, Wiper & Oli",
+          "name_en": "Check Coolant, Washer Fluid & Dipstick",
+          "trigger_type": "time",
+          "interval_value": 30,
+          "unit_label": "hari",
+          "tech_spec_id": "Periksa batas MIN/MAX reservoir & warna oli",
+          "tech_spec_en": "Inspect MIN/MAX reservoir marks and oil condition",
+          "spare_part_id": "Air Radiator & Wiper Fluid",
+          "spare_part_en": "Coolant & Washer Fluid"
+        },
+        {
+          "id": "car_engine_oil",
+          "name_id": "Ganti Oli Mesin Mobil",
+          "name_en": "Engine Oil & Filter Change",
+          "trigger_type": "usage",
+          "interval_value": 5000,
+          "unit_label": "km",
+          "tech_spec_id": "Ganti tiap 5.000-10.000 km atau 6 bulan sekali",
+          "tech_spec_en": "Change every 5,000-10,000 km or 6 months",
+          "spare_part_id": "Oli Mesin & Filter Oli",
+          "spare_part_en": "Engine Oil & Oil Filter"
+        },
+        {
+          "id": "car_tire_rotation",
+          "name_id": "Rotasi Ban & Spooring-Balancing",
+          "name_en": "Tire Rotation & Wheel Alignment",
+          "trigger_type": "time",
+          "interval_value": 180,
+          "unit_label": "hari",
+          "tech_spec_id": "Rotasi silang tiap 6 bulan agar aus ban merata",
+          "tech_spec_en": "Rotate tires every 6 months for even tread wear"
+        },
+        {
+          "id": "car_battery",
+          "name_id": "Cek Aki & Tegangan Pengisian",
+          "name_en": "Check Car Battery Health",
+          "trigger_type": "time",
+          "interval_value": 365,
+          "unit_label": "hari",
+          "tech_spec_id": "Cek voltase starter, terminal, dan level air aki",
+          "tech_spec_en": "Test CCA voltage, clean terminals, and electrolyte level"
+        }
+      ]
+    },
+    {
+      "id": "pack_home_ac",
+      "category": "homeElectronics",
+      "title_id": "AC Rumah",
+      "title_en": "Home AC Unit",
+      "subtitle_id": "3 jadwal perawatan filter, cuci besar & freon AC",
+      "subtitle_en": "3 schedules for AC air filter, deep clean & refrigerant",
+      "tasks": [
+        {
+          "id": "ac_inner_filter",
+          "name_id": "Cuci Filter Udara Dalam AC",
+          "name_en": "Clean Indoor AC Air Filter",
+          "trigger_type": "time",
+          "interval_value": 30,
+          "unit_label": "hari",
+          "tech_spec_id": "Lepas saringan unit indoor, bilas air bersih & keringkan",
+          "tech_spec_en": "Remove mesh filters, rinse with water and air dry"
+        },
+        {
+          "id": "ac_deep_service",
+          "name_id": "Cuci Besar / Service Teknisi AC",
+          "name_en": "Deep AC Jet Wash Service",
+          "trigger_type": "time",
+          "interval_value": 90,
+          "unit_label": "hari",
+          "tech_spec_id": "Cuci evaporator indoor, kondensor outdoor & saluran drain",
+          "tech_spec_en": "Flush evaporator coils, condenser unit & drain line"
+        },
+        {
+          "id": "ac_freon_check",
+          "name_id": "Cek Tekanan Freon AC",
+          "name_en": "Inspect Refrigerant Pressure",
+          "trigger_type": "time",
+          "interval_value": 365,
+          "unit_label": "hari",
+          "tech_spec_id": "Cek tekanan R32/R410A & sambungan pipa flare",
+          "tech_spec_en": "Check R32/R410A pressure and flare joint leaks"
+        }
+      ]
+    },
+    {
+      "id": "pack_power_tools",
+      "category": "powerTools",
+      "title_id": "Perkakas Listrik / Bengkel",
+      "title_en": "Power Tools & Workshop",
+      "subtitle_id": "3 jadwal rawat bor, gerinda & perkakas motor listrik",
+      "subtitle_en": "3 schedules for drills, grinders & corded power tools",
+      "tasks": [
+        {
+          "id": "tool_vent_cable",
+          "name_id": "Bersihkan Debu Ventilasi & Cek Kabel",
+          "name_en": "Clean Vents & Inspect Power Cord",
+          "trigger_type": "time",
+          "interval_value": 30,
+          "unit_label": "hari",
+          "tech_spec_id": "Semprot angin / kuas lubang pendingin & cek isolasi kabel",
+          "tech_spec_en": "Blow out cooling slots and inspect cord/plug insulation"
+        },
+        {
+          "id": "tool_gear_grease",
+          "name_id": "Beri Pelumas / Grease pada Gear",
+          "name_en": "Re-grease Gearbox Assembly",
+          "trigger_type": "time",
+          "interval_value": 90,
+          "unit_label": "hari",
+          "tech_spec_id": "Tambahkan stempet/grease lithium di rumah gear",
+          "tech_spec_en": "Apply lithium gear grease inside gearbox housing",
+          "spare_part_id": "Grease Pelumas Gear",
+          "spare_part_en": "Lithium Gear Grease"
+        },
+        {
+          "id": "tool_carbon_brush",
+          "name_id": "Cek Carbon Brush",
+          "name_en": "Inspect Carbon Brushes",
+          "trigger_type": "time",
+          "interval_value": 180,
+          "unit_label": "hari",
+          "tech_spec_id": "Ganti sepasang bila panjang arang tersisa < 5 mm",
+          "tech_spec_en": "Replace pair if remaining brush length is under 5 mm",
+          "spare_part_id": "Carbon Brush",
+          "spare_part_en": "Carbon Brush Set"
+        }
+      ]
+    }
+  ]
+}

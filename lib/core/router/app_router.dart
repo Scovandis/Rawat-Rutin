@@ -7,6 +7,7 @@ import 'package:rawat/features/maintenance/presentation/providers/maintenance_pr
 import 'package:rawat/features/maintenance/presentation/screens/add_item_screen.dart';
 import 'package:rawat/features/maintenance/presentation/screens/dashboard_screen.dart';
 import 'package:rawat/features/maintenance/presentation/screens/item_detail_screen.dart';
+import 'package:rawat/features/maintenance/presentation/screens/template_pack_screen.dart';
 import 'package:rawat/features/settings/presentation/screens/backup_screen.dart';
 import 'package:rawat/features/shopping/presentation/screens/shopping_screen.dart';
 
@@ -15,6 +16,7 @@ abstract final class AppRoutes {
   static const String shopping = 'shopping';
   static const String backup = 'backup';
   static const String addItem = 'add-item';
+  static const String templatePacks = 'template-packs';
   static const String itemDetail = 'item-detail';
   static const String editItem = 'edit-item';
 }
@@ -78,6 +80,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: AppRoutes.addItem,
         builder: (context, state) => AddItemScreen(
           onSaved: () => context.pop(),
+          onOpenTemplatePacks: () => context.pushNamed(AppRoutes.templatePacks),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/barang/template',
+        name: AppRoutes.templatePacks,
+        builder: (context, state) => TemplatePackScreen(
+          onSaved: () => context.goNamed(AppRoutes.dashboard),
         ),
       ),
       GoRoute(

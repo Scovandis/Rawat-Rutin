@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
+import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
+import 'package:rawat/features/maintenance/domain/entities/template_pack.dart';
 
 class RecentCompletionToast extends Equatable {
   const RecentCompletionToast({
@@ -432,6 +434,32 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
     };
   }
 
+  Future<Failure?> saveItemBatch(
+    List<MaintenanceItem> items, {
+    AssetIdentity? linkedAsset,
+  }) async {
+    if (linkedAsset != null) {
+      final assetRes = await ref.read(assetRepositoryProvider).saveAsset(
+            linkedAsset,
+          );
+      if (assetRes case Error<AssetIdentity>(:final failure)) {
+        return failure;
+      }
+    }
+    final useCase = ref.read(saveMaintenanceBatchProvider);
+    final result = await useCase(items);
+    return switch (result) {
+      Error<List<MaintenanceItem>>(:final failure) => failure,
+      Success<List<MaintenanceItem>>(:final data) => () async {
+        _scope = data.first.scope;
+        await _persistFilters();
+        ref.read(dataRevisionProvider.notifier).bump();
+        state = AsyncData(await _loadDashboard());
+        return null;
+      }(),
+    };
+  }
+
   Future<Failure?> deleteItem(String itemId) async {
     if (_inFlightItemIds.contains(itemId)) {
       return null;
@@ -491,6 +519,14 @@ final dashboardNotifierProvider =
     AsyncNotifierProvider<DashboardNotifier, DashboardState>(
       DashboardNotifier.new,
     );
+
+final templatePacksProvider = FutureProvider<List<TemplatePack>>((ref) async {
+  final result = await ref.read(templatePackRepositoryProvider).loadPacks();
+  return switch (result) {
+    Success<List<TemplatePack>>(:final data) => data,
+    Error<List<TemplatePack>>(:final failure) => throw failure,
+  };
+});
 
 class ItemDetailBundle extends Equatable {
   const ItemDetailBundle({

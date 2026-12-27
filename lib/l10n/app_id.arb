@@ -441,5 +441,32 @@
   "privacySummaryFeedback": "Izin notifikasi dan mulai ulang hanya dipakai untuk pengingat lokal H-3 & Hari-H pukul 08:30. Menu Masukan & Saran menyisipkan info teknis perangkat di draf email yang baru terkirim bila Anda menekan kirim.",
   "privacyReadOnlineButton": "Baca Versi Lengkap (Web)",
   "privacyOpenBrowserError": "Tidak ada browser untuk membuka tautan kebijakan privasi.",
-  "closeAction": "Tutup"
+  "closeAction": "Tutup",
+
+  "addFromTemplateButton": "Tambah dari Template Paket",
+  "templatePacksTitle": "Pilih Paket Perawatan",
+  "templatePacksSubtitle": "Pilih kategori dan paket untuk langsung mengaktifkan beberapa jadwal sekaligus.",
+  "templateAllCategories": "Semua Kategori",
+  "templateTaskCountChip": "{count} tugas",
+  "@templateTaskCountChip": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "templateCreateAssetToggle": "Buat juga Kartu Identitas Aset",
+  "templateAssetNameLabel": "Nama Aset / Paket",
+  "templateStartDatePrefix": "Mulai:",
+  "templateSaveSelectedButton": "Simpan {count} Tugas & Aktifkan Alarm",
+  "@templateSaveSelectedButton": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "templateSavedToast": "{count} jadwal perawatan berhasil ditambahkan.",
+  "@templateSavedToast": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "templatePickAtLeastOne": "Centang minimal 1 tugas untuk disimpan."
 }

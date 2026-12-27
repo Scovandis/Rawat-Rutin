@@ -4,7 +4,9 @@ import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/services/notification_service.dart';
+import 'package:rawat/features/maintenance/data/datasources/template_pack_datasource.dart';
 import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
+import 'package:rawat/features/maintenance/domain/entities/template_pack.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
@@ -399,6 +401,30 @@ void main() {
         ]);
         expect(batchRes.isSuccess, isTrue);
         expect(scheduled.length, 2);
+      },
+    );
+
+    test(
+      'AssetTemplatePackRepository memuat 4 paket preset JSON lokal lengkap dengan tugasnya',
+      () async {
+        TestWidgetsFlutterBinding.ensureInitialized();
+        const repo = AssetTemplatePackRepository();
+        final res = await repo.loadPacks();
+        expect(res.isSuccess, isTrue);
+        final packs = (res as Success<List<TemplatePack>>).data;
+        expect(packs.length, 4);
+        expect(
+          packs.map((p) => p.id),
+          containsAll(<String>[
+            'pack_freshwater_aquarium',
+            'pack_daily_car',
+            'pack_home_ac',
+            'pack_power_tools',
+          ]),
+        );
+        final carPack = packs.firstWhere((p) => p.id == 'pack_daily_car');
+        expect(carPack.tasks.length, 5);
+        expect(carPack.localizedTitle('en'), 'Daily Car');
       },
     );
   });

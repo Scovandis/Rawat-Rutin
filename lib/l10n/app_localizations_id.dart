@@ -816,4 +816,45 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get closeAction => 'Tutup';
+
+  @override
+  String get addFromTemplateButton => 'Tambah dari Template Paket';
+
+  @override
+  String get templatePacksTitle => 'Pilih Paket Perawatan';
+
+  @override
+  String get templatePacksSubtitle =>
+      'Pilih kategori dan paket untuk langsung mengaktifkan beberapa jadwal sekaligus.';
+
+  @override
+  String get templateAllCategories => 'Semua Kategori';
+
+  @override
+  String templateTaskCountChip(int count) {
+    return '$count tugas';
+  }
+
+  @override
+  String get templateCreateAssetToggle => 'Buat juga Kartu Identitas Aset';
+
+  @override
+  String get templateAssetNameLabel => 'Nama Aset / Paket';
+
+  @override
+  String get templateStartDatePrefix => 'Mulai:';
+
+  @override
+  String templateSaveSelectedButton(int count) {
+    return 'Simpan $count Tugas & Aktifkan Alarm';
+  }
+
+  @override
+  String templateSavedToast(int count) {
+    return '$count jadwal perawatan berhasil ditambahkan.';
+  }
+
+  @override
+  String get templatePickAtLeastOne =>
+      'Centang minimal 1 tugas untuk disimpan.';
 }
