@@ -315,15 +315,11 @@ class _DashboardHeader extends StatelessWidget {
         AppSpacing.md,
         AppSpacing.sm,
       ),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AppSpacing.sm,
-        runSpacing: AppSpacing.xs,
-        children: [
-          // Mode cari: sembunyikan baris brand agar hasil tetap terlihat di atas keyboard.
-          if (!isSearchOpen)
-          Row(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth >= 620;
+
+          final brandContent = Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               const RawatLogoMark(size: 38),
@@ -380,16 +376,16 @@ class _DashboardHeader extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-          Row(
+          );
+
+          final scopeToggle = _ScopeSegmentedToggle(
+            selectedScope: selectedScope,
+            onChanged: onScopeChanged,
+          );
+
+          final utilityIcons = Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Flexible(
-                child: _ScopeSegmentedToggle(
-                  selectedScope: selectedScope,
-                  onChanged: onScopeChanged,
-                ),
-              ),
               if (onOpenAssets != null)
                 IconButton(
                   key: const ValueKey<String>('dashboard_assets_button'),
@@ -408,8 +404,46 @@ class _DashboardHeader extends StatelessWidget {
                 selectedIcon: const Icon(Icons.search_off_rounded),
               ),
             ],
-          ),
-        ],
+          );
+
+          if (isSearchOpen || isWide) {
+            return Row(
+              children: [
+                if (!isSearchOpen) ...[
+                  Expanded(child: brandContent),
+                  const SizedBox(width: AppSpacing.sm),
+                ],
+                Flexible(
+                  flex: isSearchOpen ? 1 : 0,
+                  child: Align(
+                    alignment: isSearchOpen
+                        ? Alignment.centerLeft
+                        : Alignment.centerRight,
+                    child: scopeToggle,
+                  ),
+                ),
+                utilityIcons,
+              ],
+            );
+          }
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: brandContent),
+                  utilityIcons,
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: scopeToggle,
+              ),
+            ],
+          );
+        },
       ),
     );
   }
