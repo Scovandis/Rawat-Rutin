@@ -738,6 +738,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(privacyBtn);
       await tester.pumpAndSettle();
+      expect(find.textContaining('on-device'), findsOneWidget);
+      expect(find.textContaining('H-30 garansi'), findsOneWidget);
       expect(find.text('Baca Versi Lengkap (Web)'), findsOneWidget);
 
       await tester.tap(find.text('Baca Versi Lengkap (Web)'));

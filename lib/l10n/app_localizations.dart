@@ -1457,13 +1457,13 @@ abstract class AppLocalizations {
   /// No description provided for @privacySummaryOffline.
   ///
   /// In id, this message translates to:
-  /// **'Seluruh data perawatan, catatan servis, daftar belanja, dan pengaturan disimpan 100% lokal di perangkat Anda. RawatRutin tidak memerlukan akun serta tidak mengirim data pribadi ke server atau SDK iklan.'**
+  /// **'Seluruh jadwal, kartu aset, foto aset/struk (rawat_photos), riwayat servis, dan snapshot widget disimpan 100% lokal di perangkat. Pemindaian struk diproses on-device oleh Google ML Kit tanpa mengirim data atau foto ke server RawatRutin.'**
   String get privacySummaryOffline;
 
   /// No description provided for @privacySummaryFeedback.
   ///
   /// In id, this message translates to:
-  /// **'Izin notifikasi dan mulai ulang hanya dipakai untuk pengingat lokal H-3 & Hari-H pukul 08:30. Menu Masukan & Saran menyisipkan info teknis perangkat di draf email yang baru terkirim bila Anda menekan kirim.'**
+  /// **'Izin notifikasi & mulai ulang dipakai untuk pengingat lokal H-3, Hari-H pukul 08:30, dan H-30 garansi. Akses kamera, galeri, serta ekspor/restore (.json/.zip/.pdf/.csv) hanya aktif saat Anda memilihnya; Masukan & Saran mengisi draf email yang baru terkirim bila Anda menekan kirim.'**
   String get privacySummaryFeedback;
 
   /// No description provided for @privacyReadOnlineButton.

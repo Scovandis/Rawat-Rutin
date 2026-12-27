@@ -834,11 +834,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacySummaryOffline =>
-      'All maintenance schedules, service logs, shopping lists, and settings are stored 100% locally on your device. RawatRutin requires no account and sends no personal data to external servers or ad SDKs.';
+      'All schedules, asset cards, asset/receipt photos (rawat_photos), service logs, and widget snapshots stay 100% local on your device. Receipt scanning runs on-device via Google ML Kit without sending data or photos to RawatRutin servers.';
 
   @override
   String get privacySummaryFeedback =>
-      'Notification and startup permissions are used solely for local 08:30 AM H-3 & due-day reminders. Feedback & Suggestions only pre-fills device info in an email draft that is sent only if you tap send.';
+      'Notification and startup permissions power local 08:30 AM H-3, due-day, and 30-day warranty reminders. Camera, gallery, and export/restore (.json/.zip/.pdf/.csv) access run only on your tap; Feedback pre-fills an email draft sent only if you tap send.';
 
   @override
   String get privacyReadOnlineButton => 'Read Full Policy (Web)';
