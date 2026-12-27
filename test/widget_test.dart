@@ -1129,6 +1129,44 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'AddItemScreen menampilkan saran interval otomatis saat mengetik nama barang tanpa overflow',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+      });
+
+      await tester.pumpWidget(
+        _buildTestApp(initialLocale: const Locale('id')),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.pumpAndSettle();
+
+      final nameField = find.byKey(const ValueKey<String>('add_item_name_field'));
+      await tester.ensureVisible(nameField);
+      await tester.pumpAndSettle();
+      await tester.enterText(nameField, 'Pompa Air Sanyo');
+      await tester.pumpAndSettle();
+
+      final chip = find.byKey(const ValueKey<String>('suggestion_sug_water_pump'));
+      expect(chip, findsOneWidget);
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+
+      expect(find.text('180'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 class _DelayedConcurrencyRepo extends InMemoryMaintenanceRepository {

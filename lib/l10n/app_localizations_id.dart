@@ -1057,4 +1057,8 @@ class AppLocalizationsId extends AppLocalizations {
   String statsForecastHint(int count) {
     return 'Berdasarkan rata-rata riwayat biaya dari $count tugas yang jatuh tempo dalam 30 hari ke depan.';
   }
+
+  @override
+  String get intervalSuggestionHeading =>
+      'Saran interval otomatis (ketuk untuk terapkan):';
 }

@@ -319,5 +319,6 @@
   "statsRankingTitle": "Spending by Asset / Item",
   "statsRankingEmpty": "Add service costs in your logs to see this year's expense ranking.",
   "statsForecastTitle": "Estimated Cost (Next 30 Days)",
-  "statsForecastHint": "Estimated from historical average costs across {count} upcoming or due tasks in the next 30 days."
+  "statsForecastHint": "Estimated from historical average costs across {count} upcoming or due tasks in the next 30 days.",
+  "intervalSuggestionHeading": "Suggested schedule (tap to apply):"
 }

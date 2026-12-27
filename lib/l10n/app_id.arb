@@ -572,5 +572,6 @@
     "placeholders": {
       "count": { "type": "int" }
     }
-  }
+  },
+  "intervalSuggestionHeading": "Saran interval otomatis (ketuk untuk terapkan):"
 }

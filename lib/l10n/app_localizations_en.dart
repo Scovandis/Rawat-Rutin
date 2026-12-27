@@ -1081,4 +1081,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String statsForecastHint(int count) {
     return 'Estimated from historical average costs across $count upcoming or due tasks in the next 30 days.';
   }
+
+  @override
+  String get intervalSuggestionHeading => 'Suggested schedule (tap to apply):';
 }

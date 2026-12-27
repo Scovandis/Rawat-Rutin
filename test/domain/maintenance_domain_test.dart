@@ -12,6 +12,7 @@ import 'package:rawat/features/maintenance/domain/entities/template_pack.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
+import 'package:rawat/features/maintenance/domain/services/interval_suggestion_engine.dart';
 import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
 import 'package:rawat/features/maintenance/presentation/providers/asset_providers.dart';
 
@@ -494,6 +495,29 @@ void main() {
         final delErr = await notifier.deleteAsset(asset.id);
         expect(delErr, isNull);
         expect(spy.cancelledWarrantyAssetIds, <String>['asset_ac_1']);
+      },
+    );
+
+    test(
+      'IntervalSuggestionEngine menyarankan interval & spesifikasi relevan secara lokal',
+      () {
+        expect(IntervalSuggestionEngine.suggest('a'), isEmpty);
+
+        final roSuggestions = IntervalSuggestionEngine.suggest('Filter Air RO');
+        expect(roSuggestions, isNotEmpty);
+        expect(roSuggestions.first.id, 'sug_ro_filter');
+        expect(roSuggestions.first.triggerType, TriggerType.usage);
+        expect(roSuggestions.first.intervalValue, 1000);
+        expect(roSuggestions.first.unitCode, 'liter');
+
+        final pumpSuggestions = IntervalSuggestionEngine.suggest('Pompa Air Jet');
+        expect(pumpSuggestions, isNotEmpty);
+        expect(pumpSuggestions.first.id, 'sug_water_pump');
+        expect(pumpSuggestions.first.intervalValue, 180);
+
+        final carOil = IntervalSuggestionEngine.suggest('Oli Mobil Avanza');
+        expect(carOil.first.id, 'sug_car_oil');
+        expect(carOil.first.intervalValue, 5000);
       },
     );
   });

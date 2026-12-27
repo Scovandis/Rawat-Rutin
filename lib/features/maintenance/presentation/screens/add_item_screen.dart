@@ -10,6 +10,7 @@ import 'package:rawat/core/theme/app_theme.dart';
 import 'package:rawat/features/maintenance/domain/entities/item_template.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
+import 'package:rawat/features/maintenance/domain/services/interval_suggestion_engine.dart';
 import 'package:rawat/features/maintenance/presentation/providers/asset_providers.dart';
 import 'package:rawat/features/maintenance/presentation/providers/maintenance_providers.dart';
 import 'package:rawat/l10n/app_localizations.dart';
@@ -48,6 +49,8 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
   late DateTime _lastCompletedAt;
   String? _selectedTemplateId;
   String? _selectedAssetId;
+  String? _appliedSuggestionId;
+  List<IntervalSuggestion> _nameSuggestions = const <IntervalSuggestion>[];
   bool _isSaving = false;
   bool _didInitLocalizedUnit = false;
 
@@ -116,6 +119,38 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
       _unitCtrl.text = tpl.localizedUnit(l10n);
       _techSpecCtrl.text = tpl.localizedTechSpec(l10n);
       _sparePartCtrl.text = tpl.localizedSparePart(l10n) ?? '';
+      _nameSuggestions = const <IntervalSuggestion>[];
+      _appliedSuggestionId = null;
+    });
+  }
+
+  void _onNameChanged(String value) {
+    if (_isEditing) {
+      return;
+    }
+    final next = IntervalSuggestionEngine.suggest(value);
+    if (next != _nameSuggestions) {
+      setState(() {
+        _nameSuggestions = next;
+        _appliedSuggestionId = null;
+      });
+    }
+  }
+
+  void _applySuggestion(IntervalSuggestion suggestion, AppLocalizations l10n) {
+    final lang = l10n.localeName;
+    setState(() {
+      _appliedSuggestionId = suggestion.id;
+      _category = suggestion.category;
+      _triggerType = suggestion.triggerType;
+      _intervalCtrl.text = suggestion.intervalValue.toString();
+      _unitCtrl.text =
+          suggestion.unitCode == 'hari' ? l10n.unitDays : suggestion.unitCode;
+      _techSpecCtrl.text = suggestion.localizedTechSpec(lang);
+      final sparePart = suggestion.localizedSparePart(lang);
+      if (sparePart != null && sparePart.isNotEmpty) {
+        _sparePartCtrl.text = sparePart;
+      }
     });
   }
 
@@ -310,7 +345,9 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
 
                     // Kolom 1: Nama Barang
                     TextFormField(
+                      key: const ValueKey<String>('add_item_name_field'),
                       controller: _nameCtrl,
+                      onChanged: _onNameChanged,
                       decoration: InputDecoration(
                         labelText: l10n.fieldItemNameLabel,
                         hintText: l10n.fieldItemNameHint,
@@ -319,6 +356,36 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                           ? l10n.fieldItemNameError
                           : null,
                     ),
+                    if (!_isEditing && _nameSuggestions.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        l10n.intervalSuggestionHeading,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          for (final sug in _nameSuggestions)
+                            ChoiceChip(
+                              key: ValueKey<String>('suggestion_${sug.id}'),
+                              avatar: const Icon(
+                                Icons.auto_fix_high_rounded,
+                                size: 16,
+                              ),
+                              label: Text(
+                                sug.localizedTitle(l10n.localeName),
+                              ),
+                              selected: _appliedSuggestionId == sug.id,
+                              onSelected: (_) => _applySuggestion(sug, l10n),
+                            ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.md),
 
                     // Kolom 2: Jenis Pemicu & Siklus Perawatan

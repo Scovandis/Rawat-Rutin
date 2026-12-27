@@ -1897,6 +1897,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Berdasarkan rata-rata riwayat biaya dari {count} tugas yang jatuh tempo dalam 30 hari ke depan.'**
   String statsForecastHint(int count);
+
+  /// No description provided for @intervalSuggestionHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Saran interval otomatis (ketuk untuk terapkan):'**
+  String get intervalSuggestionHeading;
 }
 
 class _AppLocalizationsDelegate
