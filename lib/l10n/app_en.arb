@@ -188,6 +188,8 @@
   "notifPrepBodyNoPart": "Maintenance is due in 3 days. Prepare your schedule or technician now.",
   "notifDueTitle": "Time for Maintenance: {itemName}",
   "notifDueBody": "Today is maintenance day for {itemName}. Tap \"Done Today\" once completed.",
+  "notifWarrantyTitle": "Warranty 30-Day Notice: {assetName}",
+  "notifWarrantyBody": "Warranty for {assetName} expires in 30 days. Check your receipt before it expires.",
 
   "errDatabaseLoadItems": "Failed to load maintenance items.",
   "errItemNotFound": "Item not found.",

@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
@@ -23,7 +24,16 @@ class NoopReminderScheduler implements MaintenanceReminderScheduler {
   Future<void> cancelForItem(String itemId) async {}
 
   @override
-  Future<void> reconcileAll(List<MaintenanceItem> items) async {}
+  Future<void> scheduleWarrantyForAsset(AssetIdentity asset) async {}
+
+  @override
+  Future<void> cancelWarrantyForAsset(String assetId) async {}
+
+  @override
+  Future<void> reconcileAll(
+    List<MaintenanceItem> items, {
+    List<AssetIdentity> assets = const <AssetIdentity>[],
+  }) async {}
 
   @override
   Future<bool> sendTestNotification() async => true;
@@ -84,6 +94,27 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
         title: l10n.notifDueTitle(item.name),
         body: l10n.notifDueBody(item.name),
       ),
+    );
+  }
+
+  /// Hash deterministik dalam rentang [1.850.000.001 .. 1.990.000.000] agar 0% bentrok
+  /// dengan ID item ([2 .. 1.800.000.001]) maupun ID tes/simulasi (2.000.000.001+).
+  static int deterministicWarrantyId(String assetId) {
+    var hash = 0x811c9dc5;
+    for (final unit in ('warranty:$assetId').codeUnits) {
+      hash ^= unit;
+      hash = (hash * 0x01000193) & 0x7fffffff;
+    }
+    return 1850000000 + (hash % 140000000) + 1;
+  }
+
+  static ({String title, String body}) buildWarrantyNotificationContent(
+    AssetIdentity asset,
+    AppLocalizations l10n,
+  ) {
+    return (
+      title: l10n.notifWarrantyTitle(asset.name),
+      body: l10n.notifWarrantyBody(asset.name),
     );
   }
 
@@ -177,7 +208,58 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
   }
 
   @override
-  Future<void> reconcileAll(List<MaintenanceItem> items) {
+  Future<void> cancelWarrantyForAsset(String assetId) async {
+    await ensureInitialized();
+    if (!_initialized) {
+      return;
+    }
+    try {
+      await _plugin.cancel(id: deterministicWarrantyId(assetId));
+    } on Object catch (e) {
+      debugPrint('Warranty notification cancel failed for $assetId: $e');
+    }
+  }
+
+  @override
+  Future<void> scheduleWarrantyForAsset(AssetIdentity asset) async {
+    await ensureInitialized();
+    if (!_initialized) {
+      return;
+    }
+    await cancelWarrantyForAsset(asset.id);
+    final expiry = asset.warrantyExpiresAt;
+    if (expiry == null) {
+      return;
+    }
+    await _requestPermissionOnce();
+    final now = DateTime.now();
+    final h30Morning = DateTime(expiry.year, expiry.month, expiry.day, 8, 30)
+        .subtract(const Duration(days: 30));
+    if (!h30Morning.isAfter(now)) {
+      return;
+    }
+    final l10n = resolveLocalizations(_preferredLanguageCode);
+    final content = buildWarrantyNotificationContent(asset, l10n);
+    final details = _buildNotificationDetails(l10n);
+    try {
+      await _plugin.zonedSchedule(
+        id: deterministicWarrantyId(asset.id),
+        title: content.title,
+        body: content.body,
+        scheduledDate: toSafeUtcSchedule(h30Morning),
+        notificationDetails: details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    } on Object catch (e) {
+      debugPrint('Warranty notification schedule skipped for ${asset.id}: $e');
+    }
+  }
+
+  @override
+  Future<void> reconcileAll(
+    List<MaintenanceItem> items, {
+    List<AssetIdentity> assets = const <AssetIdentity>[],
+  }) {
     _reconcileQueue = _reconcileQueue.then((_) async {
       await ensureInitialized();
       if (!_initialized) {
@@ -192,6 +274,9 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
       }
       for (final item in items) {
         await scheduleForItem(item);
+      }
+      for (final asset in assets) {
+        await scheduleWarrantyForAsset(asset);
       }
     });
     return _reconcileQueue;

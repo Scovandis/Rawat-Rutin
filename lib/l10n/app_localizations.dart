@@ -1142,6 +1142,18 @@ abstract class AppLocalizations {
   /// **'Hari ini jadwal perawatan {itemName}. Ketuk \"Selesai Hari Ini\" setelah dikerjakan.'**
   String notifDueBody(String itemName);
 
+  /// No description provided for @notifWarrantyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Garansi H-30: {assetName}'**
+  String notifWarrantyTitle(String assetName);
+
+  /// No description provided for @notifWarrantyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Garansi {assetName} berakhir 30 hari lagi. Cek struk atau klaim sebelum kedaluwarsa.'**
+  String notifWarrantyBody(String assetName);
+
   /// No description provided for @errDatabaseLoadItems.
   ///
   /// In id, this message translates to:

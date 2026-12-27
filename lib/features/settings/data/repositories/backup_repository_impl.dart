@@ -7,6 +7,7 @@ import 'package:rawat/core/database/models/maintenance_item_model.dart';
 import 'package:rawat/core/database/models/maintenance_log_model.dart';
 import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/core/error/result.dart';
+import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
 import 'package:rawat/features/settings/domain/entities/backup_summary.dart';
@@ -361,7 +362,14 @@ class BackupRepositoryImpl implements BackupRepository {
       final restoredEntities = allCurrentRows
           .map((row) => MaintenanceItemModel.fromMap(row.data).toEntity())
           .toList(growable: false);
-      await _reconcileNotificationsSafely(restoredEntities);
+      final allAssetRows = await _db.customSelect('SELECT * FROM assets').get();
+      final restoredAssets = allAssetRows
+          .map((row) => AssetIdentityModel.fromMap(row.data).toEntity())
+          .toList(growable: false);
+      await _reconcileNotificationsSafely(
+        restoredEntities,
+        assets: restoredAssets,
+      );
 
       final exportedMs =
           (decoded['exported_at_ms'] as num?)?.toInt() ??
@@ -463,13 +471,14 @@ class BackupRepositoryImpl implements BackupRepository {
   }
 
   Future<void> _reconcileNotificationsSafely(
-    List<MaintenanceItem> items,
-  ) async {
+    List<MaintenanceItem> items, {
+    List<AssetIdentity> assets = const <AssetIdentity>[],
+  }) async {
     final scheduler = _reminderScheduler;
     if (scheduler == null) {
       return;
     }
-    await scheduler.reconcileAll(items);
+    await scheduler.reconcileAll(items, assets: assets);
   }
 
   MaintenanceItemModel? _parseItemModel(Map<String, Object?> entry) {

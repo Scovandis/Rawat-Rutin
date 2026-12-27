@@ -298,7 +298,16 @@ class InMemoryReminderScheduler implements MaintenanceReminderScheduler {
   Future<void> scheduleForItem(MaintenanceItem item) async {}
 
   @override
-  Future<void> reconcileAll(List<MaintenanceItem> items) async {}
+  Future<void> scheduleWarrantyForAsset(AssetIdentity asset) async {}
+
+  @override
+  Future<void> cancelWarrantyForAsset(String assetId) async {}
+
+  @override
+  Future<void> reconcileAll(
+    List<MaintenanceItem> items, {
+    List<AssetIdentity> assets = const <AssetIdentity>[],
+  }) async {}
 
   @override
   Future<bool> sendTestNotification() async => true;

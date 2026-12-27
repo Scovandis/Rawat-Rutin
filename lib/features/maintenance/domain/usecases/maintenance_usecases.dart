@@ -1,5 +1,6 @@
 import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/core/error/result.dart';
+import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
@@ -10,7 +11,12 @@ abstract interface class MaintenanceReminderScheduler {
   void setPreferredLanguageCode(String? languageCode);
   Future<void> scheduleForItem(MaintenanceItem item);
   Future<void> cancelForItem(String itemId);
-  Future<void> reconcileAll(List<MaintenanceItem> items);
+  Future<void> scheduleWarrantyForAsset(AssetIdentity asset);
+  Future<void> cancelWarrantyForAsset(String assetId);
+  Future<void> reconcileAll(
+    List<MaintenanceItem> items, {
+    List<AssetIdentity> assets = const <AssetIdentity>[],
+  });
   Future<bool> sendTestNotification();
   Future<bool> scheduleSampleItemReminder(
     MaintenanceItem item, {

@@ -647,6 +647,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String notifWarrantyTitle(String assetName) {
+    return 'Warranty 30-Day Notice: $assetName';
+  }
+
+  @override
+  String notifWarrantyBody(String assetName) {
+    return 'Warranty for $assetName expires in 30 days. Check your receipt before it expires.';
+  }
+
+  @override
   String get errDatabaseLoadItems => 'Failed to load maintenance items.';
 
   @override

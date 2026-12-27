@@ -21,8 +21,12 @@ import 'package:rawat/features/shopping/data/repositories/shopping_repository_im
 class _RecordingReminderScheduler implements MaintenanceReminderScheduler {
   final List<List<MaintenanceItem>> reconciledBatches =
       <List<MaintenanceItem>>[];
+  final List<List<AssetIdentity>> reconciledAssetBatches =
+      <List<AssetIdentity>>[];
   final List<String> scheduledItemIds = <String>[];
   final List<String> cancelledItemIds = <String>[];
+  final List<String> scheduledWarrantyAssetIds = <String>[];
+  final List<String> cancelledWarrantyAssetIds = <String>[];
   String? preferredLanguageCode;
 
   @override
@@ -36,8 +40,22 @@ class _RecordingReminderScheduler implements MaintenanceReminderScheduler {
   }
 
   @override
-  Future<void> reconcileAll(List<MaintenanceItem> items) async {
+  Future<void> scheduleWarrantyForAsset(AssetIdentity asset) async {
+    scheduledWarrantyAssetIds.add(asset.id);
+  }
+
+  @override
+  Future<void> cancelWarrantyForAsset(String assetId) async {
+    cancelledWarrantyAssetIds.add(assetId);
+  }
+
+  @override
+  Future<void> reconcileAll(
+    List<MaintenanceItem> items, {
+    List<AssetIdentity> assets = const <AssetIdentity>[],
+  }) async {
     reconciledBatches.add(List<MaintenanceItem>.unmodifiable(items));
+    reconciledAssetBatches.add(List<AssetIdentity>.unmodifiable(assets));
   }
 
   @override

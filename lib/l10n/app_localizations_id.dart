@@ -619,6 +619,16 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String notifWarrantyTitle(String assetName) {
+    return 'Garansi H-30: $assetName';
+  }
+
+  @override
+  String notifWarrantyBody(String assetName) {
+    return 'Garansi $assetName berakhir 30 hari lagi. Cek struk atau klaim sebelum kedaluwarsa.';
+  }
+
+  @override
   String get errDatabaseLoadItems => 'Gagal memuat daftar perawatan barang.';
 
   @override

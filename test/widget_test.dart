@@ -1098,7 +1098,10 @@ class _RecordingLocaleScheduler extends InMemoryReminderScheduler {
   }
 
   @override
-  Future<void> reconcileAll(List<MaintenanceItem> items) async {
+  Future<void> reconcileAll(
+    List<MaintenanceItem> items, {
+    List<AssetIdentity> assets = const <AssetIdentity>[],
+  }) async {
     final langAtStart = _currentLang;
     await Future<void>.delayed(Duration.zero);
     reconciledLangs.add(langAtStart);

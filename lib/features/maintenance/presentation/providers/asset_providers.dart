@@ -51,6 +51,7 @@ class AssetActionsNotifier extends Notifier<void> {
     if (result case Error<AssetIdentity>(:final failure)) {
       return failure;
     }
+    await ref.read(reminderSchedulerProvider).scheduleWarrantyForAsset(asset);
     ref.read(dataRevisionProvider.notifier).bump();
     return null;
   }
@@ -60,6 +61,7 @@ class AssetActionsNotifier extends Notifier<void> {
     if (result case Error<void>(:final failure)) {
       return failure;
     }
+    await ref.read(reminderSchedulerProvider).cancelWarrantyForAsset(assetId);
     ref.read(dataRevisionProvider.notifier).bump();
     return null;
   }

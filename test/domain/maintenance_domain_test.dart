@@ -1,7 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/l10n/l10n_extensions.dart';
+import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/services/notification_service.dart';
 import 'package:rawat/features/maintenance/data/datasources/template_pack_datasource.dart';
@@ -11,6 +13,7 @@ import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dar
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
 import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
+import 'package:rawat/features/maintenance/presentation/providers/asset_providers.dart';
 
 void main() {
   group('Interval-Based Reset & Dual Trigger Domain Rules', () {
@@ -427,6 +430,72 @@ void main() {
         expect(carPack.localizedTitle('en'), 'Daily Car');
       },
     );
+
+    test(
+      'Garansi H-30 menghasilkan ID aman, teks ID/EN benar, dan dijadwalkan saat simpan/hapus aset',
+      () async {
+        final warrantyIdA = LocalNotificationServiceImpl.deterministicWarrantyId(
+          'asset_ac_1',
+        );
+        final warrantyIdB = LocalNotificationServiceImpl.deterministicWarrantyId(
+          'asset_car_1',
+        );
+        expect(warrantyIdA, greaterThanOrEqualTo(1850000001));
+        expect(warrantyIdA, lessThanOrEqualTo(1990000000));
+        expect(warrantyIdB, greaterThanOrEqualTo(1850000001));
+        expect(warrantyIdB, lessThanOrEqualTo(1990000000));
+        expect(warrantyIdA, isNot(equals(warrantyIdB)));
+        expect(
+          LocalNotificationServiceImpl.deterministicWarrantyId('asset_ac_1'),
+          equals(warrantyIdA),
+        );
+
+        final asset = AssetIdentity(
+          id: 'asset_ac_1',
+          name: 'AC Daikin Inverter',
+          category: MaintenanceCategory.homeElectronics,
+          warrantyExpiresAt: DateTime(2027, 6, 15),
+        );
+
+        final idCopy = LocalNotificationServiceImpl
+            .buildWarrantyNotificationContent(
+              asset,
+              LocalNotificationServiceImpl.resolveLocalizations('id'),
+            );
+        expect(idCopy.title, contains('Garansi'));
+        expect(idCopy.title, contains('AC Daikin Inverter'));
+        expect(idCopy.body, contains('30 hari'));
+
+        final enCopy = LocalNotificationServiceImpl
+            .buildWarrantyNotificationContent(
+              asset,
+              LocalNotificationServiceImpl.resolveLocalizations('en'),
+            );
+        expect(enCopy.title, contains('Warranty'));
+        expect(enCopy.title, contains('AC Daikin Inverter'));
+        expect(enCopy.body, contains('30 days'));
+
+        final spy = _SpyWarrantyScheduler();
+        final container = ProviderContainer(
+          overrides: [
+            assetRepositoryProvider.overrideWithValue(
+              InMemoryAssetRepository(),
+            ),
+            reminderSchedulerProvider.overrideWithValue(spy),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final notifier = container.read(assetActionsProvider.notifier);
+        final saveErr = await notifier.saveAsset(asset);
+        expect(saveErr, isNull);
+        expect(spy.scheduledWarrantyAssetIds, <String>['asset_ac_1']);
+
+        final delErr = await notifier.deleteAsset(asset.id);
+        expect(delErr, isNull);
+        expect(spy.cancelledWarrantyAssetIds, <String>['asset_ac_1']);
+      },
+    );
   });
 }
 
@@ -438,5 +507,20 @@ class _SpyScheduler extends InMemoryReminderScheduler {
   @override
   Future<void> scheduleForItem(MaintenanceItem item) async {
     scheduled.add(item);
+  }
+}
+
+class _SpyWarrantyScheduler extends InMemoryReminderScheduler {
+  final List<String> scheduledWarrantyAssetIds = <String>[];
+  final List<String> cancelledWarrantyAssetIds = <String>[];
+
+  @override
+  Future<void> scheduleWarrantyForAsset(AssetIdentity asset) async {
+    scheduledWarrantyAssetIds.add(asset.id);
+  }
+
+  @override
+  Future<void> cancelWarrantyForAsset(String assetId) async {
+    cancelledWarrantyAssetIds.add(assetId);
   }
 }

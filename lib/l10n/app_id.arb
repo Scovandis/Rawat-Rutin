@@ -368,6 +368,18 @@
       "itemName": { "type": "String" }
     }
   },
+  "notifWarrantyTitle": "Garansi H-30: {assetName}",
+  "@notifWarrantyTitle": {
+    "placeholders": {
+      "assetName": { "type": "String" }
+    }
+  },
+  "notifWarrantyBody": "Garansi {assetName} berakhir 30 hari lagi. Cek struk atau klaim sebelum kedaluwarsa.",
+  "@notifWarrantyBody": {
+    "placeholders": {
+      "assetName": { "type": "String" }
+    }
+  },
 
   "errDatabaseLoadItems": "Gagal memuat daftar perawatan barang.",
   "errItemNotFound": "Data barang tidak ditemukan.",

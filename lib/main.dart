@@ -18,6 +18,7 @@ import 'package:rawat/features/maintenance/data/datasources/asset_local_datasour
 import 'package:rawat/features/maintenance/data/datasources/maintenance_local_datasource.dart';
 import 'package:rawat/features/maintenance/data/repositories/asset_repository_impl.dart';
 import 'package:rawat/features/maintenance/data/repositories/maintenance_repository_impl.dart';
+import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/settings/data/repositories/backup_repository_impl.dart';
 import 'package:rawat/features/settings/data/repositories/settings_repository_impl.dart';
@@ -58,7 +59,12 @@ Future<void> main() async {
   unawaited(
     maintenanceRepository.getAllItems().then((result) async {
       if (result case Success<List<MaintenanceItem>>(:final data)) {
-        await notificationService.reconcileAll(data);
+        final assetRes = await assetRepository.getAllAssets();
+        final assets = switch (assetRes) {
+          Success<List<AssetIdentity>>(data: final assetList) => assetList,
+          _ => const <AssetIdentity>[],
+        };
+        await notificationService.reconcileAll(data, assets: assets);
       }
     }),
   );
