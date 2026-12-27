@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/l10n/l10n_extensions.dart';
+import 'package:rawat/core/providers/feature_tour_provider.dart';
+import 'package:rawat/core/widgets/feature_showcase_target.dart';
+import 'package:showcaseview/showcaseview.dart';
 import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/presentation/providers/asset_providers.dart';
@@ -233,67 +238,162 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
 });
 
-class _MainNavigationShell extends ConsumerWidget {
+class _MainNavigationShell extends ConsumerStatefulWidget {
   const _MainNavigationShell({required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MainNavigationShell> createState() =>
+      _MainNavigationShellState();
+}
+
+class _MainNavigationShellState extends ConsumerState<_MainNavigationShell> {
+  late final FeatureTourKeys _tourKeys;
+  late final ShowcaseView _showcaseView;
+  bool _tourCallbackScheduled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _tourKeys = ref.read(featureTourKeysProvider);
+    _showcaseView = ShowcaseView.register(
+      scope: _tourKeys.scope,
+      skipIfTargetNotPresent: true,
+      enableAutoScroll: true,
+      disableMovingAnimation: true,
+      onFinish: _onTourFinishedOrDismissed,
+      onDismiss: (_) => _onTourFinishedOrDismissed(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _showcaseView.unregister();
+    super.dispose();
+  }
+
+  void _onTourFinishedOrDismissed() {
+    if (!mounted) {
+      return;
+    }
+    unawaited(ref.read(featureTourProvider.notifier).markTourCompleted());
+  }
+
+  void _maybeScheduleTourStart({
+    required bool shouldShowTour,
+    required bool isDashboardReady,
+  }) {
+    if (!shouldShowTour ||
+        !isDashboardReady ||
+        widget.navigationShell.currentIndex != 0 ||
+        _tourCallbackScheduled) {
+      return;
+    }
+    _tourCallbackScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _tourCallbackScheduled = false;
+      if (!mounted || widget.navigationShell.currentIndex != 0) {
+        return;
+      }
+      final tourState = ref.read(featureTourProvider);
+      if (!tourState.shouldShowTour || _showcaseView.isShowcaseRunning) {
+        return;
+      }
+      if (!_showcaseView.isTargetRendered(_tourKeys.assetsButtonKey)) {
+        return;
+      }
+      ref.read(featureTourProvider.notifier).consumePendingRequest();
+      _showcaseView.startShowCase(_tourKeys.orderedKeys);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final shoppingBadgeCount = ref.watch(
       dashboardNotifierProvider.select(
         (asyncState) => asyncState.value?.shoppingAlertCount ?? 0,
       ),
     );
+    final isDashboardReady = ref.watch(
+      dashboardNotifierProvider.select((asyncState) => asyncState.hasValue),
+    );
+    final tourState = ref.watch(featureTourProvider);
+    _maybeScheduleTourStart(
+      shouldShowTour: tourState.shouldShowTour,
+      isDashboardReady: isDashboardReady,
+    );
 
-    return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: MediaQuery.textScalerOf(context).clamp(
-            maxScaleFactor: 1.15,
+    return FeatureTourScope(
+      scope: _tourKeys.scope,
+      child: Scaffold(
+        body: widget.navigationShell,
+        bottomNavigationBar: MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: MediaQuery.textScalerOf(context).clamp(
+              maxScaleFactor: 1.15,
+            ),
+          ),
+          child: NavigationBar(
+            selectedIndex: widget.navigationShell.currentIndex,
+            onDestinationSelected: (index) {
+              widget.navigationShell.goBranch(
+                index,
+                initialLocation: index == widget.navigationShell.currentIndex,
+              );
+            },
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.grid_view_outlined),
+                selectedIcon: const Icon(Icons.grid_view_rounded),
+                label: l10n.navHome,
+              ),
+              NavigationDestination(
+                icon: Badge(
+                  isLabelVisible: shoppingBadgeCount > 0,
+                  label: Text('$shoppingBadgeCount'),
+                  child: const Icon(Icons.shopping_cart_outlined),
+                ),
+                selectedIcon: Badge(
+                  isLabelVisible: shoppingBadgeCount > 0,
+                  label: Text('$shoppingBadgeCount'),
+                  child: const Icon(Icons.shopping_cart_rounded),
+                ),
+                label: l10n.navShopping,
+              ),
+              NavigationDestination(
+                icon: FeatureShowcaseTarget(
+                  showcaseKey: _tourKeys.statsTabKey,
+                  title: l10n.tourStatsTitle,
+                  description: l10n.tourStatsDesc,
+                  targetPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  child: const Icon(Icons.bar_chart_outlined),
+                ),
+                selectedIcon: const Icon(Icons.bar_chart_rounded),
+                label: l10n.navStats,
+              ),
+              NavigationDestination(
+                icon: FeatureShowcaseTarget(
+                  showcaseKey: _tourKeys.backupTabKey,
+                  title: l10n.tourBackupTitle,
+                  description: l10n.tourBackupDesc,
+                  isLastStep: true,
+                  targetPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  child: const Icon(Icons.settings_outlined),
+                ),
+                selectedIcon: const Icon(Icons.settings_rounded),
+                label: l10n.navBackup,
+              ),
+            ],
           ),
         ),
-        child: NavigationBar(
-          selectedIndex: navigationShell.currentIndex,
-          onDestinationSelected: (index) {
-            navigationShell.goBranch(
-              index,
-              initialLocation: index == navigationShell.currentIndex,
-            );
-          },
-          destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.grid_view_outlined),
-            selectedIcon: const Icon(Icons.grid_view_rounded),
-            label: l10n.navHome,
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: shoppingBadgeCount > 0,
-              label: Text('$shoppingBadgeCount'),
-              child: const Icon(Icons.shopping_cart_outlined),
-            ),
-            selectedIcon: Badge(
-              isLabelVisible: shoppingBadgeCount > 0,
-              label: Text('$shoppingBadgeCount'),
-              child: const Icon(Icons.shopping_cart_rounded),
-            ),
-            label: l10n.navShopping,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.bar_chart_outlined),
-            selectedIcon: const Icon(Icons.bar_chart_rounded),
-            label: l10n.navStats,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            selectedIcon: const Icon(Icons.settings_rounded),
-            label: l10n.navBackup,
-          ),
-        ],
-      ),
       ),
     );
   }

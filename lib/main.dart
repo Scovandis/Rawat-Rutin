@@ -94,6 +94,7 @@ Future<void> main() async {
         receiptOcrServiceProvider.overrideWithValue(
           const MlKitReceiptOcrService(),
         ),
+        featureTourEnabledProvider.overrideWithValue(true),
       ],
       child: const RawatRutinApp(),
     ),

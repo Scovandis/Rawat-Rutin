@@ -8,10 +8,12 @@ import 'package:rawat/core/constants/spacing_tokens.dart';
 import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
+import 'package:rawat/core/providers/feature_tour_provider.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/theme/app_colors.dart';
 import 'package:rawat/core/theme/app_theme.dart';
 import 'package:rawat/core/widgets/empty_state_view.dart';
+import 'package:rawat/core/widgets/feature_showcase_target.dart';
 import 'package:rawat/core/widgets/rawat_logo_mark.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
@@ -85,6 +87,7 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final asyncDashboard = ref.watch(dashboardNotifierProvider);
+    final tourKeys = ref.watch(featureTourKeysProvider);
     final theme = Theme.of(context);
 
     ref.listen<Failure?>(
@@ -103,12 +106,20 @@ class DashboardScreen extends ConsumerWidget {
       // Disembunyikan saat mode cari agar tidak melayang menutupi hasil di atas keyboard.
       floatingActionButton: (asyncDashboard.value?.isSearchOpen ?? false)
           ? null
-          : FloatingActionButton(
-              onPressed: onOpenAddItem,
-              tooltip: l10n.addItemTooltip,
-              backgroundColor: theme.colorScheme.primary,
-              foregroundColor: theme.colorScheme.onPrimary,
-              child: const Icon(Icons.add_rounded, size: 28),
+          : FeatureShowcaseTarget(
+              showcaseKey: tourKeys.addTemplateFabKey,
+              title: l10n.tourTemplateFabTitle,
+              description: l10n.tourTemplateFabDesc,
+              targetShapeBorder: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(16)),
+              ),
+              child: FloatingActionButton(
+                onPressed: onOpenAddItem,
+                tooltip: l10n.addItemTooltip,
+                backgroundColor: theme.colorScheme.primary,
+                foregroundColor: theme.colorScheme.onPrimary,
+                child: const Icon(Icons.add_rounded, size: 28),
+              ),
             ),
       body: SafeArea(
         child: asyncDashboard.when(
@@ -173,6 +184,7 @@ class DashboardScreen extends ConsumerWidget {
                   .read(dashboardNotifierProvider.notifier)
                   .setSearchOpen(open: !state.isSearchOpen),
               onOpenAssets: onOpenAssets,
+              assetsShowcaseKey: tourKeys.assetsButtonKey,
             );
             final categoryBar = _CategoryFilterBar(
               selectedCategory: state.selectedCategory,
@@ -286,6 +298,7 @@ class _DashboardHeader extends StatelessWidget {
     required this.isSearchOpen,
     required this.onSearchToggle,
     this.onOpenAssets,
+    this.assetsShowcaseKey,
   });
 
   final DateTime referenceDate;
@@ -295,6 +308,7 @@ class _DashboardHeader extends StatelessWidget {
   final bool isSearchOpen;
   final VoidCallback onSearchToggle;
   final VoidCallback? onOpenAssets;
+  final GlobalKey? assetsShowcaseKey;
 
   @override
   Widget build(BuildContext context) {
@@ -388,12 +402,26 @@ class _DashboardHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (onOpenAssets != null)
-                IconButton(
-                  key: const ValueKey<String>('dashboard_assets_button'),
-                  tooltip: l10n.assetsScreenTitle,
-                  onPressed: onOpenAssets,
-                  icon: const Icon(Icons.badge_outlined),
-                ),
+                if (assetsShowcaseKey != null)
+                  FeatureShowcaseTarget(
+                    showcaseKey: assetsShowcaseKey!,
+                    title: l10n.tourAssetsTitle,
+                    description: l10n.tourAssetsDesc,
+                    targetShapeBorder: const CircleBorder(),
+                    child: IconButton(
+                      key: const ValueKey<String>('dashboard_assets_button'),
+                      tooltip: l10n.assetsScreenTitle,
+                      onPressed: onOpenAssets,
+                      icon: const Icon(Icons.badge_outlined),
+                    ),
+                  )
+                else
+                  IconButton(
+                    key: const ValueKey<String>('dashboard_assets_button'),
+                    tooltip: l10n.assetsScreenTitle,
+                    onPressed: onOpenAssets,
+                    icon: const Icon(Icons.badge_outlined),
+                  ),
               IconButton(
                 key: const ValueKey<String>('dashboard_search_toggle'),
                 tooltip: isSearchOpen
