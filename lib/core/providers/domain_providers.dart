@@ -78,6 +78,8 @@ final receiptOcrServiceProvider = Provider<ReceiptOcrService>((ref) {
 
 final initialAppLocaleProvider = Provider<Locale?>((ref) => null);
 
+final featureTourEnabledProvider = Provider<bool>((ref) => false);
+
 /// Provider waktu saat ini agar perhitungan Health Bar mudah diuji secara deterministik.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
