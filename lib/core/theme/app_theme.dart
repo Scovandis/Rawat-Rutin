@@ -241,3 +241,16 @@ Widget rawatScreenPreviewHost(Widget child) {
     home: child,
   );
 }
+
+/// Wrapper halaman penuh berbahasa Inggris untuk @Preview Screen.
+Widget rawatScreenPreviewHostEn(Widget child) {
+  return MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.light,
+    darkTheme: AppTheme.dark,
+    localizationsDelegates: rawatLocalizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    locale: const Locale('en'),
+    home: child,
+  );
+}

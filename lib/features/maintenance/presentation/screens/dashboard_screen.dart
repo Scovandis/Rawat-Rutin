@@ -992,6 +992,20 @@ DateTime _fixedPreviewClock() => DateTime(2026, 11, 25);
   brightness: Brightness.light,
   wrapper: rawatScreenPreviewHost,
 )
+@Preview(
+  name: 'Beranda Tablet (1024dp)',
+  group: 'Responsive Audit',
+  size: Size(1024, 768),
+  brightness: Brightness.light,
+  wrapper: rawatScreenPreviewHost,
+)
+@Preview(
+  name: 'Beranda Dashboard - English',
+  group: 'Screens',
+  size: Size(390, 844),
+  brightness: Brightness.light,
+  wrapper: rawatScreenPreviewHostEn,
+)
 Widget dashboardScreenPreview() {
   return ProviderScope(
     overrides: [

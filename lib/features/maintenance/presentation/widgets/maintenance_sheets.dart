@@ -1,7 +1,10 @@
+import 'package:flutter/widget_previews.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/rawat_formatters.dart';
 import 'package:rawat/core/constants/spacing_tokens.dart';
 import 'package:rawat/core/l10n/l10n_extensions.dart';
+import 'package:rawat/core/theme/app_theme.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 
 Future<int?> showUpdateMeterSheet(
@@ -261,4 +264,86 @@ class _LogNoteSheetBodyState extends State<_LogNoteSheetBody> {
       ),
     );
   }
+}
+
+@Preview(
+  name: 'Sheet Update Meter - Light',
+  group: 'Sheets',
+  size: Size(390, 460),
+  brightness: Brightness.light,
+  wrapper: rawatPreviewHost,
+)
+@Preview(
+  name: 'Sheet Update Meter - Dark',
+  group: 'Sheets',
+  size: Size(390, 460),
+  brightness: Brightness.dark,
+  wrapper: rawatPreviewHost,
+)
+@Preview(
+  name: 'Sheet Update Meter Stress Test (320dp + 1.4x)',
+  group: 'Responsive Audit',
+  size: Size(320, 460),
+  textScaleFactor: 1.4,
+  brightness: Brightness.light,
+  wrapper: rawatPreviewHost,
+)
+Widget updateMeterSheetPreview() {
+  return Align(
+    alignment: Alignment.bottomCenter,
+    child: Material(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+      clipBehavior: Clip.antiAlias,
+      child: _UpdateMeterSheetBody(
+        item: MaintenanceItem(
+          id: 'preview_motor',
+          name: 'Ganti Oli Motor',
+          category: MaintenanceCategory.vehicle,
+          scope: MaintenanceScope.personal,
+          triggerType: TriggerType.usage,
+          intervalValue: 2000,
+          unitLabel: 'km',
+          lastCompletedAt: DateTime(2026, 11, 1),
+          lastCompletedMeter: 12000,
+          currentMeter: 13650,
+        ),
+      ),
+    ),
+  );
+}
+
+@Preview(
+  name: 'Sheet Catatan Servis - Light',
+  group: 'Sheets',
+  size: Size(390, 420),
+  brightness: Brightness.light,
+  wrapper: rawatPreviewHost,
+)
+@Preview(
+  name: 'Sheet Catatan Servis - Dark',
+  group: 'Sheets',
+  size: Size(390, 420),
+  brightness: Brightness.dark,
+  wrapper: rawatPreviewHost,
+)
+@Preview(
+  name: 'Sheet Catatan Servis Stress Test (320dp + 1.4x)',
+  group: 'Responsive Audit',
+  size: Size(320, 420),
+  textScaleFactor: 1.4,
+  brightness: Brightness.light,
+  wrapper: rawatPreviewHost,
+)
+Widget logNoteSheetPreview() {
+  return const Align(
+    alignment: Alignment.bottomCenter,
+    child: Material(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+      clipBehavior: Clip.antiAlias,
+      child: _LogNoteSheetBody(
+        itemName: 'Cuci AC Ruang Tamu',
+        initialNote: 'Cek tekanan freon & bersihkan filter',
+      ),
+    ),
+  );
 }

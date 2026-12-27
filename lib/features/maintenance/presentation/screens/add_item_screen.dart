@@ -658,6 +658,13 @@ DateTime _addPreviewClock() => DateTime(2026, 11, 25);
   brightness: Brightness.dark,
   wrapper: rawatScreenPreviewHost,
 )
+@Preview(
+  name: 'Tambah Barang Tablet (1024dp)',
+  group: 'Responsive Audit',
+  size: Size(1024, 768),
+  brightness: Brightness.light,
+  wrapper: rawatScreenPreviewHost,
+)
 Widget addItemScreenPreview() {
   return ProviderScope(
     overrides: [
