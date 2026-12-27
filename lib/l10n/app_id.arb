@@ -45,6 +45,7 @@
   },
 
   "unitDays": "hari",
+  "unitLiters": "liter",
   "intervalEvery": "Tiap {value} {unit}",
   "@intervalEvery": {
     "placeholders": {
@@ -58,6 +59,7 @@
       "count": { "type": "String" }
     }
   },
+  "remainingDaysOverdueOne": "Terlambat 1 hari",
   "remainingDaysToday": "Jatuh tempo hari ini",
   "remainingDaysLeft": "Sisa {count} hari lagi",
   "@remainingDaysLeft": {
@@ -65,6 +67,7 @@
       "count": { "type": "String" }
     }
   },
+  "remainingDaysLeftOne": "Sisa 1 hari lagi",
   "remainingUsageOverdue": "Lewat {count} {unit}",
   "@remainingUsageOverdue": {
     "placeholders": {

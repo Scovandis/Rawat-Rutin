@@ -102,6 +102,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitDays => 'days';
 
   @override
+  String get unitLiters => 'liters';
+
+  @override
   String intervalEvery(String value, String unit) {
     return 'Every $value $unit';
   }
@@ -112,12 +115,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get remainingDaysOverdueOne => '1 day overdue';
+
+  @override
   String get remainingDaysToday => 'Due today';
 
   @override
   String remainingDaysLeft(String count) {
     return '$count days left';
   }
+
+  @override
+  String get remainingDaysLeftOne => '1 day left';
 
   @override
   String remainingUsageOverdue(String count, String unit) {
@@ -350,7 +359,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String snoozedMessage(int days) {
-    return 'Reminder snoozed for $days days.';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Reminder snoozed for $_temp0.';
   }
 
   @override
@@ -475,12 +490,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String restoreSuccessToast(int items, int logs) {
-    return 'Restored $items items & $logs service logs!';
+    String _temp0 = intl.Intl.pluralLogic(
+      items,
+      locale: localeName,
+      other: '$items items',
+      one: '1 item',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      logs,
+      locale: localeName,
+      other: '$logs service logs',
+      one: '1 service log',
+    );
+    return 'Restored $_temp0 & $_temp1!';
   }
 
   @override
   String summaryCounts(int items, int logs) {
-    return '$items Items • $logs Service Logs';
+    String _temp0 = intl.Intl.pluralLogic(
+      items,
+      locale: localeName,
+      other: '$items Items',
+      one: '1 Item',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      logs,
+      locale: localeName,
+      other: '$logs Service Logs',
+      one: '1 Service Log',
+    );
+    return '$_temp0 • $_temp1';
   }
 
   @override

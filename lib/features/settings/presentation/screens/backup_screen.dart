@@ -675,7 +675,7 @@ class _RestoreBackupSheetState extends State<_RestoreBackupSheet> {
               controller: _controller,
               maxLines: 6,
               decoration: const InputDecoration(
-                hintText: '{ "app": "RawatRutin", "schema_version": 1 ... }',
+                hintText: '{ "app": "RawatRutin", "schema_version": 2 ... }',
               ),
             ),
             const SizedBox(height: AppSpacing.md),

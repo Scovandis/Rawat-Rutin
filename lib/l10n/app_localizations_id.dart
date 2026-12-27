@@ -102,6 +102,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get unitDays => 'hari';
 
   @override
+  String get unitLiters => 'liter';
+
+  @override
   String intervalEvery(String value, String unit) {
     return 'Tiap $value $unit';
   }
@@ -112,12 +115,18 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get remainingDaysOverdueOne => 'Terlambat 1 hari';
+
+  @override
   String get remainingDaysToday => 'Jatuh tempo hari ini';
 
   @override
   String remainingDaysLeft(String count) {
     return 'Sisa $count hari lagi';
   }
+
+  @override
+  String get remainingDaysLeftOne => 'Sisa 1 hari lagi';
 
   @override
   String remainingUsageOverdue(String count, String unit) {

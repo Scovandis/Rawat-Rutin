@@ -272,6 +272,12 @@ abstract class AppLocalizations {
   /// **'hari'**
   String get unitDays;
 
+  /// No description provided for @unitLiters.
+  ///
+  /// In id, this message translates to:
+  /// **'liter'**
+  String get unitLiters;
+
   /// No description provided for @intervalEvery.
   ///
   /// In id, this message translates to:
@@ -284,6 +290,12 @@ abstract class AppLocalizations {
   /// **'Terlambat {count} hari'**
   String remainingDaysOverdue(String count);
 
+  /// No description provided for @remainingDaysOverdueOne.
+  ///
+  /// In id, this message translates to:
+  /// **'Terlambat 1 hari'**
+  String get remainingDaysOverdueOne;
+
   /// No description provided for @remainingDaysToday.
   ///
   /// In id, this message translates to:
@@ -295,6 +307,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Sisa {count} hari lagi'**
   String remainingDaysLeft(String count);
+
+  /// No description provided for @remainingDaysLeftOne.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa 1 hari lagi'**
+  String get remainingDaysLeftOne;
 
   /// No description provided for @remainingUsageOverdue.
   ///

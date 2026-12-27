@@ -77,8 +77,11 @@ extension ItemTemplateL10n on ItemTemplate {
         _ => defaultSparePart,
       };
 
-  String localizedUnit(AppLocalizations l10n) =>
-      triggerType == TriggerType.time ? l10n.unitDays : unitLabel;
+  String localizedUnit(AppLocalizations l10n) => switch (triggerType) {
+    TriggerType.time => l10n.unitDays,
+    TriggerType.usage =>
+      unitLabel.toLowerCase() == 'liter' ? l10n.unitLiters : unitLabel,
+  };
 }
 
 extension FailureL10n on Failure {

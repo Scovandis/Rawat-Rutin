@@ -27,6 +27,10 @@ abstract final class RawatFormatters {
     if (triggerType == TriggerType.time && rawUnitLabel == 'hari') {
       return l10n.unitDays;
     }
+    if (triggerType == TriggerType.usage &&
+        rawUnitLabel.toLowerCase() == 'liter') {
+      return l10n.unitLiters;
+    }
     return rawUnitLabel;
   }
 
@@ -67,8 +71,10 @@ abstract final class RawatFormatters {
 
     return switch (triggerType) {
       TriggerType.time => switch (remainingUnits) {
+          -1 => l10n.remainingDaysOverdueOne,
           < 0 => l10n.remainingDaysOverdue(absFormatted),
           0 => l10n.remainingDaysToday,
+          1 => l10n.remainingDaysLeftOne,
           _ => l10n.remainingDaysLeft(remFormatted),
         },
       TriggerType.usage => switch (remainingUnits) {
