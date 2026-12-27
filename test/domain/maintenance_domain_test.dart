@@ -7,6 +7,7 @@ import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
+import 'package:rawat/core/services/media_service.dart';
 import 'package:rawat/core/services/notification_service.dart';
 import 'package:rawat/core/services/widget_sync_service.dart';
 import 'package:rawat/features/maintenance/data/datasources/template_pack_datasource.dart';
@@ -613,6 +614,69 @@ Cartridge Filter RO 10 inch Rp 120.000
         expect(fallback.receiptDate, DateTime(2027, 2, 14));
       },
     );
+
+    test(
+      'AssetActionsNotifier membersihkan foto yatim yang tidak lagi dirujuk aset lain saat ganti foto atau hapus aset',
+      () async {
+        final spyMedia = _SpyMediaService();
+        final repo = InMemoryAssetRepository(<AssetIdentity>[
+          const AssetIdentity(
+            id: 'asset_shared_1',
+            name: 'AC 1',
+            category: MaintenanceCategory.homeElectronics,
+            photoPath: 'rawat_photos/shared.jpg',
+            receiptPhotoPath: 'rawat_photos/receipt_old.jpg',
+          ),
+          const AssetIdentity(
+            id: 'asset_shared_2',
+            name: 'AC 2',
+            category: MaintenanceCategory.homeElectronics,
+            photoPath: 'rawat_photos/shared.jpg',
+          ),
+        ]);
+        final container = ProviderContainer(
+          overrides: [
+            assetRepositoryProvider.overrideWithValue(repo),
+            mediaServiceProvider.overrideWithValue(spyMedia),
+            reminderSchedulerProvider.overrideWithValue(
+              const InMemoryReminderScheduler(),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final notifier = container.read(assetActionsProvider.notifier);
+
+        // Mengganti receiptPhotoPath AC 1 menghapus foto struk lama, namun mempertahankan shared.jpg.
+        await notifier.saveAsset(
+          const AssetIdentity(
+            id: 'asset_shared_1',
+            name: 'AC 1',
+            category: MaintenanceCategory.homeElectronics,
+            photoPath: 'rawat_photos/shared.jpg',
+            receiptPhotoPath: 'rawat_photos/receipt_new.jpg',
+          ),
+        );
+        expect(
+          spyMedia.deletedCandidates,
+          <String>['rawat_photos/receipt_old.jpg'],
+        );
+
+        // Menghapus AC 1 tidak menghapus shared.jpg karena masih dipakai AC 2.
+        await notifier.deleteAsset('asset_shared_1');
+        expect(
+          spyMedia.actuallyDeleted,
+          isNot(contains('rawat_photos/shared.jpg')),
+        );
+        expect(
+          spyMedia.actuallyDeleted,
+          containsAll(<String>[
+            'rawat_photos/receipt_old.jpg',
+            'rawat_photos/receipt_new.jpg',
+          ]),
+        );
+      },
+    );
   });
 }
 
@@ -639,5 +703,22 @@ class _SpyWarrantyScheduler extends InMemoryReminderScheduler {
   @override
   Future<void> cancelWarrantyForAsset(String assetId) async {
     cancelledWarrantyAssetIds.add(assetId);
+  }
+}
+
+class _SpyMediaService extends NoopMediaService {
+  final List<String> deletedCandidates = <String>[];
+  final List<String> actuallyDeleted = <String>[];
+
+  @override
+  Future<void> deletePhotoIfUnused(
+    String? storedPath, {
+    Set<String> stillReferencedPaths = const <String>{},
+  }) async {
+    if (storedPath == null) return;
+    deletedCandidates.add(storedPath);
+    if (!stillReferencedPaths.contains(storedPath)) {
+      actuallyDeleted.add(storedPath);
+    }
   }
 }

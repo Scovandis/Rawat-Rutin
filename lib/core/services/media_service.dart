@@ -18,6 +18,11 @@ abstract interface class MediaService {
   Future<Map<String, Uint8List>> collectStoredPhotos();
 
   Future<void> restoreStoredPhotos(Map<String, Uint8List> photos);
+
+  Future<void> deletePhotoIfUnused(
+    String? storedPath, {
+    Set<String> stillReferencedPaths = const <String>{},
+  });
 }
 
 class NoopMediaService implements MediaService {
@@ -38,6 +43,12 @@ class NoopMediaService implements MediaService {
 
   @override
   Future<void> restoreStoredPhotos(Map<String, Uint8List> photos) async {}
+
+  @override
+  Future<void> deletePhotoIfUnused(
+    String? storedPath, {
+    Set<String> stillReferencedPaths = const <String>{},
+  }) async {}
 }
 
 class PlatformMediaService implements MediaService {
@@ -168,6 +179,43 @@ class PlatformMediaService implements MediaService {
       }
     } on Object catch (e) {
       debugPrint('restoreStoredPhotos failed: $e');
+    }
+  }
+
+  @override
+  Future<void> deletePhotoIfUnused(
+    String? storedPath, {
+    Set<String> stillReferencedPaths = const <String>{},
+  }) async {
+    if (storedPath == null || storedPath.trim().isEmpty || kIsWeb) {
+      return;
+    }
+    final normalized = storedPath.trim().replaceAll('\\', '/');
+    if (!normalized.startsWith('$photosFolderName/')) {
+      return;
+    }
+    final baseName = p.basename(normalized);
+    if (baseName.isEmpty || baseName.contains('..')) {
+      return;
+    }
+    final isStillReferenced = stillReferencedPaths.any((ref) {
+      final cleanRef = ref.trim().replaceAll('\\', '/');
+      return cleanRef == normalized || p.basename(cleanRef) == baseName;
+    });
+    if (isStillReferenced) {
+      return;
+    }
+    try {
+      final dir = await getPhotosDirectory();
+      if (dir == null) {
+        return;
+      }
+      final target = File(p.join(dir.path, baseName));
+      if (await target.exists()) {
+        await target.delete();
+      }
+    } on Object catch (e) {
+      debugPrint('deletePhotoIfUnused failed: $e');
     }
   }
 }

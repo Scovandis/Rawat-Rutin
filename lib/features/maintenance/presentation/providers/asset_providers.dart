@@ -47,23 +47,83 @@ class AssetActionsNotifier extends Notifier<void> {
   void build() {}
 
   Future<Failure?> saveAsset(AssetIdentity asset) async {
-    final result = await ref.read(assetRepositoryProvider).saveAsset(asset);
+    final repo = ref.read(assetRepositoryProvider);
+    final existingRes = await repo.getAssetById(asset.id);
+    final previous = switch (existingRes) {
+      Success<AssetIdentity>(:final data) => data,
+      _ => null,
+    };
+
+    final result = await repo.saveAsset(asset);
     if (result case Error<AssetIdentity>(:final failure)) {
       return failure;
     }
     await ref.read(reminderSchedulerProvider).scheduleWarrantyForAsset(asset);
+
+    if (previous != null) {
+      await _cleanupRemovedPhotos(
+        candidates: <String?>[
+          if (previous.photoPath != asset.photoPath) previous.photoPath,
+          if (previous.receiptPhotoPath != asset.receiptPhotoPath)
+            previous.receiptPhotoPath,
+        ],
+      );
+    }
     ref.read(dataRevisionProvider.notifier).bump();
     return null;
   }
 
   Future<Failure?> deleteAsset(String assetId) async {
-    final result = await ref.read(assetRepositoryProvider).deleteAsset(assetId);
+    final repo = ref.read(assetRepositoryProvider);
+    final existingRes = await repo.getAssetById(assetId);
+    final deleted = switch (existingRes) {
+      Success<AssetIdentity>(:final data) => data,
+      _ => null,
+    };
+
+    final result = await repo.deleteAsset(assetId);
     if (result case Error<void>(:final failure)) {
       return failure;
     }
     await ref.read(reminderSchedulerProvider).cancelWarrantyForAsset(assetId);
+
+    if (deleted != null) {
+      await _cleanupRemovedPhotos(
+        candidates: <String?>[deleted.photoPath, deleted.receiptPhotoPath],
+      );
+    }
     ref.read(dataRevisionProvider.notifier).bump();
     return null;
+  }
+
+  Future<void> _cleanupRemovedPhotos({
+    required List<String?> candidates,
+  }) async {
+    final nonEmpty = candidates
+        .whereType<String>()
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList(growable: false);
+    if (nonEmpty.isEmpty) {
+      return;
+    }
+    final allRes = await ref.read(assetRepositoryProvider).getAllAssets();
+    final referenced = switch (allRes) {
+      Success<List<AssetIdentity>>(:final data) => <String>{
+          for (final a in data) ...[
+            if (a.photoPath != null && a.photoPath!.trim().isNotEmpty)
+              a.photoPath!.trim(),
+            if (a.receiptPhotoPath != null &&
+                a.receiptPhotoPath!.trim().isNotEmpty)
+              a.receiptPhotoPath!.trim(),
+          ],
+        },
+      _ => const <String>{},
+    };
+    final media = ref.read(mediaServiceProvider);
+    for (final path in nonEmpty) {
+      await media.deletePhotoIfUnused(path, stillReferencedPaths: referenced);
+    }
   }
 }
 
