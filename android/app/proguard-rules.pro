@@ -10,3 +10,12 @@
 # Lindungi SQLite / Drift JNI bindings jika digunakan
 -keep class net.sqlcipher.** { *; }
 -keep class androidx.sqlite.** { *; }
+
+# Lindungi WidgetProvider & store Android Home Widget saat R8 aktif
+-keep class com.rawat.rawat.widget.** { *; }
+
+# Abaikan script OCR opsional ML Kit yang tidak dibundel (hanya memakai Latin)
+-dontwarn com.google.mlkit.vision.text.chinese.**
+-dontwarn com.google.mlkit.vision.text.devanagari.**
+-dontwarn com.google.mlkit.vision.text.japanese.**
+-dontwarn com.google.mlkit.vision.text.korean.**
