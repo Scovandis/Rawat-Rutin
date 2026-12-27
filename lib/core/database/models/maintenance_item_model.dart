@@ -17,6 +17,7 @@ class MaintenanceItemModel {
     this.techSpecNote = '',
     this.sparePartName,
     this.snoozedUntilMs,
+    this.assetId,
   });
 
   factory MaintenanceItemModel.fromEntity(MaintenanceItem entity) {
@@ -35,6 +36,7 @@ class MaintenanceItemModel {
       techSpecNote: entity.techSpecNote,
       sparePartName: entity.sparePartName,
       snoozedUntilMs: entity.snoozedUntil?.millisecondsSinceEpoch,
+      assetId: entity.assetId,
     );
   }
 
@@ -54,6 +56,7 @@ class MaintenanceItemModel {
       techSpecNote: (map['tech_spec_note'] as String?) ?? '',
       sparePartName: map['spare_part_name'] as String?,
       snoozedUntilMs: (map['snoozed_until_ms'] as num?)?.toInt(),
+      assetId: map['asset_id'] as String?,
     );
   }
 
@@ -71,6 +74,7 @@ class MaintenanceItemModel {
   final String techSpecNote;
   final String? sparePartName;
   final int? snoozedUntilMs;
+  final String? assetId;
 
   MaintenanceItem toEntity() {
     final parsedCategory = MaintenanceCategory.values.firstWhere(
@@ -104,6 +108,7 @@ class MaintenanceItemModel {
       snoozedUntil: snoozedUntilMs != null
           ? DateTime.fromMillisecondsSinceEpoch(snoozedUntilMs!)
           : null,
+      assetId: assetId,
     );
   }
 
@@ -123,6 +128,7 @@ class MaintenanceItemModel {
       'tech_spec_note': techSpecNote,
       'spare_part_name': sparePartName,
       'snoozed_until_ms': snoozedUntilMs,
+      'asset_id': assetId,
     };
   }
 }

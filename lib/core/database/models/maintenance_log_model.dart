@@ -9,6 +9,9 @@ class MaintenanceLogModel {
     this.meterReading,
     this.note = '',
     this.previousLastCompletedMeter = 0,
+    this.costAmount,
+    this.dueAtCompletionMs,
+    this.wasSnoozed = 0,
   });
 
   factory MaintenanceLogModel.fromEntity(MaintenanceLog entity) {
@@ -21,6 +24,9 @@ class MaintenanceLogModel {
       previousLastCompletedAtMs:
           entity.previousLastCompletedAt.millisecondsSinceEpoch,
       previousLastCompletedMeter: entity.previousLastCompletedMeter,
+      costAmount: entity.costAmount,
+      dueAtCompletionMs: entity.dueAtCompletion?.millisecondsSinceEpoch,
+      wasSnoozed: entity.wasSnoozed ? 1 : 0,
     );
   }
 
@@ -35,6 +41,9 @@ class MaintenanceLogModel {
           (map['previous_last_completed_at_ms']! as num).toInt(),
       previousLastCompletedMeter:
           (map['previous_last_completed_meter'] as num?)?.toInt() ?? 0,
+      costAmount: (map['cost_amount'] as num?)?.toInt(),
+      dueAtCompletionMs: (map['due_at_completion_ms'] as num?)?.toInt(),
+      wasSnoozed: (map['was_snoozed'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -45,6 +54,9 @@ class MaintenanceLogModel {
   final String note;
   final int previousLastCompletedAtMs;
   final int previousLastCompletedMeter;
+  final int? costAmount;
+  final int? dueAtCompletionMs;
+  final int wasSnoozed;
 
   MaintenanceLog toEntity() {
     return MaintenanceLog(
@@ -56,6 +68,11 @@ class MaintenanceLogModel {
       previousLastCompletedAt:
           DateTime.fromMillisecondsSinceEpoch(previousLastCompletedAtMs),
       previousLastCompletedMeter: previousLastCompletedMeter,
+      costAmount: costAmount,
+      dueAtCompletion: dueAtCompletionMs != null
+          ? DateTime.fromMillisecondsSinceEpoch(dueAtCompletionMs!)
+          : null,
+      wasSnoozed: wasSnoozed == 1,
     );
   }
 
@@ -68,6 +85,9 @@ class MaintenanceLogModel {
       'note': note,
       'previous_last_completed_at_ms': previousLastCompletedAtMs,
       'previous_last_completed_meter': previousLastCompletedMeter,
+      'cost_amount': costAmount,
+      'due_at_completion_ms': dueAtCompletionMs,
+      'was_snoozed': wasSnoozed,
     };
   }
 }

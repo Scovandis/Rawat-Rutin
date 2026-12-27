@@ -63,8 +63,8 @@ class MaintenanceLocalDataSource {
         id, name, category, scope, assignee_name, trigger_type,
         interval_value, unit_label, last_completed_at_ms,
         last_completed_meter, current_meter, tech_spec_note,
-        spare_part_name, snoozed_until_ms
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        spare_part_name, snoozed_until_ms, asset_id
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         name = excluded.name,
         category = excluded.category,
@@ -78,7 +78,8 @@ class MaintenanceLocalDataSource {
         current_meter = excluded.current_meter,
         tech_spec_note = excluded.tech_spec_note,
         spare_part_name = excluded.spare_part_name,
-        snoozed_until_ms = excluded.snoozed_until_ms
+        snoozed_until_ms = excluded.snoozed_until_ms,
+        asset_id = excluded.asset_id
       ''',
       <Object?>[
         model.id,
@@ -95,6 +96,7 @@ class MaintenanceLocalDataSource {
         model.techSpecNote,
         model.sparePartName,
         model.snoozedUntilMs,
+        model.assetId,
       ],
     );
   }
@@ -137,8 +139,12 @@ class MaintenanceLocalDataSource {
         throw StateError('Barang tidak ditemukan: $itemId');
       }
 
+      final currentEntity = current.toEntity();
       final resolvedMeter = meterReading ?? current.currentMeter;
       final completedMs = completedAt.millisecondsSinceEpoch;
+      final dueAtCompletionMs =
+          currentEntity.effectiveDueDate.millisecondsSinceEpoch;
+      final wasSnoozed = current.snoozedUntilMs != null ? 1 : 0;
 
       final logModel = MaintenanceLogModel(
         id: _uuid.v4(),
@@ -148,6 +154,9 @@ class MaintenanceLocalDataSource {
         note: note,
         previousLastCompletedAtMs: current.lastCompletedAtMs,
         previousLastCompletedMeter: current.lastCompletedMeter,
+        costAmount: costAmount,
+        dueAtCompletionMs: dueAtCompletionMs,
+        wasSnoozed: wasSnoozed,
       );
 
       final updatedItem = MaintenanceItemModel(
@@ -166,6 +175,7 @@ class MaintenanceLocalDataSource {
         techSpecNote: current.techSpecNote,
         sparePartName: current.sparePartName,
         snoozedUntilMs: null,
+        assetId: current.assetId,
       );
 
       await upsertItem(updatedItem);
@@ -174,8 +184,9 @@ class MaintenanceLocalDataSource {
         '''
         INSERT INTO maintenance_logs (
           id, item_id, completed_at_ms, meter_reading, note,
-          previous_last_completed_at_ms, previous_last_completed_meter
-        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+          previous_last_completed_at_ms, previous_last_completed_meter,
+          cost_amount, due_at_completion_ms, was_snoozed
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''',
         <Object?>[
           logModel.id,
@@ -185,6 +196,9 @@ class MaintenanceLocalDataSource {
           logModel.note,
           logModel.previousLastCompletedAtMs,
           logModel.previousLastCompletedMeter,
+          logModel.costAmount,
+          logModel.dueAtCompletionMs,
+          logModel.wasSnoozed,
         ],
       );
 
@@ -220,6 +234,7 @@ class MaintenanceLocalDataSource {
         techSpecNote: current.techSpecNote,
         sparePartName: current.sparePartName,
         snoozedUntilMs: current.snoozedUntilMs,
+        assetId: current.assetId,
       );
 
       await upsertItem(restored);
@@ -237,8 +252,8 @@ class MaintenanceLocalDataSource {
     int? costAmount,
   }) async {
     await _db.customStatement(
-      'UPDATE maintenance_logs SET note = ? WHERE id = ?',
-      <Object?>[note, logId],
+      'UPDATE maintenance_logs SET note = ?, cost_amount = COALESCE(?, cost_amount) WHERE id = ?',
+      <Object?>[note, costAmount, logId],
     );
     final rows = await _db.customSelect(
       'SELECT * FROM maintenance_logs WHERE id = ? LIMIT 1',

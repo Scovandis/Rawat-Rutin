@@ -4,8 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rawat/core/database/app_database.dart';
 import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/core/error/result.dart';
+import 'package:rawat/features/maintenance/data/datasources/asset_local_datasource.dart';
 import 'package:rawat/features/maintenance/data/datasources/maintenance_local_datasource.dart';
+import 'package:rawat/features/maintenance/data/repositories/asset_repository_impl.dart';
 import 'package:rawat/features/maintenance/data/repositories/maintenance_repository_impl.dart';
+import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
@@ -626,6 +629,178 @@ void main() {
         final summary = (importRes as Success<BackupSummary>).data;
         expect(summary.itemCount, 1);
         expect(summary.logCount, 0);
+      },
+    );
+
+    test(
+      'AssetRepositoryImpl, costAmount/wasSnoozed log persistence & backup v3 roundtrip berjalan akurat',
+      () async {
+        final assetRepo = AssetRepositoryImpl(AssetLocalDataSource(sourceDb));
+        final maintRepo = MaintenanceRepositoryImpl(
+          MaintenanceLocalDataSource(sourceDb),
+        );
+        final backupRepo = BackupRepositoryImpl(sourceDb);
+
+        final asset = AssetIdentity(
+          id: 'asset_mobil_1',
+          name: 'Mobil Harian',
+          category: MaintenanceCategory.vehicle,
+          brandModel: 'Toyota Avanza',
+          storageLocation: 'Garasi',
+          customSpecs: const <AssetSpecEntry>[
+            AssetSpecEntry(label: 'Tekanan Ban Depan', value: '32 psi'),
+          ],
+          purchasePrice: 230000000,
+          warrantyExpiresAt: DateTime(2027, 6, 1),
+        );
+        expect((await assetRepo.saveAsset(asset)).isSuccess, isTrue);
+
+        final item = MaintenanceItem(
+          id: 'mobil_oli_1',
+          name: 'Ganti Oli Mesin',
+          category: MaintenanceCategory.vehicle,
+          scope: MaintenanceScope.personal,
+          triggerType: TriggerType.time,
+          intervalValue: 180,
+          unitLabel: 'hari',
+          lastCompletedAt: DateTime(2026, 6, 1),
+          assetId: asset.id,
+        );
+        expect((await maintRepo.saveItem(item)).isSuccess, isTrue);
+        await maintRepo.snoozeItem(
+          itemId: item.id,
+          snoozedUntil: DateTime(2026, 12, 5),
+        );
+
+        final completeRes = await maintRepo.completeToday(
+          itemId: item.id,
+          completedAt: DateTime(2026, 12, 2),
+          note: 'Oli 0W-20 + filter',
+          costAmount: 475000,
+        );
+        expect(completeRes.isSuccess, isTrue);
+        final (_, createdLog) =
+            (completeRes as Success<(MaintenanceItem, MaintenanceLog)>).data;
+        expect(createdLog.costAmount, 475000);
+        expect(createdLog.wasSnoozed, isTrue);
+        expect(createdLog.dueAtCompletion, DateTime(2026, 12, 5));
+
+        final exportRes = await backupRepo.exportBackupJson(
+          DateTime(2026, 12, 2, 12),
+        );
+        expect(exportRes.isSuccess, isTrue);
+        final (payload, exportSummary) =
+            (exportRes as Success<(String, BackupSummary)>).data;
+        expect(exportSummary.assetCount, 1);
+
+        final targetAssetRepo = AssetRepositoryImpl(
+          AssetLocalDataSource(targetDb),
+        );
+        final targetBackupRepo = BackupRepositoryImpl(targetDb);
+        final importRes = await targetBackupRepo.importBackupJson(payload);
+        expect(importRes.isSuccess, isTrue);
+        final restoredAsset =
+            (await targetAssetRepo.getAssetById(asset.id)
+                    as Success<AssetIdentity>)
+                .data;
+        expect(restoredAsset.brandModel, 'Toyota Avanza');
+        expect(restoredAsset.customSpecs.single.value, '32 psi');
+      },
+    );
+
+    test(
+      'AppDatabase memigrasi tabel skema v2 ke v3 secara aman tanpa kehilangan data lama',
+      () async {
+        final executor = NativeDatabase.memory(
+          setup: (rawDb) {
+            rawDb.execute('''
+              CREATE TABLE maintenance_items (
+                id TEXT PRIMARY KEY NOT NULL,
+                name TEXT NOT NULL,
+                category TEXT NOT NULL,
+                scope TEXT NOT NULL,
+                assignee_name TEXT,
+                trigger_type TEXT NOT NULL,
+                interval_value INTEGER NOT NULL,
+                unit_label TEXT NOT NULL,
+                last_completed_at_ms INTEGER NOT NULL,
+                last_completed_meter INTEGER NOT NULL DEFAULT 0,
+                current_meter INTEGER NOT NULL DEFAULT 0,
+                tech_spec_note TEXT NOT NULL DEFAULT '',
+                spare_part_name TEXT,
+                snoozed_until_ms INTEGER
+              )
+            ''');
+            rawDb.execute('''
+              CREATE TABLE maintenance_logs (
+                id TEXT PRIMARY KEY NOT NULL,
+                item_id TEXT NOT NULL,
+                completed_at_ms INTEGER NOT NULL,
+                meter_reading INTEGER,
+                note TEXT NOT NULL DEFAULT '',
+                previous_last_completed_at_ms INTEGER NOT NULL,
+                previous_last_completed_meter INTEGER NOT NULL DEFAULT 0
+              )
+            ''');
+            rawDb.execute('''
+              CREATE TABLE shopping_checks (
+                item_id TEXT PRIMARY KEY NOT NULL,
+                is_purchased INTEGER NOT NULL DEFAULT 0
+              )
+            ''');
+            rawDb.execute('''
+              CREATE TABLE app_settings (
+                key TEXT PRIMARY KEY NOT NULL,
+                value TEXT
+              )
+            ''');
+            rawDb.execute('''
+              INSERT INTO maintenance_items (
+                id, name, category, scope, trigger_type, interval_value,
+                unit_label, last_completed_at_ms
+              ) VALUES ('v2_item', 'Item Lama v2', 'vehicle', 'personal', 'time', 30, 'hari', 1795000000000)
+            ''');
+            rawDb.execute('PRAGMA user_version = 2');
+          },
+        );
+
+        final upgradedDb = AppDatabase(executor, false);
+        addTearDown(upgradedDb.close);
+
+        final maintRepo = MaintenanceRepositoryImpl(
+          MaintenanceLocalDataSource(upgradedDb),
+        );
+        final migratedItems =
+            (await maintRepo.getAllItems() as Success<List<MaintenanceItem>>)
+                .data;
+        expect(migratedItems.length, 1);
+        expect(migratedItems.single.name, 'Item Lama v2');
+        expect(migratedItems.single.assetId, isNull);
+
+        final itemCols = await upgradedDb
+            .customSelect('PRAGMA table_info(maintenance_items)')
+            .get();
+        final logCols = await upgradedDb
+            .customSelect('PRAGMA table_info(maintenance_logs)')
+            .get();
+        final assetCols =
+            await upgradedDb.customSelect('PRAGMA table_info(assets)').get();
+        expect(
+          itemCols.any((r) => r.read<String>('name') == 'asset_id'),
+          isTrue,
+        );
+        expect(
+          logCols.any((r) => r.read<String>('name') == 'cost_amount'),
+          isTrue,
+        );
+        expect(
+          logCols.any((r) => r.read<String>('name') == 'was_snoozed'),
+          isTrue,
+        );
+        expect(
+          assetCols.any((r) => r.read<String>('name') == 'warranty_expires_at_ms'),
+          isTrue,
+        );
       },
     );
   });

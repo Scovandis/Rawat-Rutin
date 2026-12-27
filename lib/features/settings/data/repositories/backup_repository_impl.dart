@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:isolate';
 
 import 'package:rawat/core/database/app_database.dart';
+import 'package:rawat/core/database/models/asset_identity_model.dart';
 import 'package:rawat/core/database/models/maintenance_item_model.dart';
 import 'package:rawat/core/database/models/maintenance_log_model.dart';
 import 'package:rawat/core/error/failures.dart';
@@ -14,7 +15,7 @@ class BackupRepositoryImpl implements BackupRepository {
   const BackupRepositoryImpl(this._db, [this._reminderScheduler]);
 
   static const int minSupportedSchemaVersion = 1;
-  static const int currentSchemaVersion = 2;
+  static const int currentSchemaVersion = 3;
   static const int _maxPayloadBytes = 5 * 1024 * 1024;
 
   final AppDatabase _db;
@@ -37,6 +38,7 @@ class BackupRepositoryImpl implements BackupRepository {
     DateTime now,
   ) async {
     try {
+      final assetRows = await _db.customSelect('SELECT * FROM assets').get();
       final itemRows = await _db
           .customSelect('SELECT * FROM maintenance_items')
           .get();
@@ -51,6 +53,9 @@ class BackupRepositoryImpl implements BackupRepository {
         'app': 'RawatRutin',
         'schema_version': currentSchemaVersion,
         'exported_at_ms': now.millisecondsSinceEpoch,
+        'assets': assetRows
+            .map((r) => Map<String, Object?>.of(r.data))
+            .toList(growable: false),
         'items': itemRows
             .map((r) => Map<String, Object?>.of(r.data))
             .toList(growable: false),
@@ -67,6 +72,7 @@ class BackupRepositoryImpl implements BackupRepository {
         exportedAt: now,
         itemCount: itemRows.length,
         logCount: logRows.length,
+        assetCount: assetRows.length,
       );
       return Success((jsonString, summary));
     } on Object catch (e) {
@@ -139,6 +145,7 @@ class BackupRepositoryImpl implements BackupRepository {
         decoded,
         rawSchemaVersion,
       );
+      final rawAssets = upgraded['assets'];
       final rawItems = upgraded['items'];
       final rawLogs = upgraded['logs'];
       final rawChecks = upgraded['shopping_checks'];
@@ -151,7 +158,39 @@ class BackupRepositoryImpl implements BackupRepository {
         );
       }
 
-      // Validasi penuh seluruh item & log sebelum menyentuh transaksi database.
+      // Validasi penuh seluruh aset, item & log sebelum menyentuh transaksi database.
+      final validatedAssets = <AssetIdentityModel>[];
+      final validAssetIds = <String>{};
+      if (rawAssets is List<Object?>) {
+        for (final entry in rawAssets) {
+          if (entry is! Map<String, Object?>) {
+            return const Error(
+              BackupFailure(
+                'Terdapat entri aset tidak valid di dalam JSON.',
+                code: FailureCode.backupInvalidEntry,
+              ),
+            );
+          }
+          final model = _parseAssetModel(entry);
+          if (model == null) {
+            return const Error(
+              BackupFailure(
+                'Kolom wajib aset ada yang rusak atau hilang.',
+                code: FailureCode.backupCorruptColumns,
+              ),
+            );
+          }
+          if (!validAssetIds.add(model.id)) {
+            return const Error(
+              BackupFailure(
+                'Terdapat ID aset duplikat di dalam JSON.',
+                code: FailureCode.backupInvalidEntry,
+              ),
+            );
+          }
+          validatedAssets.add(model);
+        }
+      }
       final validatedItems = <MaintenanceItemModel>[];
       final validItemIds = <String>{};
       for (final entry in rawItems) {
@@ -217,6 +256,34 @@ class BackupRepositoryImpl implements BackupRepository {
         await _db.customStatement('DELETE FROM maintenance_logs');
         await _db.customStatement('DELETE FROM shopping_checks');
         await _db.customStatement('DELETE FROM maintenance_items');
+        await _db.customStatement('DELETE FROM assets');
+
+        for (final asset in validatedAssets) {
+          await _db.customStatement(
+            '''
+            INSERT INTO assets (
+              id, name, category, brand_model, storage_location, photo_path,
+              custom_specs_json, purchase_date_ms, purchase_price, vendor_name,
+              serial_number, warranty_expires_at_ms, receipt_photo_path
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ''',
+            <Object?>[
+              asset.id,
+              asset.name,
+              asset.category,
+              asset.brandModel,
+              asset.storageLocation,
+              asset.photoPath,
+              asset.customSpecsJson,
+              asset.purchaseDateMs,
+              asset.purchasePrice,
+              asset.vendorName,
+              asset.serialNumber,
+              asset.warrantyExpiresAtMs,
+              asset.receiptPhotoPath,
+            ],
+          );
+        }
 
         for (final item in validatedItems) {
           await _db.customStatement(
@@ -225,8 +292,8 @@ class BackupRepositoryImpl implements BackupRepository {
               id, name, category, scope, assignee_name, trigger_type,
               interval_value, unit_label, last_completed_at_ms,
               last_completed_meter, current_meter, tech_spec_note,
-              spare_part_name, snoozed_until_ms
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              spare_part_name, snoozed_until_ms, asset_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ''',
             <Object?>[
               item.id,
@@ -243,6 +310,7 @@ class BackupRepositoryImpl implements BackupRepository {
               item.techSpecNote,
               item.sparePartName,
               item.snoozedUntilMs,
+              item.assetId,
             ],
           );
         }
@@ -252,8 +320,9 @@ class BackupRepositoryImpl implements BackupRepository {
             '''
             INSERT INTO maintenance_logs (
               id, item_id, completed_at_ms, meter_reading, note,
-              previous_last_completed_at_ms, previous_last_completed_meter
-            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+              previous_last_completed_at_ms, previous_last_completed_meter,
+              cost_amount, due_at_completion_ms, was_snoozed
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ''',
             <Object?>[
               log.id,
@@ -263,6 +332,9 @@ class BackupRepositoryImpl implements BackupRepository {
               log.note,
               log.previousLastCompletedAtMs,
               log.previousLastCompletedMeter,
+              log.costAmount,
+              log.dueAtCompletionMs,
+              log.wasSnoozed,
             ],
           );
         }
@@ -290,6 +362,7 @@ class BackupRepositoryImpl implements BackupRepository {
           exportedAt: DateTime.fromMillisecondsSinceEpoch(exportedMs),
           itemCount: validatedItems.length,
           logCount: validatedLogs.length,
+          assetCount: validatedAssets.length,
         ),
       );
     } on FormatException catch (e) {
@@ -320,10 +393,19 @@ class BackupRepositoryImpl implements BackupRepository {
     for (var version = sourceVersion; version < currentSchemaVersion; version++) {
       working = switch (version) {
         1 => _upgradeV1ToV2(working),
+        2 => _upgradeV2ToV3(working),
         _ => working,
       };
     }
     return working;
+  }
+
+  static Map<String, Object?> _upgradeV2ToV3(Map<String, Object?> payload) {
+    return <String, Object?>{
+      ...payload,
+      'schema_version': 3,
+      'assets': payload['assets'] ?? const <Object?>[],
+    };
   }
 
   static Map<String, Object?> _upgradeV1ToV2(Map<String, Object?> payload) {
@@ -416,6 +498,8 @@ class BackupRepositoryImpl implements BackupRepository {
     if (sparePartName is! String?) return null;
     final snoozedUntilMs = entry['snoozed_until_ms'];
     if (snoozedUntilMs is! num?) return null;
+    final assetId = entry['asset_id'];
+    if (assetId is! String?) return null;
 
     return MaintenanceItemModel(
       id: id,
@@ -432,6 +516,59 @@ class BackupRepositoryImpl implements BackupRepository {
       techSpecNote: techSpecNote ?? '',
       sparePartName: sparePartName,
       snoozedUntilMs: snoozedUntilMs?.toInt(),
+      assetId: assetId,
+    );
+  }
+
+  AssetIdentityModel? _parseAssetModel(Map<String, Object?> entry) {
+    final id = entry['id'];
+    final name = entry['name'];
+    final category = entry['category'];
+    if (id is! String ||
+        id.trim().isEmpty ||
+        name is! String ||
+        name.trim().isEmpty ||
+        category is! String) {
+      return null;
+    }
+    final brandModel = entry['brand_model'];
+    final storageLocation = entry['storage_location'];
+    final photoPath = entry['photo_path'];
+    final customSpecsJson = entry['custom_specs_json'];
+    final purchaseDateMs = entry['purchase_date_ms'];
+    final purchasePrice = entry['purchase_price'];
+    final vendorName = entry['vendor_name'];
+    final serialNumber = entry['serial_number'];
+    final warrantyExpiresAtMs = entry['warranty_expires_at_ms'];
+    final receiptPhotoPath = entry['receipt_photo_path'];
+
+    if (brandModel is! String? ||
+        storageLocation is! String? ||
+        photoPath is! String? ||
+        customSpecsJson is! String? ||
+        purchaseDateMs is! num? ||
+        purchasePrice is! num? ||
+        vendorName is! String? ||
+        serialNumber is! String? ||
+        warrantyExpiresAtMs is! num? ||
+        receiptPhotoPath is! String?) {
+      return null;
+    }
+
+    return AssetIdentityModel(
+      id: id,
+      name: name,
+      category: category,
+      brandModel: brandModel ?? '',
+      storageLocation: storageLocation ?? '',
+      photoPath: photoPath,
+      customSpecsJson: customSpecsJson ?? '[]',
+      purchaseDateMs: purchaseDateMs?.toInt(),
+      purchasePrice: purchasePrice?.toInt(),
+      vendorName: vendorName ?? '',
+      serialNumber: serialNumber ?? '',
+      warrantyExpiresAtMs: warrantyExpiresAtMs?.toInt(),
+      receiptPhotoPath: receiptPhotoPath,
     );
   }
 
@@ -455,6 +592,12 @@ class BackupRepositoryImpl implements BackupRepository {
     if (note is! String?) return null;
     final prevMeter = entry['previous_last_completed_meter'];
     if (prevMeter is! num?) return null;
+    final costAmount = entry['cost_amount'];
+    if (costAmount is! num?) return null;
+    final dueAtCompletionMs = entry['due_at_completion_ms'];
+    if (dueAtCompletionMs is! num?) return null;
+    final wasSnoozed = entry['was_snoozed'];
+    if (wasSnoozed is! num?) return null;
 
     return MaintenanceLogModel(
       id: id,
@@ -464,6 +607,9 @@ class BackupRepositoryImpl implements BackupRepository {
       note: note ?? '',
       previousLastCompletedAtMs: prevAtMs.toInt(),
       previousLastCompletedMeter: prevMeter?.toInt() ?? 0,
+      costAmount: costAmount?.toInt(),
+      dueAtCompletionMs: dueAtCompletionMs?.toInt(),
+      wasSnoozed: wasSnoozed?.toInt() ?? 0,
     );
   }
 }

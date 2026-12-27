@@ -6,14 +6,16 @@ class BackupSummary extends Equatable {
     required this.exportedAt,
     required this.itemCount,
     required this.logCount,
+    this.assetCount = 0,
   });
 
   final DateTime exportedAt;
   final int itemCount;
   final int logCount;
+  final int assetCount;
 
   @override
-  List<Object?> get props => [exportedAt, itemCount, logCount];
+  List<Object?> get props => [exportedAt, itemCount, logCount, assetCount];
 }
 
 abstract interface class BackupRepository {

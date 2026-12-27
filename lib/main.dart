@@ -12,7 +12,9 @@ import 'package:rawat/core/router/app_router.dart';
 import 'package:rawat/core/services/notification_service.dart';
 import 'package:rawat/core/services/support_service.dart';
 import 'package:rawat/core/theme/app_theme.dart';
+import 'package:rawat/features/maintenance/data/datasources/asset_local_datasource.dart';
 import 'package:rawat/features/maintenance/data/datasources/maintenance_local_datasource.dart';
+import 'package:rawat/features/maintenance/data/repositories/asset_repository_impl.dart';
 import 'package:rawat/features/maintenance/data/repositories/maintenance_repository_impl.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/settings/data/repositories/backup_repository_impl.dart';
@@ -34,7 +36,9 @@ Future<void> main() async {
 
   final database = AppDatabase();
   final localDataSource = MaintenanceLocalDataSource(database);
+  final assetDataSource = AssetLocalDataSource(database);
   final maintenanceRepository = MaintenanceRepositoryImpl(localDataSource);
+  final assetRepository = AssetRepositoryImpl(assetDataSource);
   final shoppingRepository = ShoppingRepositoryImpl(database);
   final settingsRepository = SettingsRepositoryImpl(database);
   final notificationService = LocalNotificationServiceImpl();
@@ -61,6 +65,7 @@ Future<void> main() async {
     ProviderScope(
       overrides: [
         maintenanceRepositoryProvider.overrideWithValue(maintenanceRepository),
+        assetRepositoryProvider.overrideWithValue(assetRepository),
         shoppingRepositoryProvider.overrideWithValue(shoppingRepository),
         backupRepositoryProvider.overrideWithValue(backupRepository),
         settingsRepositoryProvider.overrideWithValue(settingsRepository),

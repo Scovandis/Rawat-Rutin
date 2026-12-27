@@ -10,7 +10,7 @@ class AppDatabase extends GeneratedDatabase {
   final bool seedSampleData;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -37,7 +37,8 @@ class AppDatabase extends GeneratedDatabase {
               current_meter INTEGER NOT NULL DEFAULT 0,
               tech_spec_note TEXT NOT NULL DEFAULT '',
               spare_part_name TEXT,
-              snoozed_until_ms INTEGER
+              snoozed_until_ms INTEGER,
+              asset_id TEXT
             )
           ''');
 
@@ -50,6 +51,9 @@ class AppDatabase extends GeneratedDatabase {
               note TEXT NOT NULL DEFAULT '',
               previous_last_completed_at_ms INTEGER NOT NULL,
               previous_last_completed_meter INTEGER NOT NULL DEFAULT 0,
+              cost_amount INTEGER,
+              due_at_completion_ms INTEGER,
+              was_snoozed INTEGER NOT NULL DEFAULT 0,
               FOREIGN KEY (item_id) REFERENCES maintenance_items(id) ON DELETE CASCADE
             )
           ''');
@@ -61,6 +65,7 @@ class AppDatabase extends GeneratedDatabase {
             )
           ''');
 
+          await _createAssetsTable();
           await _createSettingsTable();
           if (seedSampleData) {
             await _seedInitialData();
@@ -70,8 +75,61 @@ class AppDatabase extends GeneratedDatabase {
           if (from < 2) {
             await _createSettingsTable();
           }
+          if (from < 3) {
+            await _upgradeToV3();
+          }
         },
       );
+
+  Future<void> _createAssetsTable() async {
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS assets (
+        id TEXT PRIMARY KEY NOT NULL,
+        name TEXT NOT NULL,
+        category TEXT NOT NULL,
+        brand_model TEXT NOT NULL DEFAULT '',
+        storage_location TEXT NOT NULL DEFAULT '',
+        photo_path TEXT,
+        custom_specs_json TEXT NOT NULL DEFAULT '[]',
+        purchase_date_ms INTEGER,
+        purchase_price INTEGER,
+        vendor_name TEXT NOT NULL DEFAULT '',
+        serial_number TEXT NOT NULL DEFAULT '',
+        warranty_expires_at_ms INTEGER,
+        receipt_photo_path TEXT
+      )
+    ''');
+  }
+
+  Future<void> _upgradeToV3() async {
+    await _createAssetsTable();
+    await _addColumnIfMissing('maintenance_items', 'asset_id', 'TEXT');
+    await _addColumnIfMissing('maintenance_logs', 'cost_amount', 'INTEGER');
+    await _addColumnIfMissing(
+      'maintenance_logs',
+      'due_at_completion_ms',
+      'INTEGER',
+    );
+    await _addColumnIfMissing(
+      'maintenance_logs',
+      'was_snoozed',
+      'INTEGER NOT NULL DEFAULT 0',
+    );
+  }
+
+  Future<void> _addColumnIfMissing(
+    String tableName,
+    String columnName,
+    String columnDefinition,
+  ) async {
+    final cols = await customSelect('PRAGMA table_info($tableName)').get();
+    final exists = cols.any((row) => row.read<String>('name') == columnName);
+    if (!exists) {
+      await customStatement(
+        'ALTER TABLE $tableName ADD COLUMN $columnName $columnDefinition',
+      );
+    }
+  }
 
   Future<void> _createSettingsTable() async {
     await customStatement('''
