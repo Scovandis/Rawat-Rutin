@@ -410,19 +410,15 @@ class BackupRepositoryImpl implements BackupRepository {
     for (var version = sourceVersion; version < currentSchemaVersion; version++) {
       working = switch (version) {
         1 => _upgradeV1ToV2(working),
-        2 => _upgradeV2ToV3(working),
+        2 => <String, Object?>{
+            ...working,
+            'schema_version': 3,
+            'assets': working['assets'] ?? const <Object?>[],
+          },
         _ => working,
       };
     }
     return working;
-  }
-
-  static Map<String, Object?> _upgradeV2ToV3(Map<String, Object?> payload) {
-    return <String, Object?>{
-      ...payload,
-      'schema_version': 3,
-      'assets': payload['assets'] ?? const <Object?>[],
-    };
   }
 
   static Map<String, Object?> _upgradeV1ToV2(Map<String, Object?> payload) {

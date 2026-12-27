@@ -54,22 +54,18 @@ class HomeWidgetSnapshot {
 class WidgetSnapshotBuilder {
   const WidgetSnapshotBuilder._();
 
-  static AppLocalizations _resolveL10n(String? languageCode) {
+  static HomeWidgetSnapshot build({
+    required List<MaintenanceItem> items,
+    required DateTime now,
+    String? languageCode,
+  }) {
     final code = languageCode?.isNotEmpty == true
         ? languageCode!
         : PlatformDispatcher.instance.locale.languageCode;
     final supported = AppLocalizations.supportedLocales.any(
       (l) => l.languageCode == code,
     );
-    return lookupAppLocalizations(Locale(supported ? code : 'id'));
-  }
-
-  static HomeWidgetSnapshot build({
-    required List<MaintenanceItem> items,
-    required DateTime now,
-    String? languageCode,
-  }) {
-    final l10n = _resolveL10n(languageCode);
+    final l10n = lookupAppLocalizations(Locale(supported ? code : 'id'));
     final sorted = List<MaintenanceItem>.of(items)
       ..sort((a, b) {
         final aOver = a.isOverdue(now);
