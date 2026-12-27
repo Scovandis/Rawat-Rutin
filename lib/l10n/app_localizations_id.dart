@@ -504,10 +504,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get jsonPreviewTitle =>
-      'Pratinjau Data JSON (Sudah Tersalin ke Clipboard)';
-
-  @override
   String get restoreSheetTitle => 'Pulihkan Cadangan JSON';
 
   @override

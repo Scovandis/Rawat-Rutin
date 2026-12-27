@@ -531,9 +531,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get jsonPreviewTitle => 'JSON Preview (Copied to Clipboard)';
-
-  @override
   String get restoreSheetTitle => 'Restore JSON Backup';
 
   @override

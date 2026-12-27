@@ -32,7 +32,6 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   static const String _privacyPolicyBaseUrl =
       'https://scovandis.github.io/Rawat-Rutin-Privacy-policy/';
 
-  String? _exportedJson;
   BackupSummary? _lastSummary;
   bool _isWorking = false;
   int? _pendingNotifCount;
@@ -145,7 +144,6 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           );
         case Success<(String, BackupSummary)>(:final data):
           setState(() {
-            _exportedJson = data.$1;
             _lastSummary = data.$2;
           });
           await Clipboard.setData(ClipboardData(text: data.$1));
@@ -182,7 +180,6 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           );
         case Success<(String, BackupSummary)>(:final data):
           setState(() {
-            _exportedJson = data.$1;
             _lastSummary = data.$2;
           });
           final bytes = Uint8List.fromList(utf8.encode(data.$1));
@@ -947,29 +944,6 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                           _lastSummary!.exportedAt,
                           localeName: l10n.localeName,
                         ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-              if (_exportedJson != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  l10n.jsonPreviewTitle,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.sm),
-                    child: SelectableText(
-                      _exportedJson!,
-                      maxLines: 12,
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 12,
                       ),
                     ),
                   ),

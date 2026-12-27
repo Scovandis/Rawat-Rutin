@@ -313,7 +313,6 @@
       "date": { "type": "String" }
     }
   },
-  "jsonPreviewTitle": "Pratinjau Data JSON (Sudah Tersalin ke Clipboard)",
   "restoreSheetTitle": "Pulihkan Cadangan JSON",
   "restoreSheetDesc": "Tempel (Paste) teks cadangan JSON RawatRutin di bawah ini untuk memulihkan seluruh jadwal & riwayat.",
   "restoreNowButton": "Pulihkan Sekarang",

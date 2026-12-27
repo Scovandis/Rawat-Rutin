@@ -153,7 +153,6 @@
   "restoreSuccessToast": "Restored {items, plural, =1{1 item} other{{items} items}} & {logs, plural, =1{1 service log} other{{logs} service logs}}!",
   "summaryCounts": "{items, plural, =1{1 Item} other{{items} Items}} • {logs, plural, =1{1 Service Log} other{{logs} Service Logs}}",
   "lastProcessedLabel": "Last processed: {date}",
-  "jsonPreviewTitle": "JSON Preview (Copied to Clipboard)",
   "restoreSheetTitle": "Restore JSON Backup",
   "restoreSheetDesc": "Paste your RawatRutin JSON backup text below to restore all schedules and history.",
   "restoreNowButton": "Restore Now",

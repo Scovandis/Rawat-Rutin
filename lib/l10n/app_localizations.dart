@@ -944,12 +944,6 @@ abstract class AppLocalizations {
   /// **'Terakhir diproses: {date}'**
   String lastProcessedLabel(String date);
 
-  /// No description provided for @jsonPreviewTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Pratinjau Data JSON (Sudah Tersalin ke Clipboard)'**
-  String get jsonPreviewTitle;
-
   /// No description provided for @restoreSheetTitle.
   ///
   /// In id, this message translates to:
