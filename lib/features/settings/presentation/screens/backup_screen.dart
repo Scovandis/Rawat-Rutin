@@ -21,7 +21,12 @@ import 'package:rawat/features/settings/domain/services/backup_zip_codec.dart';
 import 'package:rawat/features/settings/domain/services/maintenance_report_exporter.dart';
 
 class BackupScreen extends ConsumerStatefulWidget {
-  const BackupScreen({super.key});
+  const BackupScreen({
+    super.key,
+    this.onReplayFeatureTour,
+  });
+
+  final VoidCallback? onReplayFeatureTour;
 
   @override
   ConsumerState<BackupScreen> createState() => _BackupScreenState();
@@ -920,6 +925,21 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                           label: Text(l10n.privacyPolicyButton),
                         ),
                       ),
+                      if (widget.onReplayFeatureTour != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            key: const ValueKey<String>(
+                              'settings_replay_tour_button',
+                            ),
+                            onPressed:
+                                _isWorking ? null : widget.onReplayFeatureTour,
+                            icon: const Icon(Icons.explore_outlined),
+                            label: Text(l10n.replayFeatureTourButton),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

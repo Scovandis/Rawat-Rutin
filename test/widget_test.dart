@@ -1437,6 +1437,89 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'ShowcaseView panduan fitur baru tampil 4 langkah di 320dp + 1.5x, menyimpan status, dan bisa diputar ulang dari Pengaturan',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+      });
+
+      final settingsRepo = InMemorySettingsRepository();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            maintenanceRepositoryProvider.overrideWithValue(
+              InMemoryMaintenanceRepository(),
+            ),
+            assetRepositoryProvider.overrideWithValue(
+              InMemoryAssetRepository(),
+            ),
+            shoppingRepositoryProvider.overrideWithValue(
+              InMemoryShoppingRepository(),
+            ),
+            backupRepositoryProvider.overrideWithValue(
+              InMemoryBackupRepository(),
+            ),
+            settingsRepositoryProvider.overrideWithValue(settingsRepo),
+            initialAppLocaleProvider.overrideWithValue(const Locale('id')),
+            reminderSchedulerProvider.overrideWithValue(
+              const InMemoryReminderScheduler(),
+            ),
+            featureTourEnabledProvider.overrideWithValue(true),
+            clockProvider.overrideWithValue(_testClock),
+          ],
+          child: const RawatRutinApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kartu Identitas Aset & Garansi'), findsOneWidget);
+      await tester.tap(find.text('Lanjut'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tambah Cepat & Paket Template'), findsOneWidget);
+      await tester.tap(find.text('Lanjut'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Statistik & Perkiraan Biaya'), findsOneWidget);
+      await tester.tap(find.text('Lanjut'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cadangan ZIP, PDF/CSV & Widget'), findsOneWidget);
+      await tester.tap(find.text('Selesai'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cadangan ZIP, PDF/CSV & Widget'), findsNothing);
+      expect(await settingsRepo.getValue('feature_tour_v1_1_seen'), 'true');
+
+      await tester.tap(find.text('Pengaturan'));
+      await tester.pumpAndSettle();
+
+      final replayBtn = find.byKey(
+        const ValueKey<String>('settings_replay_tour_button'),
+      );
+      await tester.scrollUntilVisible(
+        replayBtn,
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(replayBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kartu Identitas Aset & Garansi'), findsOneWidget);
+      await tester.tap(find.text('Lewati'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kartu Identitas Aset & Garansi'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 class _SpyWidgetSyncService implements WidgetSyncService {

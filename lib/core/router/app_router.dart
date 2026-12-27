@@ -94,7 +94,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/backup',
                 name: AppRoutes.backup,
-                builder: (context, state) => const BackupScreen(),
+                builder: (context, state) => BackupScreen(
+                  onReplayFeatureTour: () {
+                    ref.read(featureTourProvider.notifier).requestReplay();
+                    context.goNamed(AppRoutes.dashboard);
+                  },
+                ),
               ),
             ],
           ),
