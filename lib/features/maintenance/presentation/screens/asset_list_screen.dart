@@ -27,16 +27,20 @@ class AssetListScreen extends ConsumerWidget {
     final assetsAsync = ref.watch(assetsListProvider);
     final now = ref.read(clockProvider)();
 
+    final hasAssets = assetsAsync.value?.isNotEmpty ?? false;
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.assetsScreenTitle)),
-      floatingActionButton: FloatingActionButton(
-        key: const ValueKey<String>('assets_add_fab'),
-        onPressed: onAddAsset,
-        tooltip: l10n.addAssetButton,
-        backgroundColor: theme.colorScheme.primary,
-        foregroundColor: theme.colorScheme.onPrimary,
-        child: const Icon(Icons.add_rounded),
-      ),
+      floatingActionButton: hasAssets
+          ? FloatingActionButton(
+              key: const ValueKey<String>('assets_add_fab'),
+              onPressed: onAddAsset,
+              tooltip: l10n.addAssetButton,
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: theme.colorScheme.onPrimary,
+              child: const Icon(Icons.add_rounded),
+            )
+          : null,
       body: assetsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => EmptyStateView(

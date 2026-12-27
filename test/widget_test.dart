@@ -996,7 +996,14 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('dashboard_assets_button')));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey<String>('assets_add_fab')));
+      expect(
+        find.byKey(const ValueKey<String>('assets_add_fab')),
+        findsNothing,
+      );
+      final addAssetBtn = find.text('Tambah Aset');
+      await tester.ensureVisible(addAssetBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(addAssetBtn);
       await tester.pumpAndSettle();
 
       await tester.enterText(
