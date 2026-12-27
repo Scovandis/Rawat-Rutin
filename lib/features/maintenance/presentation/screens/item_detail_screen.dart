@@ -520,6 +520,7 @@ class ItemDetailScreen extends ConsumerWidget {
                                       logId: log.id,
                                       note: input.note,
                                       costAmount: input.costAmount,
+                                      clearCost: input.costAmount == null,
                                     );
                                 if (!saved && context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(

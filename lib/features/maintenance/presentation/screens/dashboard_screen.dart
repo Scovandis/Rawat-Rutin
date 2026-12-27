@@ -77,6 +77,7 @@ class DashboardScreen extends ConsumerWidget {
           logId: recent.log.id,
           note: input.note,
           costAmount: input.costAmount,
+          clearCost: input.costAmount == null,
         );
   }
 

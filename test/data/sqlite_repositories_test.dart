@@ -163,17 +163,42 @@ void main() {
                 .data;
         expect(purchasedAfterComplete.contains(oliBefore.id), isFalse);
 
-        // 4. Verifikasi updateLogNote tersimpan ke SQLite
-        final noteUpdateRes = await maintenanceRepo.updateLogNote(
+        // 4. Verifikasi updateLogNote tersimpan, mempertahankan biaya, lalu hapus biaya via clearCost
+        final noteWithCostRes = await maintenanceRepo.updateLogNote(
+          logId: createdLog.id,
+          note: 'Ganti oli mesin SAE 10W-40',
+          costAmount: 95000,
+        );
+        expect(noteWithCostRes.isSuccess, isTrue);
+        var logsAfterNote =
+            (await maintenanceRepo.getLogsForItem(oliBefore.id)
+                    as Success<List<MaintenanceLog>>)
+                .data;
+        expect(logsAfterNote.first.costAmount, 95000);
+
+        final preserveCostRes = await maintenanceRepo.updateLogNote(
           logId: createdLog.id,
           note: 'Ganti oli mesin SAE 10W-40 penuh',
         );
-        expect(noteUpdateRes.isSuccess, isTrue);
-        final logsAfterNote =
+        expect(preserveCostRes.isSuccess, isTrue);
+        logsAfterNote =
             (await maintenanceRepo.getLogsForItem(oliBefore.id)
                     as Success<List<MaintenanceLog>>)
                 .data;
         expect(logsAfterNote.first.note, 'Ganti oli mesin SAE 10W-40 penuh');
+        expect(logsAfterNote.first.costAmount, 95000);
+
+        final clearCostRes = await maintenanceRepo.updateLogNote(
+          logId: createdLog.id,
+          note: 'Tanpa biaya tercatat',
+          clearCost: true,
+        );
+        expect(clearCostRes.isSuccess, isTrue);
+        logsAfterNote =
+            (await maintenanceRepo.getLogsForItem(oliBefore.id)
+                    as Success<List<MaintenanceLog>>)
+                .data;
+        expect(logsAfterNote.first.costAmount, isNull);
 
         // 5. Eksekusi undoCompletion -> wajib mengembalikan tanggal & meter lama + menghapus log
         final undoRes = await maintenanceRepo.undoCompletion(createdLog);

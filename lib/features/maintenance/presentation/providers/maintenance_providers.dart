@@ -395,12 +395,14 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
     required String logId,
     required String note,
     int? costAmount,
+    bool clearCost = false,
   }) async {
     final repo = ref.read(maintenanceRepositoryProvider);
     final result = await repo.updateLogNote(
       logId: logId,
       note: note.trim(),
       costAmount: costAmount,
+      clearCost: clearCost,
     );
     if (result.isError) {
       return false;

@@ -195,12 +195,14 @@ class MaintenanceRepositoryImpl implements MaintenanceRepository {
     required String logId,
     required String note,
     int? costAmount,
+    bool clearCost = false,
   }) async {
     try {
       final updated = await _localDataSource.updateLogNote(
         logId: logId,
         note: note,
         costAmount: costAmount,
+        clearCost: clearCost,
       );
       return Success(updated.toEntity());
     } on Object catch (e) {

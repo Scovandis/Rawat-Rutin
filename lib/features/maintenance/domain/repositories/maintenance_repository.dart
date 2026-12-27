@@ -33,6 +33,7 @@ abstract interface class MaintenanceRepository {
     required String logId,
     required String note,
     int? costAmount,
+    bool clearCost = false,
   });
 
   Future<Result<MaintenanceItem>> updateCurrentMeter({

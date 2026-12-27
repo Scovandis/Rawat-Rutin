@@ -228,6 +228,7 @@ class InMemoryMaintenanceRepository implements MaintenanceRepository {
     required String logId,
     required String note,
     int? costAmount,
+    bool clearCost = false,
   }) async {
     final index = _logs.indexWhere((l) => l.id == logId);
     if (index == -1) {
@@ -241,6 +242,7 @@ class InMemoryMaintenanceRepository implements MaintenanceRepository {
     final updated = _logs[index].copyWith(
       note: note,
       costAmount: costAmount,
+      clearCostAmount: clearCost,
     );
     _logs[index] = updated;
     return Success(updated);

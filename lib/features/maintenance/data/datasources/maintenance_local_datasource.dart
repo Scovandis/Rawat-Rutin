@@ -250,11 +250,19 @@ class MaintenanceLocalDataSource {
     required String logId,
     required String note,
     int? costAmount,
+    bool clearCost = false,
   }) async {
-    await _db.customStatement(
-      'UPDATE maintenance_logs SET note = ?, cost_amount = COALESCE(?, cost_amount) WHERE id = ?',
-      <Object?>[note, costAmount, logId],
-    );
+    if (clearCost) {
+      await _db.customStatement(
+        'UPDATE maintenance_logs SET note = ?, cost_amount = NULL WHERE id = ?',
+        <Object?>[note, logId],
+      );
+    } else {
+      await _db.customStatement(
+        'UPDATE maintenance_logs SET note = ?, cost_amount = COALESCE(?, cost_amount) WHERE id = ?',
+        <Object?>[note, costAmount, logId],
+      );
+    }
     final rows = await _db.customSelect(
       'SELECT * FROM maintenance_logs WHERE id = ? LIMIT 1',
       variables: <Variable<Object>>[Variable.withString(logId)],
