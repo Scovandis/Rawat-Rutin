@@ -40,49 +40,56 @@
 
 <section class="lang" id="id" lang="id">
 <h1>Kebijakan Privasi RawatRutin</h1>
-<p class="muted">Berlaku sejak 7 Desember 2026 · Aplikasi Android <code>com.rawat.rawat</code></p>
+<p class="muted">Berlaku sejak 27 Desember 2026 · Aplikasi Android <code>com.rawat.rawat</code></p>
 
 <h2>1. Tentang kebijakan ini</h2>
 <p><strong>RawatRutin</strong> adalah aplikasi pengingat dan buku servis berkala untuk barang pribadi serta rumah tangga (seperti kendaraan, AC, filter air, hobi, dan perlengkapan harian). Kebijakan ini menjelaskan data apa yang diproses aplikasi, di mana data disimpan, serta izin perangkat yang digunakan.</p>
 
 <h2>2. Seluruh data Anda tetap di perangkat</h2>
-<p>Semua catatan yang Anda masukkan disimpan <strong>hanya di database SQLite lokal perangkat Anda</strong>, yaitu:</p>
+<p>Semua catatan yang Anda masukkan disimpan <strong>hanya di penyimpanan lokal perangkat Anda</strong> (database SQLite internal, berkas internal aplikasi, dan <code>SharedPreferences</code>), yaitu:</p>
 <ul>
-  <li>daftar barang perawatan, kategori, cakupan (<em>Pribadi</em> / <em>Rumah</em>), dan nama penanggung jawab opsional;</li>
+  <li>daftar barang perawatan, kategori, cakupan (<em>Pribadi</em> / <em>Rumah</em>), lokasi penyimpanan, merek/tipe, dan nama penanggung jawab opsional;</li>
+  <li>kartu identitas aset, spesifikasi teknis kustom (<em>key-value</em>), info pembelian &amp; garansi (tanggal beli, harga, toko, nomor seri, tanggal habis garansi), serta foto aset dan foto struk yang Anda lampirkan secara sadar (disimpan di folder internal privat <code>rawat_photos/</code> dan dihapus otomatis bila diganti atau aset dihapus);</li>
   <li>jadwal siklus perawatan berbasis hari maupun pemakaian meter (km/liter), angka meter terakhir/terkini, dan status tunda (<em>snooze</em>);</li>
-  <li>catatan spesifikasi teknis, nama suku cadang rutin, serta status centang daftar belanja suku cadang;</li>
-  <li>riwayat catatan pengerjaan servis;</li>
+  <li>nama suku cadang rutin serta status centang daftar belanja suku cadang;</li>
+  <li>riwayat catatan pengerjaan servis dan nominal biaya perawatan untuk statistik &amp; prakiraan lokal;</li>
+  <li>ringkasan jadwal jatuh tempo di <code>SharedPreferences</code> lokal khusus untuk menampilkan Widget Layar Utama (2x2 &amp; 4x2);</li>
   <li>pengaturan antarmuka lokal (pilihan bahasa dan filter beranda terakhir).</li>
 </ul>
-<p>RawatRutin tidak memiliki server backend, tidak memerlukan pembuatan akun atau login, dan tidak mengirim, menjual, atau membagikan data Anda kepada pengembang maupun pihak ketiga mana pun.</p>
+<p>RawatRutin tidak memiliki server backend, tidak memerlukan pembuatan akun atau login, dan tidak mengirim, menjual, atau membagikan data pribadi maupun foto Anda kepada pengembang maupun pihak ketiga mana pun.</p>
 
-<h2>3. Data teknis &amp; layanan pihak ketiga</h2>
+<h2>3. Pemrosesan OCR, data teknis &amp; layanan pihak ketiga</h2>
 <table>
-  <tr><th>Layanan</th><th>Data yang Dikumpulkan</th><th>Tujuan</th></tr>
-  <tr><td>Analitik, Pelacakan, Iklan &amp; Server Cloud</td><td><strong>Tidak ada</strong></td><td>Tidak digunakan</td></tr>
+  <tr><th>Komponen / Layanan</th><th>Data yang Diproses</th><th>Tujuan &amp; Lokasi Pemrosesan</th></tr>
+  <tr><td>Scan Struk (Google ML Kit Text Recognition)</td><td>Gambar struk yang Anda pilih saat menekan tombol <em>Scan Struk</em></td><td>Ekstraksi teks nominal, tanggal, &amp; nama toko <strong>secara lokal di perangkat (on-device)</strong>; foto struk dan hasil teks tidak dikirim ke server RawatRutin</td></tr>
+  <tr><td>SDK Bawaan Google ML Kit (<code>transport-backend-cct</code> / Play Services)</td><td>Diagnostik teknis dasar komponen SDK oleh pustaka ML Kit Google</td><td>Pustaka Google ML Kit menambahkan izin jaringan standar pada manifes Android; RawatRutin sendiri tidak mengirim data catatan, riwayat, atau foto ke jaringan</td></tr>
+  <tr><td>Iklan, Pelacakan Perilaku &amp; Server Cloud Pengembang</td><td><strong>Tidak ada</strong></td><td>Tidak digunakan</td></tr>
 </table>
-<p class="note">RawatRutin versi Google Play bekerja <strong>100% luring (offline-first)</strong>. Aplikasi tidak menyertakan SDK iklan, pelacak perilaku, Firebase Analytics, ataupun layanan pelaporan otomatis ke server eksternal.</p>
+<p class="note">RawatRutin beroperasi <strong>offline-first</strong> di perangkat Anda. Aplikasi tidak menyertakan SDK iklan, pelacak perilaku, ataupun server cloud pengembang.</p>
 
-<h2>4. Izin perangkat</h2>
+<h2>4. Izin &amp; akses perangkat</h2>
 <ul>
-  <li><strong>Notifikasi (<code>POST_NOTIFICATIONS</code>)</strong>: hanya digunakan untuk menampilkan pengingat lokal H-3 persiapan, Hari-H jadwal perawatan pukul 08:30 waktu perangkat, serta notifikasi uji yang Anda picu sendiri di menu Pengaturan.</li>
-  <li><strong>Berjalan saat perangkat dinyalakan ulang (<code>RECEIVE_BOOT_COMPLETED</code>)</strong>: hanya digunakan untuk menjadwalkan ulang alarm pengingat lokal aktif setelah perangkat di-restart atau aplikasi diperbarui agar jadwal perawatan tidak terlewat.</li>
+  <li><strong>Notifikasi (<code>POST_NOTIFICATIONS</code>) &amp; Getar (<code>VIBRATE</code>)</strong>: digunakan untuk menampilkan pengingat lokal H-3 persiapan, Hari-H jadwal perawatan pukul 08:30 waktu perangkat, pengingat H-30 masa garansi berakhir, serta notifikasi uji yang Anda picu sendiri di menu Pengaturan.</li>
+  <li><strong>Berjalan saat perangkat dinyalakan ulang (<code>RECEIVE_BOOT_COMPLETED</code>)</strong>: digunakan untuk menjadwalkan ulang alarm pengingat lokal aktif setelah perangkat di-restart atau aplikasi diperbarui agar jadwal perawatan dan garansi tidak terlewat.</li>
+  <li><strong>Kamera &amp; Pemilih Foto Sistem (Android Photo Picker / Camera Intent)</strong>: hanya aktif saat Anda menekan tombol unggah foto aset, foto struk, atau <em>Scan Struk</em> untuk memilih foto dari galeri atau mengambil foto baru melalui aplikasi kamera sistem. RawatRutin tidak mengakses kamera atau galeri di latar belakang.</li>
+  <li><strong>Pemilih Berkas Sistem (Storage Access Framework) &amp; Berbagi Aman (<code>FileProvider</code>)</strong>: hanya aktif saat Anda memilih lokasi simpan atau memulihkan file cadangan (<code>.json</code> / <code>.zip</code>), maupun mengekspor/membagikan laporan <code>.pdf</code> / <code>.csv</code>.</li>
+  <li><strong>Akses Jaringan (<code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>)</strong>: disertakan otomatis oleh modul bawaan Google ML Kit Text Recognition / Google Play Services dan tidak digunakan oleh RawatRutin untuk mengunggah data pribadi, catatan, maupun foto Anda.</li>
 </ul>
-<p>RawatRutin tidak meminta izin akses kamera, mikrofon, lokasi, daftar kontak, Bluetooth, maupun penyimpanan berkas media di luar ruang internal aplikasi.</p>
+<p>RawatRutin tidak meminta izin mikrofon, lokasi (GPS), daftar kontak, ataupun Bluetooth.</p>
 
 <h2>5. Berbagi, cadangan, masukan, dan pemulihan</h2>
 <ul>
-  <li>Fitur <strong>Ekspor &amp; Salin Cadangan JSON</strong> hanya membuat salinan seluruh data lokal Anda saat Anda menekan tombol ekspor secara sadar, lalu menyalin teks JSON tersebut ke papan klip (<em>clipboard</em>) perangkat Anda.</li>
+  <li>Fitur <strong>Ekspor &amp; Pulihkan Cadangan (<code>.json</code> / <code>.zip</code> termasuk foto)</strong> serta <strong>Ekspor Laporan (<code>.pdf</code> / <code>.csv</code>)</strong> hanya berjalan saat Anda menekan tombol terkait secara sadar untuk menyimpan ke lokasi yang Anda pilih via pemilih berkas sistem, menyalin ke papan klip, atau membagikannya melalui dialog berbagi Android.</li>
   <li>Menu <strong>Masukan &amp; Saran</strong> membuka aplikasi email pilihan Anda dengan pesan ke pengembang yang sudah terisi info teknis perangkat (versi aplikasi, versi Android, merek &amp; model perangkat, dan bahasa aplikasi). Pesan hanya terkirim bila Anda menekan kirim, dan isinya bisa Anda ubah atau hapus terlebih dulu. Email yang diterima hanya dipakai untuk menanggapi dan memperbaiki aplikasi.</li>
-  <li>File atau teks cadangan JSON bersifat <strong>tidak terenkripsi</strong>. Simpan cadangan di tempat yang aman; jika Anda menyimpannya ke aplikasi catatan atau layanan penyimpanan cloud, berlaku kebijakan privasi layanan tersebut.</li>
+  <li>File cadangan (JSON, ZIP, PDF, CSV) bersifat <strong>tidak terenkripsi</strong>. Simpan berkas cadangan di tempat yang aman; jika Anda menyimpannya ke Google Drive, WhatsApp, atau layanan penyimpanan cloud lain, berlaku kebijakan privasi layanan tersebut.</li>
   <li>Bila fitur cadangan sistem Android (Google Backup) aktif di perangkat Anda, Android dapat menyertakan data aplikasi dalam cadangan akun Google Anda atau saat pemindahan perangkat. Proses ini dikelola oleh Android dan Google, bukan oleh RawatRutin.</li>
 </ul>
 
 <h2>6. Penyimpanan dan penghapusan data</h2>
-<p>Data Anda tetap tersimpan di perangkat sampai Anda menghapus item terkait di dalam aplikasi, membersihkan data aplikasi lewat pengaturan Android (<em>Clear Data</em>), atau menghapus instalasi RawatRutin. Menghapus instalasi akan menghapus seluruh database lokal secara permanen, jadi buat salinan cadangan JSON terlebih dahulu bila diperlukan.</p>
+<p>Data dan foto Anda tetap tersimpan di perangkat sampai Anda mengganti foto, menghapus item terkait di dalam aplikasi (yang turut membersihkan foto yatim yang tidak lagi dirujuk aset lain), membersihkan data aplikasi lewat pengaturan Android (<em>Clear Data</em>), atau menghapus instalasi RawatRutin. Menghapus instalasi akan menghapus seluruh database dan foto lokal secara permanen, jadi buat salinan cadangan terlebih dahulu bila diperlukan.</p>
 
 <h2>7. Keamanan</h2>
-<p>Database SQLite RawatRutin disimpan di penyimpanan internal privat aplikasi yang dilindungi oleh kotak pasir (<em>sandbox</em>) sistem Android sehingga tidak dapat dibaca oleh aplikasi lain. Teks cadangan JSON yang Anda ekspor tidak dienkripsi, sehingga lindungi seperti dokumen pribadi Anda lainnya.</p>
+<p>Database SQLite, <code>SharedPreferences</code> widget, dan direktori foto internal RawatRutin disimpan di penyimpanan internal privat aplikasi yang dilindungi oleh kotak pasir (<em>sandbox</em>) sistem Android sehingga tidak dapat dibaca secara bebas oleh aplikasi lain. Berkas ekspor (JSON, ZIP, PDF, CSV) tidak dienkripsi, sehingga lindungi seperti dokumen pribadi Anda lainnya.</p>
 
 <h2>8. Anak-anak</h2>
 <p>RawatRutin ditujukan bagi pemilik barang pribadi dan pengelola kebutuhan rumah tangga, tidak ditujukan untuk anak di bawah 13 tahun, dan tidak mengumpulkan data anak secara sadar.</p>
@@ -93,50 +100,57 @@
 
 <section class="lang" id="en" lang="en">
 <h1>RawatRutin Privacy Policy</h1>
-<p class="muted">Effective 7 December 2026 · Android app <code>com.rawat.rawat</code></p>
+<p class="muted">Effective 27 December 2026 · Android app <code>com.rawat.rawat</code></p>
 <p class="note">Indonesian and English versions are maintained in sync. In case of discrepancy in the English-language store listing, this English text serves as reference.</p>
 
 <h2>1. About this policy</h2>
 <p><strong>RawatRutin</strong> is an offline-first maintenance log and reminder app for personal and household items (such as vehicles, air conditioners, water filters, hobby equipment, and home essentials). This policy explains what data the app processes, where it is stored, and what permissions it uses.</p>
 
 <h2>2. All of your data stays on your device</h2>
-<p>Everything you enter is stored <strong>only in a local SQLite database on your device</strong>, namely:</p>
+<p>Everything you enter is stored <strong>only in local storage on your device</strong> (private SQLite database, internal app files, and local <code>SharedPreferences</code>), namely:</p>
 <ul>
-  <li>maintenance item definitions, categories, scope (<em>Personal</em> / <em>Household</em>), and optional assignee name;</li>
+  <li>maintenance item definitions, categories, scope (<em>Personal</em> / <em>Household</em>), storage location, brand/model, and optional assignee name;</li>
+  <li>asset identity cards, custom key-value specifications, purchase &amp; warranty details (purchase date, price, store, serial number, warranty expiry), and asset or receipt photos you explicitly attach (copied into private app storage <code>rawat_photos/</code> and automatically removed when replaced or when the asset is deleted);</li>
   <li>time-based and meter/usage-based intervals (km/liters), current/last meter readings, and snooze dates;</li>
-  <li>technical specifications, routine spare part names, and shopping list check states;</li>
-  <li>service completion logs and notes;</li>
+  <li>routine spare part names and shopping list check states;</li>
+  <li>service completion logs and maintenance costs used for local statistics &amp; forecasting;</li>
+  <li>a compact due-task snapshot stored in local <code>SharedPreferences</code> exclusively to render the Home Screen Widgets (2x2 &amp; 4x2);</li>
   <li>local app preferences (selected language and last dashboard filters).</li>
 </ul>
-<p>RawatRutin has no backend server, requires no account or sign-in, and does not transmit, sell, or share your data with the developer or any third party.</p>
+<p>RawatRutin has no backend server, requires no account or sign-in, and does not transmit, sell, or share your personal records or photos with the developer or any third party.</p>
 
-<h2>3. Technical data &amp; third-party services</h2>
+<h2>3. On-device OCR processing, technical data &amp; third-party libraries</h2>
 <table>
-  <tr><th>Service</th><th>Data Collected</th><th>Purpose</th></tr>
-  <tr><td>Analytics, Tracking, Ads &amp; Cloud Servers</td><td><strong>None</strong></td><td>Not used</td></tr>
+  <tr><th>Component / Service</th><th>Data Processed</th><th>Purpose &amp; Processing Location</th></tr>
+  <tr><td>Receipt Scanning (Google ML Kit Text Recognition)</td><td>Receipt image you select when tapping <em>Scan Receipt</em></td><td>Extracts total amount, date, and merchant text <strong>locally on-device</strong>; images and OCR text are never sent to any RawatRutin server</td></tr>
+  <tr><td>Bundled Google ML Kit SDK (<code>transport-backend-cct</code> / Play Services)</td><td>Basic SDK technical diagnostics handled by Google's ML Kit library</td><td>Google's ML Kit dependency merges standard network permissions into AndroidManifest; RawatRutin itself never transmits your notes, logs, or photos over the network</td></tr>
+  <tr><td>Ads, Behavioral Tracking &amp; Developer Cloud Servers</td><td><strong>None</strong></td><td>Not used</td></tr>
 </table>
-<p class="note">The Google Play release of RawatRutin runs <strong>100% offline-first</strong>. It contains no advertising SDKs, behavioral trackers, Firebase Analytics, or automated telemetry uploads to external servers.</p>
+<p class="note">RawatRutin runs <strong>offline-first</strong> directly on your device. It contains no advertising SDKs, behavioral trackers, or developer-operated cloud servers.</p>
 
-<h2>4. Device permissions</h2>
+<h2>4. Device permissions &amp; access</h2>
 <ul>
-  <li><strong>Notifications (<code>POST_NOTIFICATIONS</code>)</strong>: used solely to deliver local 3-day preparation and due-day maintenance reminders at 08:30 AM device time, as well as manual test notifications triggered from Settings.</li>
-  <li><strong>Run at startup / after reboot (<code>RECEIVE_BOOT_COMPLETED</code>)</strong>: used solely to reschedule active local maintenance alarms after your device restarts or the app updates so scheduled reminders are not lost.</li>
+  <li><strong>Notifications (<code>POST_NOTIFICATIONS</code>) &amp; Vibration (<code>VIBRATE</code>)</strong>: used to deliver local 3-day preparation and due-day maintenance reminders at 08:30 AM device time, 30-day warranty expiry alerts, and manual test notifications triggered from Settings.</li>
+  <li><strong>Run at startup / after reboot (<code>RECEIVE_BOOT_COMPLETED</code>)</strong>: used to reschedule active local maintenance and warranty alarms after your device restarts or the app updates so scheduled reminders are not lost.</li>
+  <li><strong>Camera &amp; System Photo Picker (Camera Intent / Android Photo Picker)</strong>: invoked only when you tap to attach an asset photo, receipt photo, or <em>Scan Receipt</em> to select an image or capture a new photo via your device camera app. RawatRutin never accesses your camera or photo library in the background.</li>
+  <li><strong>System File Picker (Storage Access Framework) &amp; Secure Sharing (<code>FileProvider</code>)</strong>: invoked only when you explicitly choose a destination to save or restore a backup (<code>.json</code> / <code>.zip</code>) or export/share a <code>.pdf</code> / <code>.csv</code> maintenance report.</li>
+  <li><strong>Network Access (<code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>)</strong>: merged automatically by the bundled Google ML Kit Text Recognition / Google Play Services dependency and not used by RawatRutin to upload personal records, logs, or photos.</li>
 </ul>
-<p>RawatRutin does not request permission to access your camera, microphone, location, contacts, Bluetooth, or external shared media storage.</p>
+<p>RawatRutin does not request permission to access your microphone, location (GPS), contacts, or Bluetooth.</p>
 
 <h2>5. Sharing, backup, feedback, and restore</h2>
 <ul>
-  <li>The <strong>Export &amp; Copy JSON Backup</strong> action generates a copy of your local data only when you explicitly tap it and copies the JSON payload to your device clipboard.</li>
+  <li><strong>Backup Export &amp; Restore (<code>.json</code> / <code>.zip</code> with photos)</strong> and <strong>Report Export (<code>.pdf</code> / <code>.csv</code>)</strong> actions run only when you explicitly trigger them to save to a folder chosen via the system file picker, copy JSON to the clipboard, or share via Android's share sheet.</li>
   <li>The <strong>Feedback &amp; Suggestions</strong> menu opens the email app you choose with a draft addressed to the developer that includes device info (app version, Android version, device brand &amp; model, and app language). The message is sent only if you tap send, and you can edit or remove its content first. Emails received are used solely to reply and improve the app.</li>
-  <li>Exported JSON backup payloads are <strong>unencrypted</strong>. Store them safely; if you save them to a notes app or cloud storage service, that service's privacy policy applies.</li>
+  <li>Exported backup and report files (JSON, ZIP, PDF, CSV) are <strong>unencrypted</strong>. Store them safely; if you save them to Google Drive, WhatsApp, or any cloud storage service, that service's privacy policy applies.</li>
   <li>If Android (Google) device backup is enabled on your device, Android may include app data in your Google account backup or during device transfer. This process is managed by Android and Google, not by RawatRutin.</li>
 </ul>
 
 <h2>6. Retention and deletion</h2>
-<p>Your data remains stored locally on your device until you delete items in the app, clear app data in Android system settings, or uninstall RawatRutin. Uninstalling removes all local database data permanently, so export a JSON backup first if needed.</p>
+<p>Your data and photos remain stored locally on your device until you replace a photo, delete items in the app (which also cleans up unreferenced photo files), clear app data in Android system settings, or uninstall RawatRutin. Uninstalling removes all local database data and stored photos permanently, so export a backup first if needed.</p>
 
 <h2>7. Security</h2>
-<p>RawatRutin's SQLite database resides in the app's private internal storage protected by Android's application sandbox, preventing other apps from reading it. Exported JSON backups are unencrypted, so protect them like any other personal record.</p>
+<p>RawatRutin's SQLite database, widget <code>SharedPreferences</code>, and internal photo directory reside in the app's private internal storage protected by Android's application sandbox, preventing other apps from freely reading them. Exported backup and report files (JSON, ZIP, PDF, CSV) are unencrypted, so protect them like any other personal record.</p>
 
 <h2>8. Children</h2>
 <p>RawatRutin is designed for vehicle owners and household maintenance tracking, is not directed at children under 13, and does not knowingly collect their data.</p>
