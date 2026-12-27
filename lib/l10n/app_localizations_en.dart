@@ -910,4 +910,108 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get restoreModeMergeHint =>
       'Existing items stay intact; new items and logs from the backup are added.';
+
+  @override
+  String get assetsScreenTitle => 'Asset Identity Cards';
+
+  @override
+  String get addAssetButton => 'Add Asset';
+
+  @override
+  String get editAssetTitle => 'Edit Asset';
+
+  @override
+  String get emptyAssetsTitle => 'No Asset Cards Yet';
+
+  @override
+  String get emptyAssetsDesc =>
+      'Store brand, location, photos, custom spare-part specs, and H-30 warranty info in one offline card.';
+
+  @override
+  String get copySpecsButton => 'Copy Specs';
+
+  @override
+  String get specsCopiedToast =>
+      'Specs copied and ready to paste into WhatsApp or notes.';
+
+  @override
+  String get assetBrandLabel => 'Brand / Model';
+
+  @override
+  String get assetLocationLabel => 'Storage Location';
+
+  @override
+  String get assetSpecsCardTitle => 'Quick Specs (Custom Key-Value)';
+
+  @override
+  String get assetAddSpecButton => 'Add Spec Field';
+
+  @override
+  String get assetSpecKeyLabel => 'Label (e.g. Tire Size)';
+
+  @override
+  String get assetSpecValueLabel => 'Value (e.g. 195/65 R15)';
+
+  @override
+  String get assetWarrantyCardTitle => 'Purchase & Warranty Info';
+
+  @override
+  String get assetPurchaseDateLabel => 'Purchase Date';
+
+  @override
+  String get assetPurchasePriceLabel => 'Purchase Price (Rp)';
+
+  @override
+  String get assetVendorLabel => 'Store / Seller';
+
+  @override
+  String get assetSerialLabel => 'Serial Number';
+
+  @override
+  String get assetWarrantyDateLabel => 'Warranty Expiry Date';
+
+  @override
+  String get assetPhotoLabel => 'Asset Photo';
+
+  @override
+  String get assetReceiptPhotoLabel => 'Receipt Photo';
+
+  @override
+  String get assetPickGallery => 'Choose Photo / Files';
+
+  @override
+  String get assetTakePhoto => 'Take Photo';
+
+  @override
+  String get assetClearDate => 'Clear Date';
+
+  @override
+  String assetWarrantyExpiringSoon(int days) {
+    return 'Warranty ${days}d left';
+  }
+
+  @override
+  String get assetWarrantyExpired => 'Warranty Expired';
+
+  @override
+  String get assetWarrantyActive => 'Warranty Active';
+
+  @override
+  String assetLinkedTasksTitle(int count) {
+    return 'Linked Maintenance Tasks ($count)';
+  }
+
+  @override
+  String get assetDeleteTitle => 'Delete Asset Card?';
+
+  @override
+  String assetDeleteBody(String name) {
+    return 'Delete asset \"$name\"? Its maintenance schedules will remain intact.';
+  }
+
+  @override
+  String get assetLinkedFieldLabel => 'Linked Asset Card (Optional)';
+
+  @override
+  String get assetLinkedNone => 'No Linked Asset';
 }

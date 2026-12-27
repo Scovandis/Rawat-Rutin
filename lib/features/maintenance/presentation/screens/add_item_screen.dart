@@ -10,6 +10,7 @@ import 'package:rawat/core/theme/app_theme.dart';
 import 'package:rawat/features/maintenance/domain/entities/item_template.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
+import 'package:rawat/features/maintenance/presentation/providers/asset_providers.dart';
 import 'package:rawat/features/maintenance/presentation/providers/maintenance_providers.dart';
 import 'package:rawat/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
@@ -46,6 +47,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
   late MaintenanceScope _scope;
   late DateTime _lastCompletedAt;
   String? _selectedTemplateId;
+  String? _selectedAssetId;
   bool _isSaving = false;
   bool _didInitLocalizedUnit = false;
 
@@ -75,6 +77,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
     _triggerType = existing?.triggerType ?? TriggerType.time;
     _category = existing?.category ?? MaintenanceCategory.homeElectronics;
     _scope = existing?.scope ?? MaintenanceScope.personal;
+    _selectedAssetId = existing?.assetId;
     _lastCompletedAt = existing?.lastCompletedAt ??
         DateTime(now.year, now.month, now.day);
   }
@@ -173,6 +176,7 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
           ? null
           : _sparePartCtrl.text.trim(),
       snoozedUntil: widget.existingItem?.snoozedUntil,
+      assetId: _selectedAssetId,
     );
 
     final err =
@@ -475,6 +479,45 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
                         labelText: l10n.fieldTechSpecLabel,
                         hintText: l10n.fieldTechSpecHint,
                       ),
+                    ),
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final assets = ref.watch(assetsListProvider).value;
+                        if (assets == null || assets.isEmpty) {
+                          return const SizedBox.shrink();
+                        }
+                        final currentExists = assets.any(
+                          (a) => a.id == _selectedAssetId,
+                        );
+                        final safeValue =
+                            currentExists ? _selectedAssetId : null;
+                        return Column(
+                          children: [
+                            const SizedBox(height: AppSpacing.sm),
+                            DropdownButtonFormField<String?>(
+                              initialValue: safeValue,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: l10n.assetLinkedFieldLabel,
+                              ),
+                              items: [
+                                DropdownMenuItem<String?>(
+                                  value: null,
+                                  child: Text(l10n.assetLinkedNone),
+                                ),
+                                for (final a in assets)
+                                  DropdownMenuItem<String?>(
+                                    value: a.id,
+                                    child: Text(a.name),
+                                  ),
+                              ],
+                              onChanged: (val) {
+                                setState(() => _selectedAssetId = val);
+                              },
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ),

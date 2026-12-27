@@ -14,6 +14,10 @@ abstract final class RawatFormatters {
         : _idFormat.format(value);
   }
 
+  static String currencyIdr(int value, {String localeName = 'id'}) {
+    return 'Rp ${number(value, localeName: localeName)}';
+  }
+
   static String shortDate(DateTime date, {String localeName = 'id'}) {
     final locale = localeName.startsWith('en') ? 'en' : 'id';
     return DateFormat('d MMM y', locale).format(date);

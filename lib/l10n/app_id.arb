@@ -478,5 +478,53 @@
   "restoreModeLabel": "Mode Pemulihan:",
   "restoreModeOverwrite": "Timpa Semua",
   "restoreModeMerge": "Gabung (Merge)",
-  "restoreModeMergeHint": "Data yang sudah ada dipertahankan; barang & riwayat baru dari cadangan ditambahkan."
+  "restoreModeMergeHint": "Data yang sudah ada dipertahankan; barang & riwayat baru dari cadangan ditambahkan.",
+
+  "assetsScreenTitle": "Kartu Identitas Aset",
+  "addAssetButton": "Tambah Aset",
+  "editAssetTitle": "Edit Aset",
+  "emptyAssetsTitle": "Belum Ada Kartu Aset",
+  "emptyAssetsDesc": "Simpan merek, lokasi, foto, spesifikasi sparepart custom, serta info garansi H-30 agar tidak lupa di toko atau bengkel.",
+  "copySpecsButton": "Salin Spesifikasi",
+  "specsCopiedToast": "Spesifikasi disalin & siap ditempel ke WhatsApp/catatan.",
+  "assetBrandLabel": "Merek / Tipe",
+  "assetLocationLabel": "Lokasi Penyimpanan",
+  "assetSpecsCardTitle": "Spesifikasi Cepat (Custom)",
+  "assetAddSpecButton": "Tambah Spesifikasi",
+  "assetSpecKeyLabel": "Label (mis. Ukuran Ban)",
+  "assetSpecValueLabel": "Nilai (mis. 195/65 R15)",
+  "assetWarrantyCardTitle": "Info Pembelian & Garansi",
+  "assetPurchaseDateLabel": "Tanggal Beli",
+  "assetPurchasePriceLabel": "Harga Beli (Rp)",
+  "assetVendorLabel": "Toko / Penjual",
+  "assetSerialLabel": "Nomor Seri",
+  "assetWarrantyDateLabel": "Tanggal Habis Garansi",
+  "assetPhotoLabel": "Foto Aset",
+  "assetReceiptPhotoLabel": "Foto Struk Pembelian",
+  "assetPickGallery": "Pilih Foto / Galeri",
+  "assetTakePhoto": "Ambil Kamera",
+  "assetClearDate": "Hapus Tanggal",
+  "assetWarrantyExpiringSoon": "Garansi H-{days}",
+  "@assetWarrantyExpiringSoon": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "assetWarrantyExpired": "Garansi Habis",
+  "assetWarrantyActive": "Garansi Aktif",
+  "assetLinkedTasksTitle": "Jadwal Perawatan Terkait ({count})",
+  "@assetLinkedTasksTitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "assetDeleteTitle": "Hapus Kartu Aset?",
+  "assetDeleteBody": "Hapus identitas \"{name}\"? Jadwal perawatannya tetap aman tersimpan.",
+  "@assetDeleteBody": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "assetLinkedFieldLabel": "Kartu Aset Terkait (Opsional)",
+  "assetLinkedNone": "Tanpa Kartu Aset"
 }

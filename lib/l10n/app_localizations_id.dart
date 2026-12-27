@@ -886,4 +886,108 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get restoreModeMergeHint =>
       'Data yang sudah ada dipertahankan; barang & riwayat baru dari cadangan ditambahkan.';
+
+  @override
+  String get assetsScreenTitle => 'Kartu Identitas Aset';
+
+  @override
+  String get addAssetButton => 'Tambah Aset';
+
+  @override
+  String get editAssetTitle => 'Edit Aset';
+
+  @override
+  String get emptyAssetsTitle => 'Belum Ada Kartu Aset';
+
+  @override
+  String get emptyAssetsDesc =>
+      'Simpan merek, lokasi, foto, spesifikasi sparepart custom, serta info garansi H-30 agar tidak lupa di toko atau bengkel.';
+
+  @override
+  String get copySpecsButton => 'Salin Spesifikasi';
+
+  @override
+  String get specsCopiedToast =>
+      'Spesifikasi disalin & siap ditempel ke WhatsApp/catatan.';
+
+  @override
+  String get assetBrandLabel => 'Merek / Tipe';
+
+  @override
+  String get assetLocationLabel => 'Lokasi Penyimpanan';
+
+  @override
+  String get assetSpecsCardTitle => 'Spesifikasi Cepat (Custom)';
+
+  @override
+  String get assetAddSpecButton => 'Tambah Spesifikasi';
+
+  @override
+  String get assetSpecKeyLabel => 'Label (mis. Ukuran Ban)';
+
+  @override
+  String get assetSpecValueLabel => 'Nilai (mis. 195/65 R15)';
+
+  @override
+  String get assetWarrantyCardTitle => 'Info Pembelian & Garansi';
+
+  @override
+  String get assetPurchaseDateLabel => 'Tanggal Beli';
+
+  @override
+  String get assetPurchasePriceLabel => 'Harga Beli (Rp)';
+
+  @override
+  String get assetVendorLabel => 'Toko / Penjual';
+
+  @override
+  String get assetSerialLabel => 'Nomor Seri';
+
+  @override
+  String get assetWarrantyDateLabel => 'Tanggal Habis Garansi';
+
+  @override
+  String get assetPhotoLabel => 'Foto Aset';
+
+  @override
+  String get assetReceiptPhotoLabel => 'Foto Struk Pembelian';
+
+  @override
+  String get assetPickGallery => 'Pilih Foto / Galeri';
+
+  @override
+  String get assetTakePhoto => 'Ambil Kamera';
+
+  @override
+  String get assetClearDate => 'Hapus Tanggal';
+
+  @override
+  String assetWarrantyExpiringSoon(int days) {
+    return 'Garansi H-$days';
+  }
+
+  @override
+  String get assetWarrantyExpired => 'Garansi Habis';
+
+  @override
+  String get assetWarrantyActive => 'Garansi Aktif';
+
+  @override
+  String assetLinkedTasksTitle(int count) {
+    return 'Jadwal Perawatan Terkait ($count)';
+  }
+
+  @override
+  String get assetDeleteTitle => 'Hapus Kartu Aset?';
+
+  @override
+  String assetDeleteBody(String name) {
+    return 'Hapus identitas \"$name\"? Jadwal perawatannya tetap aman tersimpan.';
+  }
+
+  @override
+  String get assetLinkedFieldLabel => 'Kartu Aset Terkait (Opsional)';
+
+  @override
+  String get assetLinkedNone => 'Tanpa Kartu Aset';
 }

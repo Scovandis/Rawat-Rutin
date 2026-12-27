@@ -1597,6 +1597,198 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Data yang sudah ada dipertahankan; barang & riwayat baru dari cadangan ditambahkan.'**
   String get restoreModeMergeHint;
+
+  /// No description provided for @assetsScreenTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu Identitas Aset'**
+  String get assetsScreenTitle;
+
+  /// No description provided for @addAssetButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Aset'**
+  String get addAssetButton;
+
+  /// No description provided for @editAssetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Edit Aset'**
+  String get editAssetTitle;
+
+  /// No description provided for @emptyAssetsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum Ada Kartu Aset'**
+  String get emptyAssetsTitle;
+
+  /// No description provided for @emptyAssetsDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan merek, lokasi, foto, spesifikasi sparepart custom, serta info garansi H-30 agar tidak lupa di toko atau bengkel.'**
+  String get emptyAssetsDesc;
+
+  /// No description provided for @copySpecsButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Salin Spesifikasi'**
+  String get copySpecsButton;
+
+  /// No description provided for @specsCopiedToast.
+  ///
+  /// In id, this message translates to:
+  /// **'Spesifikasi disalin & siap ditempel ke WhatsApp/catatan.'**
+  String get specsCopiedToast;
+
+  /// No description provided for @assetBrandLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Merek / Tipe'**
+  String get assetBrandLabel;
+
+  /// No description provided for @assetLocationLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi Penyimpanan'**
+  String get assetLocationLabel;
+
+  /// No description provided for @assetSpecsCardTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Spesifikasi Cepat (Custom)'**
+  String get assetSpecsCardTitle;
+
+  /// No description provided for @assetAddSpecButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Spesifikasi'**
+  String get assetAddSpecButton;
+
+  /// No description provided for @assetSpecKeyLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Label (mis. Ukuran Ban)'**
+  String get assetSpecKeyLabel;
+
+  /// No description provided for @assetSpecValueLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai (mis. 195/65 R15)'**
+  String get assetSpecValueLabel;
+
+  /// No description provided for @assetWarrantyCardTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Info Pembelian & Garansi'**
+  String get assetWarrantyCardTitle;
+
+  /// No description provided for @assetPurchaseDateLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal Beli'**
+  String get assetPurchaseDateLabel;
+
+  /// No description provided for @assetPurchasePriceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Harga Beli (Rp)'**
+  String get assetPurchasePriceLabel;
+
+  /// No description provided for @assetVendorLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Toko / Penjual'**
+  String get assetVendorLabel;
+
+  /// No description provided for @assetSerialLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nomor Seri'**
+  String get assetSerialLabel;
+
+  /// No description provided for @assetWarrantyDateLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal Habis Garansi'**
+  String get assetWarrantyDateLabel;
+
+  /// No description provided for @assetPhotoLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto Aset'**
+  String get assetPhotoLabel;
+
+  /// No description provided for @assetReceiptPhotoLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto Struk Pembelian'**
+  String get assetReceiptPhotoLabel;
+
+  /// No description provided for @assetPickGallery.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Foto / Galeri'**
+  String get assetPickGallery;
+
+  /// No description provided for @assetTakePhoto.
+  ///
+  /// In id, this message translates to:
+  /// **'Ambil Kamera'**
+  String get assetTakePhoto;
+
+  /// No description provided for @assetClearDate.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Tanggal'**
+  String get assetClearDate;
+
+  /// No description provided for @assetWarrantyExpiringSoon.
+  ///
+  /// In id, this message translates to:
+  /// **'Garansi H-{days}'**
+  String assetWarrantyExpiringSoon(int days);
+
+  /// No description provided for @assetWarrantyExpired.
+  ///
+  /// In id, this message translates to:
+  /// **'Garansi Habis'**
+  String get assetWarrantyExpired;
+
+  /// No description provided for @assetWarrantyActive.
+  ///
+  /// In id, this message translates to:
+  /// **'Garansi Aktif'**
+  String get assetWarrantyActive;
+
+  /// No description provided for @assetLinkedTasksTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadwal Perawatan Terkait ({count})'**
+  String assetLinkedTasksTitle(int count);
+
+  /// No description provided for @assetDeleteTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Kartu Aset?'**
+  String get assetDeleteTitle;
+
+  /// No description provided for @assetDeleteBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus identitas \"{name}\"? Jadwal perawatannya tetap aman tersimpan.'**
+  String assetDeleteBody(String name);
+
+  /// No description provided for @assetLinkedFieldLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu Aset Terkait (Opsional)'**
+  String get assetLinkedFieldLabel;
+
+  /// No description provided for @assetLinkedNone.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanpa Kartu Aset'**
+  String get assetLinkedNone;
 }
 
 class _AppLocalizationsDelegate

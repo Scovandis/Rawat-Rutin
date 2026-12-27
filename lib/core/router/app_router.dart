@@ -2,9 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/l10n/l10n_extensions.dart';
+import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
+import 'package:rawat/features/maintenance/presentation/providers/asset_providers.dart';
 import 'package:rawat/features/maintenance/presentation/providers/maintenance_providers.dart';
 import 'package:rawat/features/maintenance/presentation/screens/add_item_screen.dart';
+import 'package:rawat/features/maintenance/presentation/screens/asset_detail_screen.dart';
+import 'package:rawat/features/maintenance/presentation/screens/asset_form_screen.dart';
+import 'package:rawat/features/maintenance/presentation/screens/asset_list_screen.dart';
 import 'package:rawat/features/maintenance/presentation/screens/dashboard_screen.dart';
 import 'package:rawat/features/maintenance/presentation/screens/item_detail_screen.dart';
 import 'package:rawat/features/maintenance/presentation/screens/template_pack_screen.dart';
@@ -19,6 +24,10 @@ abstract final class AppRoutes {
   static const String templatePacks = 'template-packs';
   static const String itemDetail = 'item-detail';
   static const String editItem = 'edit-item';
+  static const String assets = 'assets';
+  static const String addAsset = 'add-asset';
+  static const String assetDetail = 'asset-detail';
+  static const String editAsset = 'edit-asset';
 }
 
 final GlobalKey<NavigatorState> _rootNavigatorKey =
@@ -45,6 +54,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     pathParameters: <String, String>{'id': id},
                   ),
                   onOpenAddItem: () => context.pushNamed(AppRoutes.addItem),
+                  onOpenAssets: () => context.pushNamed(AppRoutes.assets),
                 ),
               ),
             ],
@@ -104,6 +114,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               pathParameters: <String, String>{'id': item.id},
               extra: item,
             ),
+            onOpenAssetDetail: (assetId) => context.pushNamed(
+              AppRoutes.assetDetail,
+              pathParameters: <String, String>{'id': assetId},
+            ),
             onDeleted: () => context.pop(),
           );
         },
@@ -129,6 +143,73 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                       .firstOrNull;
                   return AddItemScreen(
                     existingItem: resolved,
+                    onSaved: () => context.pop(),
+                  );
+                },
+              );
+            },
+          ),
+        ],
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/aset',
+        name: AppRoutes.assets,
+        builder: (context, state) => AssetListScreen(
+          onOpenAsset: (id) => context.pushNamed(
+            AppRoutes.assetDetail,
+            pathParameters: <String, String>{'id': id},
+          ),
+          onAddAsset: () => context.pushNamed(AppRoutes.addAsset),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/aset/baru',
+        name: AppRoutes.addAsset,
+        builder: (context, state) => AssetFormScreen(
+          onSaved: () => context.pop(),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/aset/:id',
+        name: AppRoutes.assetDetail,
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          return AssetDetailScreen(
+            assetId: id,
+            onEditAsset: (asset) => context.pushNamed(
+              AppRoutes.editAsset,
+              pathParameters: <String, String>{'id': asset.id},
+              extra: asset,
+            ),
+            onOpenItem: (itemId) => context.pushNamed(
+              AppRoutes.itemDetail,
+              pathParameters: <String, String>{'id': itemId},
+            ),
+            onDeleted: () => context.pop(),
+          );
+        },
+        routes: [
+          GoRoute(
+            parentNavigatorKey: _rootNavigatorKey,
+            path: 'edit',
+            name: AppRoutes.editAsset,
+            builder: (context, state) {
+              final extraAsset = state.extra as AssetIdentity?;
+              if (extraAsset != null) {
+                return AssetFormScreen(
+                  existingAsset: extraAsset,
+                  onSaved: () => context.pop(),
+                );
+              }
+              final assetId = state.pathParameters['id']!;
+              return Consumer(
+                builder: (context, ref, _) {
+                  final bundle = ref.read(assetDetailProvider(assetId)).value;
+                  return AssetFormScreen(
+                    existingAsset: bundle?.asset,
                     onSaved: () => context.pop(),
                   );
                 },

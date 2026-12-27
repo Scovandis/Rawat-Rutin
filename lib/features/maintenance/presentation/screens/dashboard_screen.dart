@@ -24,10 +24,12 @@ class DashboardScreen extends ConsumerWidget {
     required this.onOpenDetail,
     required this.onOpenAddItem,
     super.key,
+    this.onOpenAssets,
   });
 
   final ValueChanged<String> onOpenDetail;
   final VoidCallback onOpenAddItem;
+  final VoidCallback? onOpenAssets;
 
   Future<void> _handleCompleteToday(
     BuildContext context,
@@ -166,6 +168,7 @@ class DashboardScreen extends ConsumerWidget {
               onSearchToggle: () => ref
                   .read(dashboardNotifierProvider.notifier)
                   .setSearchOpen(open: !state.isSearchOpen),
+              onOpenAssets: onOpenAssets,
             );
             final categoryBar = _CategoryFilterBar(
               selectedCategory: state.selectedCategory,
@@ -278,6 +281,7 @@ class _DashboardHeader extends StatelessWidget {
     required this.onScopeChanged,
     required this.isSearchOpen,
     required this.onSearchToggle,
+    this.onOpenAssets,
   });
 
   final DateTime referenceDate;
@@ -286,6 +290,7 @@ class _DashboardHeader extends StatelessWidget {
   final ValueChanged<MaintenanceScope> onScopeChanged;
   final bool isSearchOpen;
   final VoidCallback onSearchToggle;
+  final VoidCallback? onOpenAssets;
 
   @override
   Widget build(BuildContext context) {
@@ -382,6 +387,13 @@ class _DashboardHeader extends StatelessWidget {
                   onChanged: onScopeChanged,
                 ),
               ),
+              if (onOpenAssets != null)
+                IconButton(
+                  key: const ValueKey<String>('dashboard_assets_button'),
+                  tooltip: l10n.assetsScreenTitle,
+                  onPressed: onOpenAssets,
+                  icon: const Icon(Icons.badge_outlined),
+                ),
               IconButton(
                 key: const ValueKey<String>('dashboard_search_toggle'),
                 tooltip: isSearchOpen

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,9 +11,11 @@ import 'package:rawat/core/theme/app_theme.dart';
 import 'package:rawat/core/widgets/empty_state_view.dart';
 import 'package:rawat/core/widgets/health_progress_bar.dart';
 import 'package:rawat/core/widgets/status_badge.dart';
+import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
+import 'package:rawat/features/maintenance/presentation/providers/asset_providers.dart';
 import 'package:rawat/features/maintenance/presentation/providers/maintenance_providers.dart';
 import 'package:rawat/features/maintenance/presentation/widgets/maintenance_sheets.dart';
 
@@ -22,11 +25,58 @@ class ItemDetailScreen extends ConsumerWidget {
     required this.onEditItem,
     required this.onDeleted,
     super.key,
+    this.onOpenAssetDetail,
   });
 
   final String itemId;
   final ValueChanged<MaintenanceItem> onEditItem;
   final VoidCallback onDeleted;
+  final ValueChanged<String>? onOpenAssetDetail;
+
+  Future<void> _copyItemSpecs(
+    BuildContext context,
+    MaintenanceItem item,
+    AssetIdentity? asset,
+  ) async {
+    final l10n = context.l10n;
+    final lines = <String>[];
+    if (asset != null) {
+      final warrantyStr = asset.warrantyExpiresAt != null
+          ? RawatFormatters.shortDate(
+              asset.warrantyExpiresAt!,
+              localeName: l10n.localeName,
+            )
+          : null;
+      lines.add(
+        asset.formatShareableSpecs(
+          categoryLabel: asset.category.localizedLabel(l10n),
+          brandLabel: l10n.assetBrandLabel,
+          locationLabel: l10n.assetLocationLabel,
+          serialLabel: l10n.assetSerialLabel,
+          warrantyLabel: l10n.assetWarrantyDateLabel,
+          formattedWarrantyDate: warrantyStr,
+        ),
+      );
+      lines.add('- ${item.name}: ${item.techSpecNote}');
+    } else {
+      lines.add('*${item.name}* (${item.category.localizedLabel(l10n)})');
+      if (item.techSpecNote.trim().isNotEmpty) {
+        lines.add('- ${l10n.techSpecsCardTitle}: ${item.techSpecNote.trim()}');
+      }
+    }
+    if (item.sparePartName != null && item.sparePartName!.trim().isNotEmpty) {
+      lines.add(
+        '- ${l10n.routineSparePartLabel(item.sparePartName!.trim())}',
+      );
+    }
+    await Clipboard.setData(ClipboardData(text: lines.join('\n')));
+    if (!context.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.specsCopiedToast)),
+    );
+  }
 
   Future<void> _recordServiceWithNote(
     BuildContext context,
@@ -326,11 +376,35 @@ class ItemDetailScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        l10n.techSpecsCardTitle,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          Text(
+                            l10n.techSpecsCardTitle,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          TextButton.icon(
+                            key: const ValueKey<String>(
+                              'item_copy_specs_button',
+                            ),
+                            onPressed: () {
+                              final linkedAsset = item.assetId != null
+                                  ? ref
+                                      .read(assetDetailProvider(item.assetId!))
+                                      .value
+                                      ?.asset
+                                  : null;
+                              _copyItemSpecs(context, item, linkedAsset);
+                            },
+                            icon: const Icon(Icons.copy_rounded, size: 16),
+                            label: Text(l10n.copySpecsButton),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
@@ -339,6 +413,27 @@ class ItemDetailScreen extends ConsumerWidget {
                             : item.techSpecNote,
                         style: theme.textTheme.bodyMedium,
                       ),
+                      if (item.assetId != null &&
+                          onOpenAssetDetail != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Consumer(
+                          builder: (context, ref, _) {
+                            final assetAsync = ref.watch(
+                              assetDetailProvider(item.assetId!),
+                            );
+                            final assetName = assetAsync.value?.asset.name;
+                            if (assetName == null) {
+                              return const SizedBox.shrink();
+                            }
+                            return ActionChip(
+                              avatar: const Icon(Icons.badge_outlined, size: 16),
+                              label: Text(assetName),
+                              onPressed: () =>
+                                  onOpenAssetDetail!(item.assetId!),
+                            );
+                          },
+                        ),
+                      ],
                       if (item.sparePartName != null &&
                           item.sparePartName!.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.sm),

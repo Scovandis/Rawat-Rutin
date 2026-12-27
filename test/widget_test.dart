@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -947,6 +947,117 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(spyBackupRepo.lastMode, RestoreConflictMode.merge);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Kartu Identitas Aset menyimpan spec custom key-value dan Salin Spesifikasi bebas overflow di 320dp',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+      });
+
+      final assetRepo = InMemoryAssetRepository();
+      String? copiedText;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall methodCall) async {
+          if (methodCall.method == 'Clipboard.setData') {
+            final args = methodCall.arguments as Map<Object?, Object?>;
+            copiedText = args['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        );
+      });
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          assetRepo: assetRepo,
+          initialLocale: const Locale('id'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey<String>('dashboard_assets_button')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey<String>('assets_add_fab')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('asset_name_field')),
+        'Ban Mobil Avanza',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('asset_brand_field')),
+        'Bridgestone Ecopia',
+      );
+
+      final formScrollable = find.descendant(
+        of: find.byType(CustomScrollView).last,
+        matching: find.byType(Scrollable),
+      ).first;
+
+      final addSpecBtn = find.byKey(const ValueKey<String>('asset_add_spec_button'));
+      await tester.drag(formScrollable, const Offset(0, -260));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(addSpecBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(addSpecBtn);
+      await tester.pumpAndSettle();
+
+      final specKeyField = find.byKey(const ValueKey<String>('asset_spec_key_0'));
+      await tester.drag(formScrollable, const Offset(0, -180));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(specKeyField);
+      await tester.pumpAndSettle();
+      await tester.enterText(specKeyField, 'Ukuran');
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('asset_spec_val_0')),
+        '195/65 R15',
+      );
+
+      await tester.tap(find.byKey(const ValueKey<String>('asset_save_button')));
+      await tester.pumpAndSettle();
+
+      final savedAssets =
+          (await assetRepo.getAllAssets() as Success<List<AssetIdentity>>).data;
+      expect(savedAssets.length, 1);
+
+      await tester.tap(
+        find.byKey(ValueKey<String>('asset_card_${savedAssets.single.id}')),
+      );
+      await tester.pumpAndSettle();
+
+      final copyBtn = find.byKey(const ValueKey<String>('asset_copy_specs_button'));
+      final detailScrollable = find.descendant(
+        of: find.byType(CustomScrollView).last,
+        matching: find.byType(Scrollable),
+      ).first;
+      await tester.scrollUntilVisible(
+        copyBtn,
+        200,
+        scrollable: detailScrollable,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(copyBtn);
+      await tester.pumpAndSettle();
+
+      expect(copiedText, contains('*Ban Mobil Avanza*'));
+      expect(copiedText, contains('Bridgestone Ecopia'));
+      expect(copiedText, contains('Ukuran: 195/65 R15'));
       expect(tester.takeException(), isNull);
     },
   );
