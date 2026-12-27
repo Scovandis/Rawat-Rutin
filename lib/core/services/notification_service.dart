@@ -163,6 +163,7 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
 
   @override
   Future<void> cancelForItem(String itemId) async {
+    await ensureInitialized();
     if (!_initialized) {
       return;
     }
@@ -312,27 +313,32 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
     if (!_initialized) {
       return false;
     }
-    final androidImpl = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    await androidImpl?.requestNotificationsPermission();
-    final enabled = await androidImpl?.areNotificationsEnabled();
-    if (enabled == false) {
+    try {
+      final androidImpl = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      await androidImpl?.requestNotificationsPermission();
+      final enabled = await androidImpl?.areNotificationsEnabled();
+      if (enabled == false) {
+        return false;
+      }
+      final l10n = resolveLocalizations(_preferredLanguageCode);
+      await _ensureChannelCreated(l10n);
+      final content = buildNotificationContent(item, l10n);
+      final details = _buildNotificationDetails(l10n);
+      final target = DateTime.now().add(delay);
+      // Gunakan ID khusus simulasi terpisah agar jadwal Hari-H item asli tidak tertimpa.
+      await _plugin.zonedSchedule(
+        id: sampleAlarmNotificationId,
+        title: content.due.title,
+        body: content.due.body,
+        scheduledDate: toSafeUtcSchedule(target),
+        notificationDetails: details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+      return true;
+    } on Object catch (e) {
+      debugPrint('Sample alarm schedule failed for ${item.id}: $e');
       return false;
     }
-    final l10n = resolveLocalizations(_preferredLanguageCode);
-    await _ensureChannelCreated(l10n);
-    final content = buildNotificationContent(item, l10n);
-    final details = _buildNotificationDetails(l10n);
-    final target = DateTime.now().add(delay);
-    // Gunakan ID khusus simulasi terpisah agar jadwal Hari-H item asli tidak tertimpa.
-    await _plugin.zonedSchedule(
-      id: sampleAlarmNotificationId,
-      title: content.due.title,
-      body: content.due.body,
-      scheduledDate: toSafeUtcSchedule(target),
-      notificationDetails: details,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-    );
-    return true;
   }
 }

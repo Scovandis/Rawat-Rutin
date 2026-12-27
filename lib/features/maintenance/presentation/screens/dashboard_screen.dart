@@ -67,7 +67,7 @@ class DashboardScreen extends ConsumerWidget {
       itemName: recent.itemName,
       initialNote: recent.log.note,
     );
-    if (note == null) {
+    if (note == null || !context.mounted) {
       return;
     }
     await ref
