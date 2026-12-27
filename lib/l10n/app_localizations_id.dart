@@ -70,6 +70,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get catPersonalHealth => 'Kesehatan Personal';
 
   @override
+  String get catPowerTools => 'Perkakas Listrik';
+
+  @override
   String get triggerTime => 'Berdasarkan Waktu';
 
   @override

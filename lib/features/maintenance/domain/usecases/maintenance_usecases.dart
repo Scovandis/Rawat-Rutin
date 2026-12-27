@@ -101,12 +101,14 @@ class CompleteMaintenanceToday {
     required DateTime completedAt,
     int? meterReading,
     String note = '',
+    int? costAmount,
   }) async {
     final result = await _repository.completeToday(
       itemId: itemId,
       completedAt: completedAt,
       meterReading: meterReading,
       note: note.trim(),
+      costAmount: costAmount,
     );
 
     if (result case Success<(MaintenanceItem, MaintenanceLog)>(:final data)) {
@@ -208,6 +210,65 @@ class SaveMaintenanceItem {
     final result = await _repository.saveItem(normalized);
     if (result case Success<MaintenanceItem>(:final data)) {
       await _reminderScheduler.scheduleForItem(data);
+    }
+    return result;
+  }
+}
+
+class SaveMaintenanceBatch {
+  const SaveMaintenanceBatch(
+    this._repository,
+    this._reminderScheduler,
+  );
+
+  final MaintenanceRepository _repository;
+  final MaintenanceReminderScheduler _reminderScheduler;
+
+  Future<Result<List<MaintenanceItem>>> call(
+    List<MaintenanceItem> items,
+  ) async {
+    if (items.isEmpty) {
+      return const Error(
+        ValidationFailure(
+          'Pilih minimal 1 tugas perawatan untuk disimpan.',
+          code: FailureCode.validNameRequired,
+        ),
+      );
+    }
+    final normalizedList = <MaintenanceItem>[];
+    for (final item in items) {
+      final trimmedName = item.name.trim();
+      if (trimmedName.isEmpty) {
+        return const Error(
+          ValidationFailure(
+            'Nama barang wajib diisi.',
+            code: FailureCode.validNameRequired,
+          ),
+        );
+      }
+      if (item.intervalValue <= 0) {
+        return const Error(
+          ValidationFailure(
+            'Siklus perawatan harus lebih dari 0.',
+            code: FailureCode.validIntervalPositive,
+          ),
+        );
+      }
+      normalizedList.add(
+        item.copyWith(
+          name: trimmedName,
+          unitLabel:
+              item.unitLabel.trim().isEmpty ? 'hari' : item.unitLabel.trim(),
+          techSpecNote: item.techSpecNote.trim(),
+        ),
+      );
+    }
+
+    final result = await _repository.saveMultipleItems(normalizedList);
+    if (result case Success<List<MaintenanceItem>>(:final data)) {
+      for (final saved in data) {
+        await _reminderScheduler.scheduleForItem(saved);
+      }
     }
     return result;
   }

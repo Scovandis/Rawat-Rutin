@@ -4,6 +4,7 @@ import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/services/support_service.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
+import 'package:rawat/features/maintenance/domain/repositories/asset_repository.dart';
 import 'package:rawat/features/maintenance/domain/repositories/maintenance_repository.dart';
 import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
 import 'package:rawat/features/settings/domain/entities/backup_summary.dart';
@@ -38,6 +39,10 @@ final backupRepositoryProvider = Provider<BackupRepository>((ref) {
 
 final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
   return InMemorySettingsRepository();
+});
+
+final assetRepositoryProvider = Provider<AssetRepository>((ref) {
+  return InMemoryAssetRepository();
 });
 
 final supportServiceProvider = Provider<SupportService>((ref) {
@@ -129,6 +134,13 @@ final updateUsageMeterProvider = Provider<UpdateUsageMeter>((ref) {
 
 final saveMaintenanceItemProvider = Provider<SaveMaintenanceItem>((ref) {
   return SaveMaintenanceItem(
+    ref.watch(maintenanceRepositoryProvider),
+    ref.watch(reminderSchedulerProvider),
+  );
+});
+
+final saveMaintenanceBatchProvider = Provider<SaveMaintenanceBatch>((ref) {
+  return SaveMaintenanceBatch(
     ref.watch(maintenanceRepositoryProvider),
     ref.watch(reminderSchedulerProvider),
   );

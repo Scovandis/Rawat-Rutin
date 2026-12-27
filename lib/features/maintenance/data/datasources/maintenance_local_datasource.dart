@@ -99,6 +99,14 @@ class MaintenanceLocalDataSource {
     );
   }
 
+  Future<void> upsertItemsBatch(List<MaintenanceItemModel> models) async {
+    await _db.transaction(() async {
+      for (final model in models) {
+        await upsertItem(model);
+      }
+    });
+  }
+
   Future<void> deleteItem(String id) async {
     await _db.transaction(() async {
       await _db.customStatement(
@@ -121,6 +129,7 @@ class MaintenanceLocalDataSource {
     required DateTime completedAt,
     int? meterReading,
     String note = '',
+    int? costAmount,
   }) async {
     return _db.transaction(() async {
       final current = await fetchItemById(itemId);
@@ -225,6 +234,7 @@ class MaintenanceLocalDataSource {
   Future<MaintenanceLogModel> updateLogNote({
     required String logId,
     required String note,
+    int? costAmount,
   }) async {
     await _db.customStatement(
       'UPDATE maintenance_logs SET note = ? WHERE id = ?',

@@ -17,6 +17,7 @@ class MaintenanceItem extends Equatable {
     this.techSpecNote = '',
     this.sparePartName,
     this.snoozedUntil,
+    this.assetId,
   });
 
   final String id;
@@ -49,6 +50,9 @@ class MaintenanceItem extends Equatable {
 
   /// Tanggal tunda pengingat (Snooze 1-3 hari) bila pengguna sedang sibuk.
   final DateTime? snoozedUntil;
+
+  /// ID Aset induk opsional untuk mengelompokkan beberapa jadwal ke 1 Kartu Identitas Aset.
+  final String? assetId;
 
   /// Target angka meter servis berikutnya untuk item berbasis penggunaan.
   int get targetMeter => lastCompletedMeter + intervalValue;
@@ -175,6 +179,8 @@ class MaintenanceItem extends Equatable {
     bool clearSparePart = false,
     DateTime? snoozedUntil,
     bool clearSnooze = false,
+    String? assetId,
+    bool clearAsset = false,
   }) {
     return MaintenanceItem(
       id: id ?? this.id,
@@ -192,6 +198,7 @@ class MaintenanceItem extends Equatable {
       sparePartName:
           clearSparePart ? null : (sparePartName ?? this.sparePartName),
       snoozedUntil: clearSnooze ? null : (snoozedUntil ?? this.snoozedUntil),
+      assetId: clearAsset ? null : (assetId ?? this.assetId),
     );
   }
 
@@ -211,5 +218,6 @@ class MaintenanceItem extends Equatable {
         techSpecNote,
         sparePartName,
         snoozedUntil,
+        assetId,
       ];
 }

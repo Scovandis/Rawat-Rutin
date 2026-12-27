@@ -7,6 +7,7 @@ enum MaintenanceCategory {
   homeElectronics,
   hobby,
   personalHealth,
+  powerTools,
 }
 
 enum HealthLevel { critical, soon, safe }

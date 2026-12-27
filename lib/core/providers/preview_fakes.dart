@@ -1,8 +1,10 @@
 import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/core/error/result.dart';
+import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
+import 'package:rawat/features/maintenance/domain/repositories/asset_repository.dart';
 import 'package:rawat/features/maintenance/domain/repositories/maintenance_repository.dart';
 import 'package:rawat/features/maintenance/domain/usecases/maintenance_usecases.dart';
 import 'package:rawat/features/settings/domain/entities/backup_summary.dart';
@@ -117,6 +119,13 @@ class InMemoryMaintenanceRepository implements MaintenanceRepository {
   }
 
   @override
+  Future<Result<List<MaintenanceLog>>> getAllLogs() async {
+    final sorted = List<MaintenanceLog>.of(_logs)
+      ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
+    return Success(sorted);
+  }
+
+  @override
   Future<Result<MaintenanceItem>> saveItem(MaintenanceItem item) async {
     final index = _items.indexWhere((e) => e.id == item.id);
     if (index == -1) {
@@ -125,6 +134,21 @@ class InMemoryMaintenanceRepository implements MaintenanceRepository {
       _items[index] = item;
     }
     return Success(item);
+  }
+
+  @override
+  Future<Result<List<MaintenanceItem>>> saveMultipleItems(
+    List<MaintenanceItem> items,
+  ) async {
+    for (final item in items) {
+      final index = _items.indexWhere((e) => e.id == item.id);
+      if (index == -1) {
+        _items.add(item);
+      } else {
+        _items[index] = item;
+      }
+    }
+    return Success(List<MaintenanceItem>.unmodifiable(items));
   }
 
   @override
@@ -140,6 +164,7 @@ class InMemoryMaintenanceRepository implements MaintenanceRepository {
     required DateTime completedAt,
     int? meterReading,
     String note = '',
+    int? costAmount,
   }) async {
     final index = _items.indexWhere((e) => e.id == itemId);
     if (index == -1) {
@@ -161,6 +186,9 @@ class InMemoryMaintenanceRepository implements MaintenanceRepository {
       note: note,
       previousLastCompletedAt: old.lastCompletedAt,
       previousLastCompletedMeter: old.lastCompletedMeter,
+      costAmount: costAmount,
+      dueAtCompletion: old.effectiveDueDate,
+      wasSnoozed: old.snoozedUntil != null,
     );
     final updated = old.copyWith(
       lastCompletedAt: completedAt,
@@ -199,6 +227,7 @@ class InMemoryMaintenanceRepository implements MaintenanceRepository {
   Future<Result<MaintenanceLog>> updateLogNote({
     required String logId,
     required String note,
+    int? costAmount,
   }) async {
     final index = _logs.indexWhere((l) => l.id == logId);
     if (index == -1) {
@@ -209,7 +238,10 @@ class InMemoryMaintenanceRepository implements MaintenanceRepository {
         ),
       );
     }
-    final updated = _logs[index].copyWith(note: note);
+    final updated = _logs[index].copyWith(
+      note: note,
+      costAmount: costAmount,
+    );
     _logs[index] = updated;
     return Success(updated);
   }
@@ -346,5 +378,48 @@ class InMemorySettingsRepository implements SettingsRepository {
     } else {
       _values[key] = value.trim();
     }
+  }
+}
+
+class InMemoryAssetRepository implements AssetRepository {
+  InMemoryAssetRepository([List<AssetIdentity>? initialAssets])
+      : _assets = List<AssetIdentity>.of(initialAssets ?? const <AssetIdentity>[]);
+
+  final List<AssetIdentity> _assets;
+
+  @override
+  Future<Result<List<AssetIdentity>>> getAllAssets() async {
+    return Success(List<AssetIdentity>.unmodifiable(_assets));
+  }
+
+  @override
+  Future<Result<AssetIdentity>> getAssetById(String id) async {
+    final found = _assets.where((a) => a.id == id).firstOrNull;
+    if (found == null) {
+      return const Error(
+        DatabaseFailure(
+          'Aset tidak ditemukan.',
+          code: FailureCode.itemNotFound,
+        ),
+      );
+    }
+    return Success(found);
+  }
+
+  @override
+  Future<Result<AssetIdentity>> saveAsset(AssetIdentity asset) async {
+    final index = _assets.indexWhere((a) => a.id == asset.id);
+    if (index == -1) {
+      _assets.add(asset);
+    } else {
+      _assets[index] = asset;
+    }
+    return Success(asset);
+  }
+
+  @override
+  Future<Result<void>> deleteAsset(String id) async {
+    _assets.removeWhere((a) => a.id == id);
+    return const Success(null);
   }
 }

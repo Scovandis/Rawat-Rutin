@@ -25,6 +25,7 @@ extension MaintenanceCategoryL10n on MaintenanceCategory {
         MaintenanceCategory.homeElectronics => l10n.catHomeElectronics,
         MaintenanceCategory.hobby => l10n.catHobby,
         MaintenanceCategory.personalHealth => l10n.catPersonalHealth,
+        MaintenanceCategory.powerTools => l10n.catPowerTools,
       };
 }
 

@@ -212,6 +212,12 @@ abstract class AppLocalizations {
   /// **'Kesehatan Personal'**
   String get catPersonalHealth;
 
+  /// No description provided for @catPowerTools.
+  ///
+  /// In id, this message translates to:
+  /// **'Perkakas Listrik'**
+  String get catPowerTools;
+
   /// No description provided for @triggerTime.
   ///
   /// In id, this message translates to:

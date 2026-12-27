@@ -70,6 +70,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catPersonalHealth => 'Personal Health';
 
   @override
+  String get catPowerTools => 'Power Tools';
+
+  @override
   String get triggerTime => 'Time-Based';
 
   @override

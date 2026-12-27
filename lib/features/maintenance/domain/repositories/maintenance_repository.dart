@@ -9,7 +9,13 @@ abstract interface class MaintenanceRepository {
 
   Future<Result<List<MaintenanceLog>>> getLogsForItem(String itemId);
 
+  Future<Result<List<MaintenanceLog>>> getAllLogs();
+
   Future<Result<MaintenanceItem>> saveItem(MaintenanceItem item);
+
+  Future<Result<List<MaintenanceItem>>> saveMultipleItems(
+    List<MaintenanceItem> items,
+  );
 
   Future<Result<void>> deleteItem(String id);
 
@@ -18,6 +24,7 @@ abstract interface class MaintenanceRepository {
     required DateTime completedAt,
     int? meterReading,
     String note = '',
+    int? costAmount,
   });
 
   Future<Result<MaintenanceItem>> undoCompletion(MaintenanceLog log);
@@ -25,6 +32,7 @@ abstract interface class MaintenanceRepository {
   Future<Result<MaintenanceLog>> updateLogNote({
     required String logId,
     required String note,
+    int? costAmount,
   });
 
   Future<Result<MaintenanceItem>> updateCurrentMeter({

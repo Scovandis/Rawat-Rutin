@@ -4,6 +4,7 @@ import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/services/notification_service.dart';
+import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
@@ -322,6 +323,82 @@ void main() {
         expect(undoRes.isSuccess, isTrue);
         expect(scheduledItems.length, 2);
         expect(scheduledItems.last.lastCompletedAt, originalDate);
+      },
+    );
+
+    test(
+      'AssetIdentity menghitung sisa garansi H-30, memformat Salin Spesifikasi, & MaintenanceLog.isOnTime bekerja konsisten',
+      () async {
+        final now = DateTime(2026, 12, 1);
+        final asset = AssetIdentity(
+          id: 'asset_ac',
+          name: 'AC Ruang Tamu',
+          category: MaintenanceCategory.homeElectronics,
+          brandModel: 'Daikin 1/2 PK Inverter',
+          storageLocation: 'Ruang Tamu',
+          serialNumber: 'SN-AC-991',
+          warrantyExpiresAt: DateTime(2026, 12, 20),
+          customSpecs: const <AssetSpecEntry>[
+            AssetSpecEntry(label: 'Freon', value: 'R32'),
+            AssetSpecEntry(label: 'Ukuran Pipa', value: '1/4 - 3/8'),
+          ],
+        );
+
+        expect(asset.warrantyRemainingDays(now), 19);
+        expect(asset.isWarrantyExpiringSoon(now), isTrue);
+
+        final formatted = asset.formatShareableSpecs(
+          categoryLabel: 'Elektronik Rumah',
+          brandLabel: 'Merek / Tipe',
+          locationLabel: 'Lokasi',
+          serialLabel: 'No. Seri',
+          warrantyLabel: 'Garansi hingga',
+          formattedWarrantyDate: '20 Des 2026',
+        );
+        expect(formatted, contains('*AC Ruang Tamu* (Elektronik Rumah)'));
+        expect(formatted, contains('Freon: R32'));
+        expect(formatted, contains('Garansi hingga: 20 Des 2026'));
+
+        final onTimeLog = MaintenanceLog(
+          id: 'l_ontime',
+          itemId: 'i1',
+          completedAt: DateTime(2026, 12, 1),
+          previousLastCompletedAt: DateTime(2026, 11, 1),
+          dueAtCompletion: DateTime(2026, 12, 1),
+          wasSnoozed: false,
+        );
+        final snoozedLog = onTimeLog.copyWith(wasSnoozed: true);
+        expect(onTimeLog.isOnTime, isTrue);
+        expect(snoozedLog.isOnTime, isFalse);
+
+        final scheduled = <MaintenanceItem>[];
+        final spy = _SpyScheduler(scheduled);
+        final repo = InMemoryMaintenanceRepository(initialItems: const []);
+        final saveBatch = SaveMaintenanceBatch(repo, spy);
+        final batchRes = await saveBatch(<MaintenanceItem>[
+          MaintenanceItem(
+            id: 't1',
+            name: 'Cek Ventilasi Gerinda',
+            category: MaintenanceCategory.powerTools,
+            scope: MaintenanceScope.personal,
+            triggerType: TriggerType.time,
+            intervalValue: 30,
+            unitLabel: 'hari',
+            lastCompletedAt: now,
+          ),
+          MaintenanceItem(
+            id: 't2',
+            name: 'Beri Pelumas Gear',
+            category: MaintenanceCategory.powerTools,
+            scope: MaintenanceScope.personal,
+            triggerType: TriggerType.time,
+            intervalValue: 90,
+            unitLabel: 'hari',
+            lastCompletedAt: now,
+          ),
+        ]);
+        expect(batchRes.isSuccess, isTrue);
+        expect(scheduled.length, 2);
       },
     );
   });

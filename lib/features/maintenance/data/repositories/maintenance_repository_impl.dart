@@ -73,11 +73,50 @@ class MaintenanceRepositoryImpl implements MaintenanceRepository {
   }
 
   @override
+  Future<Result<List<MaintenanceLog>>> getAllLogs() async {
+    try {
+      final logs = await _localDataSource.fetchAllLogs();
+      return Success(
+        logs.map((l) => l.toEntity()).toList(growable: false),
+      );
+    } on Object catch (e) {
+      return Error(
+        DatabaseFailure(
+          'Gagal memuat riwayat servis.',
+          cause: e,
+          code: FailureCode.databaseLoadLogs,
+        ),
+      );
+    }
+  }
+
+  @override
   Future<Result<MaintenanceItem>> saveItem(MaintenanceItem item) async {
     try {
       final model = MaintenanceItemModel.fromEntity(item);
       await _localDataSource.upsertItem(model);
       return Success(item);
+    } on Object catch (e) {
+      return Error(
+        DatabaseFailure(
+          'Gagal menyimpan data barang.',
+          cause: e,
+          code: FailureCode.databaseSaveItem,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Result<List<MaintenanceItem>>> saveMultipleItems(
+    List<MaintenanceItem> items,
+  ) async {
+    try {
+      final models = items
+          .map(MaintenanceItemModel.fromEntity)
+          .toList(growable: false);
+      await _localDataSource.upsertItemsBatch(models);
+      return Success(items);
     } on Object catch (e) {
       return Error(
         DatabaseFailure(
@@ -111,6 +150,7 @@ class MaintenanceRepositoryImpl implements MaintenanceRepository {
     required DateTime completedAt,
     int? meterReading,
     String note = '',
+    int? costAmount,
   }) async {
     try {
       final (itemModel, logModel) = await _localDataSource.recordCompletion(
@@ -118,6 +158,7 @@ class MaintenanceRepositoryImpl implements MaintenanceRepository {
         completedAt: completedAt,
         meterReading: meterReading,
         note: note,
+        costAmount: costAmount,
       );
       return Success((itemModel.toEntity(), logModel.toEntity()));
     } on Object catch (e) {
@@ -153,11 +194,13 @@ class MaintenanceRepositoryImpl implements MaintenanceRepository {
   Future<Result<MaintenanceLog>> updateLogNote({
     required String logId,
     required String note,
+    int? costAmount,
   }) async {
     try {
       final updated = await _localDataSource.updateLogNote(
         logId: logId,
         note: note,
+        costAmount: costAmount,
       );
       return Success(updated.toEntity());
     } on Object catch (e) {
