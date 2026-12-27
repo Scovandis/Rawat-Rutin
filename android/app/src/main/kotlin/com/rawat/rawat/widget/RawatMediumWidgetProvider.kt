@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import java.util.concurrent.Executors
 
 class RawatMediumWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(
@@ -19,8 +20,20 @@ class RawatMediumWidgetProvider : AppWidgetProvider() {
         if (intent.action == RawatWidgetStore.ACTION_COMPLETE_TASK) {
             val itemId = intent.getStringExtra(RawatWidgetStore.EXTRA_ITEM_ID)?.trim().orEmpty()
             if (itemId.isNotEmpty()) {
-                RawatWidgetStore.recordWidgetCompletion(context, itemId)
+                val pendingResult = goAsync()
+                val appContext = context.applicationContext
+                workerExecutor.execute {
+                    try {
+                        RawatWidgetStore.recordWidgetCompletion(appContext, itemId)
+                    } finally {
+                        pendingResult.finish()
+                    }
+                }
             }
         }
+    }
+
+    companion object {
+        private val workerExecutor = Executors.newSingleThreadExecutor()
     }
 }

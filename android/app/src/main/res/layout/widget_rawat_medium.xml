@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="RawatRutin"
-            android:textColor="#FF0F172A"
+            android:textColor="@color/widget_text_primary"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -28,7 +28,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="0"
-            android:textColor="#FF047857"
+            android:textColor="@color/widget_badge_accent"
             android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -40,7 +40,7 @@
         android:layout_weight="1"
         android:gravity="center"
         android:text="@string/widget_empty_default"
-        android:textColor="#FF64748B"
+        android:textColor="@color/widget_text_secondary"
         android:textSize="12sp"
         android:visibility="gone" />
 
@@ -70,7 +70,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#FF0F172A"
+                android:textColor="@color/widget_text_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -80,7 +80,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#FF64748B"
+                android:textColor="@color/widget_text_secondary"
                 android:textSize="10sp" />
         </LinearLayout>
 
@@ -91,7 +91,7 @@
             android:background="@drawable/widget_check_btn_bg"
             android:gravity="center"
             android:text="✓"
-            android:textColor="#FFFFFFFF"
+            android:textColor="@color/widget_check_fg"
             android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -122,7 +122,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#FF0F172A"
+                android:textColor="@color/widget_text_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -132,7 +132,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#FF64748B"
+                android:textColor="@color/widget_text_secondary"
                 android:textSize="10sp" />
         </LinearLayout>
 
@@ -143,7 +143,7 @@
             android:background="@drawable/widget_check_btn_bg"
             android:gravity="center"
             android:text="✓"
-            android:textColor="#FFFFFFFF"
+            android:textColor="@color/widget_check_fg"
             android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -174,7 +174,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#FF0F172A"
+                android:textColor="@color/widget_text_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -184,7 +184,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#FF64748B"
+                android:textColor="@color/widget_text_secondary"
                 android:textSize="10sp" />
         </LinearLayout>
 
@@ -195,7 +195,7 @@
             android:background="@drawable/widget_check_btn_bg"
             android:gravity="center"
             android:text="✓"
-            android:textColor="#FFFFFFFF"
+            android:textColor="@color/widget_check_fg"
             android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -226,7 +226,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#FF0F172A"
+                android:textColor="@color/widget_text_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -236,7 +236,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#FF64748B"
+                android:textColor="@color/widget_text_secondary"
                 android:textSize="10sp" />
         </LinearLayout>
 
@@ -247,7 +247,7 @@
             android:background="@drawable/widget_check_btn_bg"
             android:gravity="center"
             android:text="✓"
-            android:textColor="#FFFFFFFF"
+            android:textColor="@color/widget_check_fg"
             android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>

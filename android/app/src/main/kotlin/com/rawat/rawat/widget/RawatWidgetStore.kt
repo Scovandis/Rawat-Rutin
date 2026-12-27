@@ -34,55 +34,77 @@ object RawatWidgetStore {
     const val ACTION_COMPLETE_TASK = "com.rawat.rawat.action.WIDGET_COMPLETE_TASK"
     const val EXTRA_ITEM_ID = "extra_item_id"
 
+    private val prefsLock = Any()
+
     fun saveSnapshotJson(context: Context, json: String) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_SNAPSHOT_JSON, json)
-            .apply()
+        synchronized(prefsLock) {
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_SNAPSHOT_JSON, json)
+                .commit()
+        }
         updateAllWidgets(context)
     }
 
     fun consumePendingCompletions(context: Context): List<String> {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val raw = prefs.getString(KEY_PENDING_COMPLETIONS, null) ?: return emptyList()
-        prefs.edit().remove(KEY_PENDING_COMPLETIONS).commit()
+        val raw = synchronized(prefsLock) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val stored = prefs.getString(KEY_PENDING_COMPLETIONS, null) ?: return emptyList()
+            prefs.edit().remove(KEY_PENDING_COMPLETIONS).commit()
+            stored
+        }
         return parseStringArray(raw)
     }
 
     fun recordWidgetCompletion(context: Context, itemId: String) {
         if (itemId.isBlank()) return
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        synchronized(prefsLock) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-        val pending = parseStringArray(prefs.getString(KEY_PENDING_COMPLETIONS, null)).toMutableList()
-        if (!pending.contains(itemId)) {
-            pending.add(itemId)
-        }
-        val pendingJson = JSONArray(pending).toString()
+            val pending = parseStringArray(prefs.getString(KEY_PENDING_COMPLETIONS, null)).toMutableList()
+            if (!pending.contains(itemId)) {
+                pending.add(itemId)
+            }
+            val pendingJson = JSONArray(pending).toString()
 
-        val currentSnapshotRaw = prefs.getString(KEY_SNAPSHOT_JSON, null)
-        val updatedSnapshotRaw = if (currentSnapshotRaw != null) {
-            removeTaskFromSnapshotJson(currentSnapshotRaw, itemId)
-        } else {
-            null
-        }
+            val currentSnapshotRaw = prefs.getString(KEY_SNAPSHOT_JSON, null)
+            val updatedSnapshotRaw = if (currentSnapshotRaw != null) {
+                removeTaskFromSnapshotJson(currentSnapshotRaw, itemId)
+            } else {
+                null
+            }
 
-        val editor = prefs.edit().putString(KEY_PENDING_COMPLETIONS, pendingJson)
-        if (updatedSnapshotRaw != null) {
-            editor.putString(KEY_SNAPSHOT_JSON, updatedSnapshotRaw)
+            val editor = prefs.edit().putString(KEY_PENDING_COMPLETIONS, pendingJson)
+            if (updatedSnapshotRaw != null) {
+                editor.putString(KEY_SNAPSHOT_JSON, updatedSnapshotRaw)
+            }
+            editor.commit()
         }
-        editor.commit()
         updateAllWidgets(context)
     }
 
     fun loadSnapshot(context: Context): WidgetBoardSnapshot {
-        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_SNAPSHOT_JSON, null)
-            ?: return WidgetBoardSnapshot(
-                dueTodayCount = 0,
-                dueTodayLabel = context.getString(R.string.widget_due_today_default),
-                emptyTitle = context.getString(R.string.widget_empty_default),
-                tasks = emptyList(),
-            )
+        val raw = synchronized(prefsLock) {
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_SNAPSHOT_JSON, null)
+        } ?: return WidgetBoardSnapshot(
+            dueTodayCount = 0,
+            dueTodayLabel = context.getString(R.string.widget_due_today_default),
+            emptyTitle = context.getString(R.string.widget_empty_default),
+            tasks = emptyList(),
+        )
+        return parseSnapshotJson(
+            raw = raw,
+            fallbackDueTodayLabel = context.getString(R.string.widget_due_today_default),
+            fallbackEmptyTitle = context.getString(R.string.widget_empty_default),
+        )
+    }
+
+    internal fun parseSnapshotJson(
+        raw: String,
+        fallbackDueTodayLabel: String,
+        fallbackEmptyTitle: String,
+    ): WidgetBoardSnapshot {
         return try {
             val obj = JSONObject(raw)
             val arr = obj.optJSONArray("tasks") ?: JSONArray()
@@ -105,21 +127,17 @@ object RawatWidgetStore {
             }
             WidgetBoardSnapshot(
                 dueTodayCount = obj.optInt("dueTodayCount", 0).coerceAtLeast(0),
-                dueTodayLabel = obj.optString(
-                    "dueTodayLabel",
-                    context.getString(R.string.widget_due_today_default),
-                ),
-                emptyTitle = obj.optString(
-                    "emptyTitle",
-                    context.getString(R.string.widget_empty_default),
-                ),
+                dueTodayLabel = obj.optString("dueTodayLabel", fallbackDueTodayLabel)
+                    .ifBlank { fallbackDueTodayLabel },
+                emptyTitle = obj.optString("emptyTitle", fallbackEmptyTitle)
+                    .ifBlank { fallbackEmptyTitle },
                 tasks = tasks,
             )
         } catch (_: Exception) {
             WidgetBoardSnapshot(
                 dueTodayCount = 0,
-                dueTodayLabel = context.getString(R.string.widget_due_today_default),
-                emptyTitle = context.getString(R.string.widget_empty_default),
+                dueTodayLabel = fallbackDueTodayLabel,
+                emptyTitle = fallbackEmptyTitle,
                 tasks = emptyList(),
             )
         }
@@ -230,7 +248,7 @@ object RawatWidgetStore {
         )
     }
 
-    private fun parseStringArray(raw: String?): List<String> {
+    internal fun parseStringArray(raw: String?): List<String> {
         if (raw.isNullOrBlank()) return emptyList()
         return try {
             val arr = JSONArray(raw)
@@ -245,7 +263,7 @@ object RawatWidgetStore {
         }
     }
 
-    private fun removeTaskFromSnapshotJson(raw: String, itemId: String): String? {
+    internal fun removeTaskFromSnapshotJson(raw: String, itemId: String): String? {
         return try {
             val obj = JSONObject(raw)
             val arr = obj.optJSONArray("tasks") ?: return raw
