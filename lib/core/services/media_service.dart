@@ -14,6 +14,10 @@ abstract interface class MediaService {
   Future<File?> resolvePhotoFile(String? storedPath);
 
   Future<Directory?> getPhotosDirectory();
+
+  Future<Map<String, Uint8List>> collectStoredPhotos();
+
+  Future<void> restoreStoredPhotos(Map<String, Uint8List> photos);
 }
 
 class NoopMediaService implements MediaService {
@@ -27,6 +31,13 @@ class NoopMediaService implements MediaService {
 
   @override
   Future<Directory?> getPhotosDirectory() async => null;
+
+  @override
+  Future<Map<String, Uint8List>> collectStoredPhotos() async =>
+      const <String, Uint8List>{};
+
+  @override
+  Future<void> restoreStoredPhotos(Map<String, Uint8List> photos) async {}
 }
 
 class PlatformMediaService implements MediaService {
@@ -108,6 +119,55 @@ class PlatformMediaService implements MediaService {
     } on Object catch (e) {
       debugPrint('resolvePhotoFile failed: $e');
       return null;
+    }
+  }
+
+  @override
+  Future<Map<String, Uint8List>> collectStoredPhotos() async {
+    final photos = <String, Uint8List>{};
+    if (kIsWeb) {
+      return photos;
+    }
+    try {
+      final dir = await getPhotosDirectory();
+      if (dir == null || !await dir.exists()) {
+        return photos;
+      }
+      await for (final entity in dir.list(followLinks: false)) {
+        if (entity is File) {
+          final name = p.basename(entity.path);
+          final bytes = await entity.readAsBytes();
+          if (bytes.isNotEmpty) {
+            photos[name] = bytes;
+          }
+        }
+      }
+    } on Object catch (e) {
+      debugPrint('collectStoredPhotos failed: $e');
+    }
+    return photos;
+  }
+
+  @override
+  Future<void> restoreStoredPhotos(Map<String, Uint8List> photos) async {
+    if (photos.isEmpty || kIsWeb) {
+      return;
+    }
+    try {
+      final dir = await getPhotosDirectory();
+      if (dir == null) {
+        return;
+      }
+      for (final entry in photos.entries) {
+        final safeName = p.basename(entry.key);
+        if (safeName.isEmpty || safeName.contains('..')) {
+          continue;
+        }
+        final outFile = File(p.join(dir.path, safeName));
+        await outFile.writeAsBytes(entry.value, flush: true);
+      }
+    } on Object catch (e) {
+      debugPrint('restoreStoredPhotos failed: $e');
     }
   }
 }

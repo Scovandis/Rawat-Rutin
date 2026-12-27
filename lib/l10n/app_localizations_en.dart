@@ -1084,4 +1084,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get intervalSuggestionHeading => 'Suggested schedule (tap to apply):';
+
+  @override
+  String get saveZipFileButton => 'Save Full Archive (.zip)';
+
+  @override
+  String get shareZipFileButton => 'Share Full Archive (.zip)';
+
+  @override
+  String get pickBackupFileButton => 'Choose File (.zip / .json)';
+
+  @override
+  String get zipPhotosIncludedLabel =>
+      'Includes schedules, assets, logs, & saved photos.';
+
+  @override
+  String zipDecodeErrorToast(String reason) {
+    return 'Could not read ZIP archive: $reason';
+  }
+
+  @override
+  String get reportCardTitle => 'Maintenance History Book';
+
+  @override
+  String get reportCardDesc =>
+      'Export service logs and expenses as a formatted PDF logbook or CSV spreadsheet.';
+
+  @override
+  String get exportPdfButton => 'Export History Book (.pdf)';
+
+  @override
+  String get exportCsvButton => 'Export Log Table (.csv)';
 }

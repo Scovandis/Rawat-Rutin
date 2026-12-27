@@ -1061,4 +1061,35 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get intervalSuggestionHeading =>
       'Saran interval otomatis (ketuk untuk terapkan):';
+
+  @override
+  String get saveZipFileButton => 'Simpan Cadangan Lengkap (.zip)';
+
+  @override
+  String get shareZipFileButton => 'Bagikan Cadangan (.zip)';
+
+  @override
+  String get pickBackupFileButton => 'Pilih File (.zip / .json)';
+
+  @override
+  String get zipPhotosIncludedLabel =>
+      'Mencakup database jadwal, aset, riwayat, & foto lokal.';
+
+  @override
+  String zipDecodeErrorToast(String reason) {
+    return 'Gagal membaca arsip ZIP: $reason';
+  }
+
+  @override
+  String get reportCardTitle => 'Buku Riwayat Perawatan';
+
+  @override
+  String get reportCardDesc =>
+      'Ekspor catatan servis beserta biaya ke PDF siap cetak/kirim atau CSV untuk spreadsheet.';
+
+  @override
+  String get exportPdfButton => 'Ekspor Buku Riwayat (.pdf)';
+
+  @override
+  String get exportCsvButton => 'Ekspor Tabel Riwayat (.csv)';
 }

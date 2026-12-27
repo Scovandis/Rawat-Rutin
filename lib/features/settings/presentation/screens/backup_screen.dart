@@ -12,9 +12,13 @@ import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/theme/app_theme.dart';
+import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
+import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
 import 'package:rawat/features/settings/domain/entities/backup_summary.dart';
+import 'package:rawat/features/settings/domain/services/backup_zip_codec.dart';
+import 'package:rawat/features/settings/domain/services/maintenance_report_exporter.dart';
 
 class BackupScreen extends ConsumerStatefulWidget {
   const BackupScreen({super.key});
@@ -219,12 +223,163 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     }
   }
 
+  Future<void> _exportZip({required bool share}) async {
+    if (_isWorking) {
+      return;
+    }
+    setState(() => _isWorking = true);
+    try {
+      final l10n = context.l10n;
+      final repo = ref.read(backupRepositoryProvider);
+      final media = ref.read(mediaServiceProvider);
+      final now = ref.read(clockProvider)();
+      final res = await repo.exportBackupJson(now);
+      if (!mounted) {
+        return;
+      }
+      switch (res) {
+        case Error<(String, BackupSummary)>(:final failure):
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(failure.localizedMessage(l10n))),
+          );
+        case Success<(String, BackupSummary)>(:final data):
+          final photos = await media.collectStoredPhotos();
+          final zipBytes = await BackupZipCodec.encodeAsync(
+            backupJson: data.$1,
+            photos: photos,
+          );
+          if (!mounted) {
+            return;
+          }
+          setState(() => _lastSummary = data.$2);
+          final stamp =
+              '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+          final fileName = 'rawatrutin_backup_$stamp.zip';
+          final transfer = ref.read(fileTransferServiceProvider);
+          final ok = share
+              ? await transfer.shareFile(
+                  fileName: fileName,
+                  bytes: zipBytes,
+                  mimeType: 'application/zip',
+                  subject: 'RawatRutin Archive Backup',
+                )
+              : await transfer.saveFile(
+                  fileName: fileName,
+                  bytes: zipBytes,
+                  mimeType: 'application/zip',
+                  extensions: const <String>['zip'],
+                );
+          if (!mounted || share) {
+            return;
+          }
+          ScaffoldMessenger.of(context)
+            ..clearSnackBars()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(
+                  ok ? l10n.backupFileSavedToast : l10n.backupFileSaveCancelled,
+                ),
+              ),
+            );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isWorking = false);
+      }
+    }
+  }
+
+  Future<void> _exportHistoryReport({required bool asPdf}) async {
+    if (_isWorking) {
+      return;
+    }
+    setState(() => _isWorking = true);
+    try {
+      final l10n = context.l10n;
+      final maintRepo = ref.read(maintenanceRepositoryProvider);
+      final assetRepo = ref.read(assetRepositoryProvider);
+      final (itemsRes, logsRes, assetsRes) = await (
+        maintRepo.getAllItems(),
+        maintRepo.getAllLogs(),
+        assetRepo.getAllAssets(),
+      ).wait;
+      if (!mounted) {
+        return;
+      }
+
+      final items = switch (itemsRes) {
+        Success<List<MaintenanceItem>>(:final data) => data,
+        _ => const <MaintenanceItem>[],
+      };
+      final logs = switch (logsRes) {
+        Success<List<MaintenanceLog>>(:final data) => data,
+        _ => const <MaintenanceLog>[],
+      };
+      final assets = switch (assetsRes) {
+        Success<List<AssetIdentity>>(:final data) => data,
+        _ => const <AssetIdentity>[],
+      };
+
+      final now = ref.read(clockProvider)();
+      final localeName = l10n.localeName;
+      final bytes = asPdf
+          ? await MaintenanceReportExporter.buildPdfAsync(
+              items: items,
+              logs: logs,
+              assets: assets,
+              generatedAt: now,
+              localeName: localeName,
+            )
+          : await MaintenanceReportExporter.buildCsvAsync(
+              items: items,
+              logs: logs,
+              assets: assets,
+              localeName: localeName,
+            );
+      if (!mounted) {
+        return;
+      }
+
+      final stamp =
+          '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+      final ext = asPdf ? 'pdf' : 'csv';
+      final mime = asPdf ? 'application/pdf' : 'text/csv';
+      final fileName = 'rawatrutin_riwayat_$stamp.$ext';
+      final ok = await ref.read(fileTransferServiceProvider).saveFile(
+            fileName: fileName,
+            bytes: bytes,
+            mimeType: mime,
+            extensions: <String>[ext],
+          );
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              ok ? l10n.backupFileSavedToast : l10n.backupFileSaveCancelled,
+            ),
+          ),
+        );
+    } finally {
+      if (mounted) {
+        setState(() => _isWorking = false);
+      }
+    }
+  }
+
   Future<void> _showRestoreDialog() async {
     if (_isWorking) {
       return;
     }
-    final selection =
-        await showModalBottomSheet<({String json, RestoreConflictMode mode})>(
+    final selection = await showModalBottomSheet<
+        ({
+          String json,
+          RestoreConflictMode mode,
+          Map<String, Uint8List> photos,
+        })>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -243,6 +398,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     try {
       final l10n = context.l10n;
       final repo = ref.read(backupRepositoryProvider);
+      final media = ref.read(mediaServiceProvider);
       final res = await repo.importBackupJson(
         selection.json,
         mode: selection.mode,
@@ -258,16 +414,24 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             SnackBar(content: Text(failure.localizedMessage(l10n))),
           );
         case Success<BackupSummary>(:final data):
+          if (selection.photos.isNotEmpty) {
+            await media.restoreStoredPhotos(selection.photos);
+          }
           ref.read(dataRevisionProvider.notifier).bump();
           ref.read(backupRestoreRevisionProvider.notifier).bump();
+          if (!mounted) {
+            return;
+          }
           setState(() => _lastSummary = data);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                l10n.restoreSuccessToast(data.itemCount, data.logCount),
+          ScaffoldMessenger.of(context)
+            ..clearSnackBars()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(
+                  l10n.restoreSuccessToast(data.itemCount, data.logCount),
+                ),
               ),
-            ),
-          );
+            );
       }
     } finally {
       if (mounted) {
@@ -567,6 +731,39 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton.icon(
+                          key: const ValueKey<String>('settings_save_zip_button'),
+                          onPressed: _isWorking
+                              ? null
+                              : () => _exportZip(share: false),
+                          icon: const Icon(Icons.folder_zip_outlined),
+                          label: Text(l10n.saveZipFileButton),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          key: const ValueKey<String>('settings_share_zip_button'),
+                          onPressed: _isWorking
+                              ? null
+                              : () => _exportZip(share: true),
+                          icon: const Icon(Icons.share_rounded),
+                          label: Text(l10n.shareZipFileButton),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        l10n.zipPhotosIncludedLabel,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.68,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
                           key: const ValueKey<String>('settings_save_json_button'),
                           onPressed: _isWorking
                               ? null
@@ -604,6 +801,69 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                           onPressed: _isWorking ? null : _showRestoreDialog,
                           icon: const Icon(Icons.upload_file_rounded),
                           label: Text(l10n.importJsonButton),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+
+              // 3b. Buku Riwayat Perawatan (PDF / CSV)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.picture_as_pdf_outlined,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              l10n.reportCardTitle,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        l10n.reportCardDesc,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.72,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          key: const ValueKey<String>('settings_export_pdf_button'),
+                          onPressed: _isWorking
+                              ? null
+                              : () => _exportHistoryReport(asPdf: true),
+                          icon: const Icon(Icons.picture_as_pdf_rounded),
+                          label: Text(l10n.exportPdfButton),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          key: const ValueKey<String>('settings_export_csv_button'),
+                          onPressed: _isWorking
+                              ? null
+                              : () => _exportHistoryReport(asPdf: false),
+                          icon: const Icon(Icons.table_chart_outlined),
+                          label: Text(l10n.exportCsvButton),
                         ),
                       ),
                     ],
@@ -733,6 +993,7 @@ class _RestoreBackupSheet extends ConsumerStatefulWidget {
 class _RestoreBackupSheetState extends ConsumerState<_RestoreBackupSheet> {
   final TextEditingController _controller = TextEditingController();
   RestoreConflictMode _mode = RestoreConflictMode.overwrite;
+  Map<String, Uint8List> _pendingPhotos = const <String, Uint8List>{};
   bool _isPickingFile = false;
 
   @override
@@ -748,10 +1009,32 @@ class _RestoreBackupSheetState extends ConsumerState<_RestoreBackupSheet> {
     setState(() => _isPickingFile = true);
     try {
       final picked = await ref.read(fileTransferServiceProvider).pickFile(
-            label: 'RawatRutin JSON',
-            extensions: const <String>['json'],
+            label: 'RawatRutin Backup (.zip / .json)',
+            extensions: const <String>['zip', 'json'],
           );
-      if (picked != null && mounted) {
+      if (picked == null || !mounted) {
+        return;
+      }
+      final isZip = picked.name.toLowerCase().endsWith('.zip') ||
+          BackupZipCodec.looksLikeZip(picked.bytes);
+      if (isZip) {
+        try {
+          final decoded = await BackupZipCodec.decodeAsync(picked.bytes);
+          if (!mounted) {
+            return;
+          }
+          setState(() => _pendingPhotos = decoded.photos);
+          _controller.text = decoded.backupJson;
+        } on BackupArchiveException catch (e) {
+          if (!mounted) {
+            return;
+          }
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.zipDecodeErrorToast(e.message))),
+          );
+        }
+      } else {
+        setState(() => _pendingPhotos = const <String, Uint8List>{});
         _controller.text = utf8.decode(picked.bytes, allowMalformed: true);
       }
     } finally {
@@ -825,7 +1108,7 @@ class _RestoreBackupSheetState extends ConsumerState<_RestoreBackupSheet> {
               key: const ValueKey<String>('restore_pick_file_button'),
               onPressed: _isPickingFile ? null : _pickFile,
               icon: const Icon(Icons.folder_open_rounded),
-              label: Text(l10n.pickJsonFileButton),
+              label: Text(l10n.pickBackupFileButton),
             ),
             const SizedBox(height: AppSpacing.sm),
             TextField(
@@ -841,6 +1124,7 @@ class _RestoreBackupSheetState extends ConsumerState<_RestoreBackupSheet> {
               onPressed: () => Navigator.of(context).pop((
                 json: _controller.text.trim(),
                 mode: _mode,
+                photos: _pendingPhotos,
               )),
               icon: const Icon(Icons.restore_rounded),
               label: Text(l10n.restoreNowButton),

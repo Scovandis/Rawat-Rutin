@@ -1903,6 +1903,60 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Saran interval otomatis (ketuk untuk terapkan):'**
   String get intervalSuggestionHeading;
+
+  /// No description provided for @saveZipFileButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan Cadangan Lengkap (.zip)'**
+  String get saveZipFileButton;
+
+  /// No description provided for @shareZipFileButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan Cadangan (.zip)'**
+  String get shareZipFileButton;
+
+  /// No description provided for @pickBackupFileButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih File (.zip / .json)'**
+  String get pickBackupFileButton;
+
+  /// No description provided for @zipPhotosIncludedLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Mencakup database jadwal, aset, riwayat, & foto lokal.'**
+  String get zipPhotosIncludedLabel;
+
+  /// No description provided for @zipDecodeErrorToast.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membaca arsip ZIP: {reason}'**
+  String zipDecodeErrorToast(String reason);
+
+  /// No description provided for @reportCardTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buku Riwayat Perawatan'**
+  String get reportCardTitle;
+
+  /// No description provided for @reportCardDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor catatan servis beserta biaya ke PDF siap cetak/kirim atau CSV untuk spreadsheet.'**
+  String get reportCardDesc;
+
+  /// No description provided for @exportPdfButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor Buku Riwayat (.pdf)'**
+  String get exportPdfButton;
+
+  /// No description provided for @exportCsvButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor Tabel Riwayat (.csv)'**
+  String get exportCsvButton;
 }
 
 class _AppLocalizationsDelegate

@@ -320,5 +320,15 @@
   "statsRankingEmpty": "Add service costs in your logs to see this year's expense ranking.",
   "statsForecastTitle": "Estimated Cost (Next 30 Days)",
   "statsForecastHint": "Estimated from historical average costs across {count} upcoming or due tasks in the next 30 days.",
-  "intervalSuggestionHeading": "Suggested schedule (tap to apply):"
+  "intervalSuggestionHeading": "Suggested schedule (tap to apply):",
+
+  "saveZipFileButton": "Save Full Archive (.zip)",
+  "shareZipFileButton": "Share Full Archive (.zip)",
+  "pickBackupFileButton": "Choose File (.zip / .json)",
+  "zipPhotosIncludedLabel": "Includes schedules, assets, logs, & saved photos.",
+  "zipDecodeErrorToast": "Could not read ZIP archive: {reason}",
+  "reportCardTitle": "Maintenance History Book",
+  "reportCardDesc": "Export service logs and expenses as a formatted PDF logbook or CSV spreadsheet.",
+  "exportPdfButton": "Export History Book (.pdf)",
+  "exportCsvButton": "Export Log Table (.csv)"
 }

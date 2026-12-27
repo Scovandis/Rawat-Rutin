@@ -18,6 +18,7 @@ import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart
 import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
 import 'package:rawat/features/maintenance/presentation/providers/maintenance_providers.dart';
 import 'package:rawat/features/settings/domain/entities/backup_summary.dart';
+import 'package:rawat/features/settings/domain/services/backup_zip_codec.dart';
 import 'package:rawat/main.dart';
 
 DateTime _testClock() => DateTime(2026, 11, 25);
@@ -1164,6 +1165,137 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('180'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Pengaturan mendukung ekspor ZIP, PDF, CSV serta restore ZIP tanpa overflow di 320dp + 1.5x',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+      });
+
+      final backupRepo = _SpyBackupRepo();
+      final exportedJson =
+          (await backupRepo.exportBackupJson(_testClock())
+                  as Success<(String, BackupSummary)>)
+              .data
+              .$1;
+      final zipArchive = BackupZipCodec.encode(backupJson: exportedJson);
+      final spyTransfer = _SpyFileTransferService(
+        pickedFile: (
+          name: 'rawatrutin_backup_20261125.zip',
+          bytes: zipArchive,
+        ),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            maintenanceRepositoryProvider.overrideWithValue(
+              InMemoryMaintenanceRepository(),
+            ),
+            assetRepositoryProvider.overrideWithValue(InMemoryAssetRepository()),
+            shoppingRepositoryProvider.overrideWithValue(
+              InMemoryShoppingRepository(),
+            ),
+            backupRepositoryProvider.overrideWithValue(backupRepo),
+            settingsRepositoryProvider.overrideWithValue(
+              InMemorySettingsRepository(),
+            ),
+            fileTransferServiceProvider.overrideWithValue(spyTransfer),
+            initialAppLocaleProvider.overrideWithValue(const Locale('id')),
+            reminderSchedulerProvider.overrideWithValue(
+              const InMemoryReminderScheduler(),
+            ),
+            clockProvider.overrideWithValue(_testClock),
+          ],
+          child: const RawatRutinApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+
+      final listFinder = find.byType(Scrollable).first;
+      const exportKeys = <String>[
+        'settings_save_zip_button',
+        'settings_export_pdf_button',
+        'settings_export_csv_button',
+      ];
+      for (var i = 0; i < exportKeys.length; i++) {
+        final btn = find.byKey(ValueKey<String>(exportKeys[i]));
+        await tester.scrollUntilVisible(btn, 250, scrollable: listFinder);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(btn);
+        await tester.pumpAndSettle();
+        await tester.tap(btn);
+        await tester.runAsync(() async {
+          final deadline = DateTime.now().add(const Duration(seconds: 3));
+          while (spyTransfer.savedFiles.length <= i &&
+              DateTime.now().isBefore(deadline)) {
+            await Future<void>.delayed(const Duration(milliseconds: 50));
+          }
+        });
+        await tester.pumpAndSettle();
+      }
+
+      expect(
+        spyTransfer.savedFiles.any((f) => f.endsWith('.zip')),
+        isTrue,
+      );
+      expect(
+        spyTransfer.savedFiles.any((f) => f.endsWith('.pdf')),
+        isTrue,
+      );
+      expect(
+        spyTransfer.savedFiles.any((f) => f.endsWith('.csv')),
+        isTrue,
+      );
+
+      // Uji restore file .zip lewat modal sheet (gulir kembali ke atas menuju tombol restore)
+      final restoreBtn = find.byKey(const ValueKey<String>('settings_restore_button'));
+      await tester.scrollUntilVisible(restoreBtn, -250, scrollable: listFinder);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(restoreBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(restoreBtn);
+      await tester.pumpAndSettle();
+
+      final pickBtn = find.byKey(
+        const ValueKey<String>('restore_pick_file_button'),
+      );
+      await tester.ensureVisible(pickBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(pickBtn);
+      await tester.runAsync(() async {
+        final deadline = DateTime.now().add(const Duration(seconds: 3));
+        while (DateTime.now().isBefore(deadline)) {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          final tf = tester.widget<TextField>(find.byType(TextField).last);
+          if (tf.controller?.text.contains('"RawatRutin"') ?? false) {
+            break;
+          }
+        }
+      });
+      await tester.pumpAndSettle();
+      final confirmBtn = find.byKey(
+        const ValueKey<String>('restore_confirm_button'),
+      );
+      await tester.ensureVisible(confirmBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(confirmBtn);
+      await tester.pumpAndSettle();
+
+      expect(backupRepo.lastMode, RestoreConflictMode.overwrite);
+      expect(find.textContaining('memulihkan'), findsWidgets);
       expect(tester.takeException(), isNull);
     },
   );

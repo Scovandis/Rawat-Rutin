@@ -573,5 +573,20 @@
       "count": { "type": "int" }
     }
   },
-  "intervalSuggestionHeading": "Saran interval otomatis (ketuk untuk terapkan):"
+  "intervalSuggestionHeading": "Saran interval otomatis (ketuk untuk terapkan):",
+
+  "saveZipFileButton": "Simpan Cadangan Lengkap (.zip)",
+  "shareZipFileButton": "Bagikan Cadangan (.zip)",
+  "pickBackupFileButton": "Pilih File (.zip / .json)",
+  "zipPhotosIncludedLabel": "Mencakup database jadwal, aset, riwayat, & foto lokal.",
+  "zipDecodeErrorToast": "Gagal membaca arsip ZIP: {reason}",
+  "@zipDecodeErrorToast": {
+    "placeholders": {
+      "reason": { "type": "String" }
+    }
+  },
+  "reportCardTitle": "Buku Riwayat Perawatan",
+  "reportCardDesc": "Ekspor catatan servis beserta biaya ke PDF siap cetak/kirim atau CSV untuk spreadsheet.",
+  "exportPdfButton": "Ekspor Buku Riwayat (.pdf)",
+  "exportCsvButton": "Ekspor Tabel Riwayat (.csv)"
 }
