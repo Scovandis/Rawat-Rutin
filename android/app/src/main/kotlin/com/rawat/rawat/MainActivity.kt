@@ -6,16 +6,64 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import com.rawat.rawat.widget.RawatWidgetStore
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
+    private val ioExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var pendingDocResult: MethodChannel.Result? = null
     private var pendingDocBytes: ByteArray? = null
+
+    private val createDocumentLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { activityResult ->
+        val result = pendingDocResult
+        val bytes = pendingDocBytes
+        pendingDocResult = null
+        pendingDocBytes = null
+        if (result == null || bytes == null) {
+            return@registerForActivityResult
+        }
+        val uri = activityResult.data?.data
+        if (activityResult.resultCode != Activity.RESULT_OK || uri == null) {
+            result.success(false)
+            return@registerForActivityResult
+        }
+        ioExecutor.execute {
+            val wrote = try {
+                contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(bytes)
+                    out.flush()
+                    true
+                } ?: false
+            } catch (_: Exception) {
+                false
+            }
+            mainHandler.post {
+                if (!isDestroyed) {
+                    result.success(wrote)
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        pendingDocResult?.success(false)
+        pendingDocResult = null
+        pendingDocBytes = null
+        ioExecutor.shutdown()
+        super.onDestroy()
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -27,12 +75,23 @@ class MainActivity : FlutterActivity() {
                 "syncSnapshot" -> {
                     val json = call.argument<String>("snapshotJson").orEmpty()
                     if (json.isNotEmpty()) {
-                        RawatWidgetStore.saveSnapshotJson(applicationContext, json)
+                        val appCtx = applicationContext
+                        ioExecutor.execute {
+                            RawatWidgetStore.saveSnapshotJson(appCtx, json)
+                        }
                     }
                     result.success(null)
                 }
                 "consumePendingCompletions" -> {
-                    result.success(RawatWidgetStore.consumePendingCompletions(applicationContext))
+                    val appCtx = applicationContext
+                    ioExecutor.execute {
+                        val consumed = RawatWidgetStore.consumePendingCompletions(appCtx)
+                        mainHandler.post {
+                            if (!isDestroyed) {
+                                result.success(consumed)
+                            }
+                        }
+                    }
                 }
                 else -> result.notImplemented()
             }
@@ -93,13 +152,12 @@ class MainActivity : FlutterActivity() {
                     if (fileName.isEmpty() || bytes == null) {
                         result.success(false)
                     } else {
-                        result.success(
-                            launchShareFile(
-                                fileName = fileName,
-                                mimeType = mimeType.ifEmpty { "application/octet-stream" },
-                                subject = subject,
-                                bytes = bytes,
-                            ),
+                        launchShareFileAsync(
+                            fileName = fileName,
+                            mimeType = mimeType.ifEmpty { "application/octet-stream" },
+                            subject = subject,
+                            bytes = bytes,
+                            result = result,
                         )
                     }
                 }
@@ -122,8 +180,7 @@ class MainActivity : FlutterActivity() {
         try {
             pendingDocResult = result
             pendingDocBytes = bytes
-            @Suppress("DEPRECATION")
-            startActivityForResult(intent, REQ_CREATE_DOCUMENT)
+            createDocumentLauncher.launch(intent)
         } catch (_: ActivityNotFoundException) {
             pendingDocResult = null
             pendingDocBytes = null
@@ -131,62 +188,54 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    @Suppress("DEPRECATION")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != REQ_CREATE_DOCUMENT) {
-            return
-        }
-        val result = pendingDocResult
-        val bytes = pendingDocBytes
-        pendingDocResult = null
-        pendingDocBytes = null
-        if (result == null || bytes == null) {
-            return
-        }
-        if (resultCode != Activity.RESULT_OK || data?.data == null) {
-            result.success(false)
-            return
-        }
-        try {
-            contentResolver.openOutputStream(data.data!!)?.use { out ->
-                out.write(bytes)
-                out.flush()
-            }
-            result.success(true)
-        } catch (_: Exception) {
-            result.success(false)
-        }
-    }
-
-    private fun launchShareFile(
+    private fun launchShareFileAsync(
         fileName: String,
         mimeType: String,
         subject: String,
         bytes: ByteArray,
-    ): Boolean {
-        return try {
-            val exportDir = File(cacheDir, "exports").apply { mkdirs() }
-            val safeName = File(fileName).name
-            val outFile = File(exportDir, safeName)
-            outFile.writeBytes(bytes)
-            val contentUri = FileProvider.getUriForFile(
-                this,
-                "$packageName.fileprovider",
-                outFile,
-            )
-            val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                type = mimeType
-                putExtra(Intent.EXTRA_STREAM, contentUri)
-                if (subject.isNotEmpty()) {
-                    putExtra(Intent.EXTRA_SUBJECT, subject)
-                }
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        result: MethodChannel.Result,
+    ) {
+        val safeName = File(fileName).name
+        if (safeName.isBlank()) {
+            result.success(false)
+            return
+        }
+        ioExecutor.execute {
+            val contentUri = try {
+                val exportDir = File(cacheDir, "exports").apply { mkdirs() }
+                val outFile = File(exportDir, safeName)
+                outFile.writeBytes(bytes)
+                FileProvider.getUriForFile(
+                    this,
+                    "$packageName.fileprovider",
+                    outFile,
+                )
+            } catch (_: Exception) {
+                null
             }
-            startActivity(Intent.createChooser(sendIntent, safeName))
-            true
-        } catch (_: Exception) {
-            false
+            mainHandler.post {
+                if (isDestroyed) {
+                    return@post
+                }
+                if (contentUri == null) {
+                    result.success(false)
+                    return@post
+                }
+                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = mimeType
+                    putExtra(Intent.EXTRA_STREAM, contentUri)
+                    if (subject.isNotEmpty()) {
+                        putExtra(Intent.EXTRA_SUBJECT, subject)
+                    }
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                try {
+                    startActivity(Intent.createChooser(sendIntent, safeName))
+                    result.success(true)
+                } catch (_: Exception) {
+                    result.success(false)
+                }
+            }
         }
     }
 
@@ -255,6 +304,5 @@ class MainActivity : FlutterActivity() {
     companion object {
         private const val SUPPORT_CHANNEL = "com.rawat.rawat/support"
         private const val WIDGET_CHANNEL = "com.rawat.rawat/widget"
-        private const val REQ_CREATE_DOCUMENT = 9101
     }
 }
