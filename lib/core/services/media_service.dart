@@ -74,7 +74,6 @@ class PlatformMediaService implements MediaService {
   @override
   Future<String?> pickAndStorePhoto(MediaPickSource source) async {
     try {
-      // Pada Windows desktop, ImageSource.camera tidak didukung image_picker; fallback ke file picker.
       final resolvedSource = (!kIsWeb &&
               (Platform.isWindows || Platform.isLinux || Platform.isMacOS))
           ? ImageSource.gallery

@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// Hasil ekstraksi terstruktur dari teks mentah struk bengkel/toko (Pure Dart).
 class ParsedReceiptData extends Equatable {
   const ParsedReceiptData({
     required this.summaryNote,
@@ -184,7 +183,6 @@ class ReceiptParser {
   }
 
   static int? _extractTotalAmount(List<String> lines) {
-    // 1. Cari baris yang memuat kata kunci TOTAL/JUMLAH (scan dari bawah ke atas, grand total menang).
     int? keywordCandidate;
     for (var i = lines.length - 1; i >= 0; i--) {
       final line = lines[i];
@@ -212,7 +210,6 @@ class ReceiptParser {
       return keywordCandidate;
     }
 
-    // 2. Fallback: nominal terbesar bertanda Rp/IDR atau angka ribuan valid di struk.
     var maxExplicitRp = 0;
     var maxPlausible = 0;
     for (final line in lines) {
@@ -239,7 +236,6 @@ class ReceiptParser {
 
   static List<int> _amountsInLine(String line) {
     final results = <int>[];
-    // Abaikan baris yang mirip nomor telepon panjang berawalan 08/+62.
     if (RegExp(r'\b08\d{7,}\b').hasMatch(line) || line.contains('+62')) {
       return results;
     }

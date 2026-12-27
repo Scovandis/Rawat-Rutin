@@ -4,7 +4,6 @@ import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart
 import 'package:rawat/features/maintenance/domain/entities/maintenance_log.dart';
 import 'package:rawat/features/statistics/domain/entities/maintenance_statistics.dart';
 
-/// Engine Pure Dart untuk menghitung ringkasan biaya, ranking aset, forecast 30 hari, & kepatuhan.
 class ComputeMaintenanceStatistics {
   const ComputeMaintenanceStatistics();
 

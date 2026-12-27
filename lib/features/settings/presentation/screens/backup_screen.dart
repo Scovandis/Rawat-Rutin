@@ -805,8 +805,6 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-
-              // 3b. Buku Riwayat Perawatan (PDF / CSV)
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),

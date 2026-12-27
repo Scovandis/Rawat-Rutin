@@ -119,7 +119,6 @@ class PlatformFileTransferService implements FileTransferService {
         );
         return ok ?? false;
       }
-      // Pada Windows/Desktop tidak ada system share sheet lintas app seperti Android; fallback ke save dialog.
       return await saveFile(
         fileName: fileName,
         bytes: bytes,

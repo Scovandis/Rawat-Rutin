@@ -62,7 +62,6 @@ class AssetIdentity extends Equatable {
   final DateTime? warrantyExpiresAt;
   final String? receiptPhotoPath;
 
-  /// Sisa hari hingga tanggal habis garansi. Negatif bila garansi sudah lewat.
   int? warrantyRemainingDays(DateTime now) {
     final expiry = warrantyExpiresAt;
     if (expiry == null) {

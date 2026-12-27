@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// Entri ranking pengeluaran tahunan untuk 1 aset (atau 1 barang bila belum ditautkan ke aset).
 class AssetExpenseRank extends Equatable {
   const AssetExpenseRank({
     required this.id,
@@ -32,7 +31,6 @@ class AssetExpenseRank extends Equatable {
       ];
 }
 
-/// Ringkasan statistik, kepatuhan jadwal, ranking biaya aset, dan forecast 30 hari.
 class MaintenanceStatistics extends Equatable {
   const MaintenanceStatistics({
     required this.monthlyCost,
@@ -49,25 +47,13 @@ class MaintenanceStatistics extends Equatable {
 
   final int monthlyCost;
   final int yearlyCost;
-
-  /// Jumlah tugas/servis selesai tercatat pada tahun berjalan.
   final int completedCount;
-
-  /// Jumlah tugas yang sedang terlambat atau mendekati jadwal (segera).
   final int pendingCount;
-
-  /// Diurutkan menurun dari biaya terbesar pada tahun berjalan.
   final List<AssetExpenseRank> expenseRanking;
-
-  /// Estimasi pengeluaran 30 hari ke depan berbasis rata-rata biaya riwayat tiap tugas yang jatuh tempo.
   final int forecast30DaysCost;
   final int forecastUpcomingTaskCount;
-
-  /// Dihitung dari seluruh riwayat menggunakan `MaintenanceLog.isOnTime`.
   final int complianceOnTimeCount;
   final int complianceDelayedCount;
-
-  /// Bernilai null jika belum ada riwayat servis sama sekali.
   final double? complianceRate;
 
   int get complianceTotalCount =>

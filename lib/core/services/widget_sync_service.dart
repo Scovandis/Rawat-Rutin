@@ -160,9 +160,7 @@ class MethodChannelWidgetSyncService implements WidgetSyncService {
       await _channel.invokeMethod<void>('syncSnapshot', <String, dynamic>{
         'snapshotJson': snapshot.toJsonString(),
       });
-    } on MissingPluginException {
-      // Aman di platform tanpa host Android widget.
-    } on Object catch (e) {
+    } on MissingPluginException catch (_) {} on Object catch (e) {
       debugPrint('Widget syncSnapshot failed: $e');
     }
   }

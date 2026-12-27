@@ -845,7 +845,6 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('add_from_template_button')));
       await tester.pumpAndSettle();
 
-      // Pilih kategori Kendaraan lalu pilih paket Mobil Harian
       final catChip = find.byKey(const ValueKey<String>('tpl_cat_vehicle'));
       await tester.ensureVisible(catChip);
       await tester.tap(catChip);
@@ -857,7 +856,6 @@ void main() {
 
       expect(find.text('Simpan 5 Tugas & Aktifkan Alarm'), findsOneWidget);
 
-      // Hapus centang 1 tugas ("Cek Aki & Tegangan Pengisian")
       final batteryCheckbox = find.text('Cek Aki & Tegangan Pengisian');
       await tester.scrollUntilVisible(
         batteryCheckbox,
@@ -1285,7 +1283,6 @@ void main() {
         isTrue,
       );
 
-      // Uji restore file .zip lewat modal sheet (gulir kembali ke atas menuju tombol restore)
       final restoreBtn = find.byKey(const ValueKey<String>('settings_restore_button'));
       await tester.scrollUntilVisible(restoreBtn, -250, scrollable: listFinder);
       await tester.pumpAndSettle();
@@ -1390,7 +1387,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Buka Detail AC -> tap Catat + Catatan -> tap Scan Struk (OCR)
       final acCard = find.text('Cuci AC Ruang Tamu');
       await tester.scrollUntilVisible(
         acCard,

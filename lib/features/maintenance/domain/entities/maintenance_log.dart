@@ -26,16 +26,10 @@ class MaintenanceLog extends Equatable {
   final DateTime previousLastCompletedAt;
   final int previousLastCompletedMeter;
 
-  /// Biaya servis aktual (Rupiah) untuk ringkasan pengeluaran & forecast.
   final int? costAmount;
-
-  /// Snapshot tanggal jatuh tempo saat servis diselesaikan (untuk rasio kepatuhan).
   final DateTime? dueAtCompletion;
-
-  /// Menandai apakah item sempat ditunda (snooze) pada siklus yang diselesaikan.
   final bool wasSnoozed;
 
-  /// Bernilai true bila selesai tidak melewati jatuh tempo dan tidak ditunda snooze.
   bool get isOnTime {
     if (wasSnoozed) {
       return false;

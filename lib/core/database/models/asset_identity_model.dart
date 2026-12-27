@@ -89,9 +89,7 @@ class AssetIdentityModel {
           }
         }
       }
-    } on FormatException {
-      // Abaikan JSON specs yang korup alih-alih melempar error ke UI.
-    }
+    } on FormatException catch (_) {}
 
     return AssetIdentity(
       id: id,

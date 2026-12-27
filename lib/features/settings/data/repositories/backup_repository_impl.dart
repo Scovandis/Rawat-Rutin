@@ -162,7 +162,6 @@ class BackupRepositoryImpl implements BackupRepository {
         );
       }
 
-      // Validasi penuh seluruh aset, item & log sebelum menyentuh transaksi database.
       final validatedAssets = <AssetIdentityModel>[];
       final validAssetIds = <String>{};
       if (rawAssets is List<Object?>) {

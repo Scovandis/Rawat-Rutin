@@ -37,7 +37,6 @@ void main() {
         expect(decoded.photos.keys, <String>['ac_unit.png']);
         expect(decoded.photos['ac_unit.png'], photoBytes);
 
-        // Uji perlindungan zip-slip: file dengan path traversal ../ ditolak keras.
         final evilArchive = Archive()
           ..addFile(ArchiveFile.bytes('backup.json', utf8.encode(jsonStr)))
           ..addFile(

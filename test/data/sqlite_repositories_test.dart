@@ -163,7 +163,6 @@ void main() {
                 .data;
         expect(purchasedAfterComplete.contains(oliBefore.id), isFalse);
 
-        // 4. Verifikasi updateLogNote tersimpan, mempertahankan biaya, lalu hapus biaya via clearCost
         final noteWithCostRes = await maintenanceRepo.updateLogNote(
           logId: createdLog.id,
           note: 'Ganti oli mesin SAE 10W-40',
@@ -914,7 +913,6 @@ void main() {
                 .data;
         expect(newlyAdded.name, 'Item Baru Hasil Gabung');
 
-        // 5 seed + local_only_1 + merged_new_2 = 7 items direkonsiliasi
         expect(schedulerSpy.reconciledBatches.single.length, 7);
       },
     );

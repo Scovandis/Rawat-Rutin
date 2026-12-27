@@ -52,7 +52,6 @@ class BackupZipCodec {
   static Future<DecodedBackupArchive> decodeAsync(Uint8List zipBytes) =>
       Isolate.run(() => decode(zipBytes));
 
-  /// Membungkus JSON database dan map foto relatif (`filename -> bytes`) ke ZIP tunggal.
   static Uint8List encode({
     required String backupJson,
     Map<String, Uint8List> photos = const <String, Uint8List>{},
@@ -78,7 +77,6 @@ class BackupZipCodec {
     return ZipEncoder().encodeBytes(archive);
   }
 
-  /// Membongkar ZIP secara aman (anti zip-slip, anti zip-bomb) menjadi JSON + foto.
   static DecodedBackupArchive decode(Uint8List zipBytes) {
     if (zipBytes.isEmpty) {
       throw const BackupArchiveException('Arsip ZIP kosong.');

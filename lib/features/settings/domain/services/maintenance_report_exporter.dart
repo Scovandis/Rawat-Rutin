@@ -44,7 +44,6 @@ class MaintenanceReportExporter {
         ),
       );
 
-  /// Menghasilkan file CSV (UTF-8 BOM) riwayat servis siap buka di Excel / Sheets.
   static Uint8List buildCsv({
     required List<MaintenanceItem> items,
     required List<MaintenanceLog> logs,
@@ -98,7 +97,6 @@ class MaintenanceReportExporter {
     return Uint8List.fromList(utf8.encode(buffer.toString()));
   }
 
-  /// Menghasilkan PDF "Buku Riwayat Perawatan" untuk arsip atau bukti jual aset.
   static Future<Uint8List> buildPdf({
     required List<MaintenanceItem> items,
     required List<MaintenanceLog> logs,
@@ -240,7 +238,6 @@ class MaintenanceReportExporter {
     return '${d.year}-$m-$day';
   }
 
-  /// Mencegah CSV formula injection (=, +, -, @) dan meloloskan koma/kutip.
   static String _escapeCsv(String raw) {
     var safe = raw.replaceAll('\r\n', ' ').replaceAll('\n', ' ').trim();
     if (safe.isNotEmpty &&
@@ -254,7 +251,6 @@ class MaintenanceReportExporter {
     return '"$escaped"';
   }
 
-  /// Font Type1 Helvetica bawaan PDF hanya mendukung karakter ASCII standar tanpa warning.
   static String _latin1(String raw) {
     final normalized = raw
         .replaceAll('\u2022', '-')

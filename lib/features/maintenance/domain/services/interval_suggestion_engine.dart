@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 
-/// Saran interval & kategori lokal berbasis kamus kata kunci (tanpa AI cloud).
 class IntervalSuggestion extends Equatable {
   const IntervalSuggestion({
     required this.id,
@@ -23,8 +22,6 @@ class IntervalSuggestion extends Equatable {
   final MaintenanceCategory category;
   final TriggerType triggerType;
   final int intervalValue;
-
-  /// `'hari'`, `'km'`, atau `'liter'` (diterjemahkan di presentation).
   final String unitCode;
   final String titleId;
   final String titleEn;
@@ -201,7 +198,6 @@ class IntervalSuggestionEngine {
     ),
   ];
 
-  /// Mengembalikan hingga [limit] saran berdasarkan kata kunci nama barang (batas kata utuh & prefix).
   static List<IntervalSuggestion> suggest(String query, {int limit = 3}) {
     final normalized = query
         .trim()

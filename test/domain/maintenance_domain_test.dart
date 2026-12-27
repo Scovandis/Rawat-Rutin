@@ -555,7 +555,7 @@ void main() {
               triggerType: TriggerType.time,
               intervalValue: 7,
               unitLabel: 'hari',
-              lastCompletedAt: DateTime(2026, 11, 15), // overdue
+              lastCompletedAt: DateTime(2026, 11, 15),
             ),
             MaintenanceItem(
               id: 'soon_1',
@@ -565,7 +565,7 @@ void main() {
               triggerType: TriggerType.time,
               intervalValue: 14,
               unitLabel: 'hari',
-              lastCompletedAt: DateTime(2026, 11, 12), // 1 hari lagi
+              lastCompletedAt: DateTime(2026, 11, 12),
             ),
           ],
           now: now,
@@ -647,7 +647,6 @@ Cartridge Filter RO 10 inch Rp 120.000
 
         final notifier = container.read(assetActionsProvider.notifier);
 
-        // Mengganti receiptPhotoPath AC 1 menghapus foto struk lama, namun mempertahankan shared.jpg.
         await notifier.saveAsset(
           const AssetIdentity(
             id: 'asset_shared_1',
@@ -662,7 +661,6 @@ Cartridge Filter RO 10 inch Rp 120.000
           <String>['rawat_photos/receipt_old.jpg'],
         );
 
-        // Menghapus AC 1 tidak menghapus shared.jpg karena masih dipakai AC 2.
         await notifier.deleteAsset('asset_shared_1');
         expect(
           spyMedia.actuallyDeleted,

@@ -97,8 +97,6 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
     );
   }
 
-  /// Hash deterministik dalam rentang [1.850.000.001 .. 1.990.000.000] agar 0% bentrok
-  /// dengan ID item ([2 .. 1.800.000.001]) maupun ID tes/simulasi (2.000.000.001+).
   static int deterministicWarrantyId(String assetId) {
     var hash = 0x811c9dc5;
     for (final unit in ('warranty:$assetId').codeUnits) {

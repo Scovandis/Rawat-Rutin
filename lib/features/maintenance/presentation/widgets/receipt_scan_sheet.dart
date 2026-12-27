@@ -6,7 +6,6 @@ import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/services/media_service.dart';
 import 'package:rawat/features/maintenance/domain/services/receipt_parser.dart';
 
-/// Alur terpadu untuk Scan Struk On-Device OCR (Android/iOS) dengan fallback Ekstrak Teks Struk (Desktop/Manual).
 Future<ParsedReceiptData?> showReceiptScanFlow(
   BuildContext context,
   WidgetRef ref, {
