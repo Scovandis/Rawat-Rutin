@@ -168,20 +168,42 @@ class ItemDetailScreen extends ConsumerWidget {
             ],
           ),
           bottomNavigationBar: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: FilledButton.icon(
-                onPressed: isBusy
-                    ? null
-                    : () => _recordServiceWithNote(context, ref, item),
-                icon: const Icon(Icons.check_circle_outline_rounded),
-                label: Text(l10n.recordServiceCta),
+            child: Center(
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: isBusy
+                          ? null
+                          : () => _recordServiceWithNote(context, ref, item),
+                      icon: const Icon(Icons.check_circle_outline_rounded),
+                      label: Text(l10n.recordServiceCta),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
-          body: ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
+          body: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  0,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 760),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
               // 1. Kartu Ringkasan Kondisi
               Card(
                 child: Padding(
@@ -359,33 +381,60 @@ class ItemDetailScreen extends ConsumerWidget {
                     padding: const EdgeInsets.all(AppSpacing.md),
                     child: Text(l10n.historyEmpty),
                   ),
-                )
-              else
-                for (final log in bundle.logs) ...[
-                  _LogHistoryCard(
-                    log: log,
-                    unitLabel: unit,
-                    onEditNote: () async {
-                      final updatedNote = await showLogNoteSheet(
-                        context,
-                        itemName: item.name,
-                        initialNote: log.note,
+                ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (bundle.logs.isNotEmpty)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    0,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                  ),
+                  sliver: SliverList.builder(
+                    itemCount: bundle.logs.length,
+                    itemBuilder: (context, index) {
+                      final log = bundle.logs[index];
+                      return Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 760),
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                            child: _LogHistoryCard(
+                              log: log,
+                              unitLabel: unit,
+                              onEditNote: () async {
+                                final updatedNote = await showLogNoteSheet(
+                                  context,
+                                  itemName: item.name,
+                                  initialNote: log.note,
+                                );
+                                if (updatedNote == null || !context.mounted) {
+                                  return;
+                                }
+                                final saved = await ref
+                                    .read(dashboardNotifierProvider.notifier)
+                                    .saveLogNote(logId: log.id, note: updatedNote);
+                                if (!saved && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text(l10n.saveNoteFailed)),
+                                  );
+                                }
+                              },
+                            ),
+                          ),
+                        ),
                       );
-                      if (updatedNote == null || !context.mounted) {
-                        return;
-                      }
-                      final saved = await ref
-                          .read(dashboardNotifierProvider.notifier)
-                          .saveLogNote(logId: log.id, note: updatedNote);
-                      if (!saved && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(l10n.saveNoteFailed)),
-                        );
-                      }
                     },
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                ],
+                )
+              else
+                const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
             ],
           ),
         );

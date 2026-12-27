@@ -220,6 +220,36 @@ void main() {
       await tester.pumpWidget(_buildTestApp());
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(Card).first).width, lessThanOrEqualTo(760));
+
+      // Buka Tambah Barang di Tablet -> form & CTA dibatasi maxWidth 760
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.byType(TextFormField).first).width,
+        lessThanOrEqualTo(760),
+      );
+      expect(
+        tester.getSize(find.byType(FilledButton).first).width,
+        lessThanOrEqualTo(760),
+      );
+
+      // Kembali lalu buka Detail Barang di Tablet -> kartu, SliverList & CTA dibatasi maxWidth 760
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cuci AC Ruang Tamu'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SliverList), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(Card).first).width,
+        lessThanOrEqualTo(760),
+      );
+      expect(
+        tester.getSize(find.byType(FilledButton).first).width,
+        lessThanOrEqualTo(760),
+      );
     },
   );
 

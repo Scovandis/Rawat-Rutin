@@ -200,33 +200,50 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
         title: Text(_isEditing ? l10n.editItemTitle : l10n.addItemTitle),
       ),
       bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.xs,
-            AppSpacing.md,
-            MediaQuery.viewInsetsOf(context).bottom + AppSpacing.sm,
-          ),
-          child: FilledButton.icon(
-            onPressed: _isSaving ? null : _submit,
-            icon: _isSaving
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.check_rounded),
-            label: Text(
-              _isEditing ? l10n.saveChangesButton : l10n.startTrackingButton,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.xs,
+                AppSpacing.md,
+                MediaQuery.viewInsetsOf(context).bottom + AppSpacing.sm,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _isSaving ? null : _submit,
+                  icon: _isSaving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.check_rounded),
+                  label: Text(
+                    _isEditing ? l10n.saveChangesButton : l10n.startTrackingButton,
+                  ),
+                ),
+              ),
             ),
           ),
         ),
       ),
       body: Form(
         key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          children: [
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              sliver: SliverToBoxAdapter(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 760),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
             // 1. Template Siap Pakai (Hanya saat tambah baru)
             if (!_isEditing) ...[
               Text(
@@ -447,6 +464,12 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
