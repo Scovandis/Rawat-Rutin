@@ -11,6 +11,7 @@ import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/services/file_transfer_service.dart';
 import 'package:rawat/core/services/support_service.dart';
+import 'package:rawat/core/services/widget_sync_service.dart';
 import 'package:rawat/core/widgets/rawat_logo_mark.dart';
 import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
@@ -1299,6 +1300,72 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'RawatRutinApp mengonsumsi antrean checkoff widget 4x2 dan menyinkronkan snapshot ke WidgetSyncService',
+    (tester) async {
+      final repo = InMemoryMaintenanceRepository();
+      final spyWidget = _SpyWidgetSyncService(
+        pendingCompletions: <String>['seed_cuci_ac'],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            maintenanceRepositoryProvider.overrideWithValue(repo),
+            assetRepositoryProvider.overrideWithValue(InMemoryAssetRepository()),
+            shoppingRepositoryProvider.overrideWithValue(
+              InMemoryShoppingRepository(),
+            ),
+            backupRepositoryProvider.overrideWithValue(
+              InMemoryBackupRepository(),
+            ),
+            settingsRepositoryProvider.overrideWithValue(
+              InMemorySettingsRepository(),
+            ),
+            widgetSyncServiceProvider.overrideWithValue(spyWidget),
+            initialAppLocaleProvider.overrideWithValue(const Locale('id')),
+            reminderSchedulerProvider.overrideWithValue(
+              const InMemoryReminderScheduler(),
+            ),
+            clockProvider.overrideWithValue(_testClock),
+          ],
+          child: const RawatRutinApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(spyWidget.consumedOnce, isTrue);
+      expect(spyWidget.syncedSnapshots, isNotEmpty);
+
+      final updatedAc =
+          (await repo.getItemById('seed_cuci_ac') as Success<MaintenanceItem>)
+              .data;
+      expect(updatedAc.lastCompletedAt, _testClock());
+    },
+  );
+}
+
+class _SpyWidgetSyncService implements WidgetSyncService {
+  _SpyWidgetSyncService({required List<String> pendingCompletions})
+      : _pending = List<String>.of(pendingCompletions);
+
+  final List<String> _pending;
+  final List<HomeWidgetSnapshot> syncedSnapshots = <HomeWidgetSnapshot>[];
+  bool consumedOnce = false;
+
+  @override
+  Future<List<String>> consumePendingCompletions() async {
+    consumedOnce = true;
+    final copy = List<String>.of(_pending);
+    _pending.clear();
+    return copy;
+  }
+
+  @override
+  Future<void> syncSnapshot(HomeWidgetSnapshot snapshot) async {
+    syncedSnapshots.add(snapshot);
+  }
 }
 
 class _DelayedConcurrencyRepo extends InMemoryMaintenanceRepository {

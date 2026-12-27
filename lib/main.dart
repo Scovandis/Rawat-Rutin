@@ -13,6 +13,7 @@ import 'package:rawat/core/services/file_transfer_service.dart';
 import 'package:rawat/core/services/media_service.dart';
 import 'package:rawat/core/services/notification_service.dart';
 import 'package:rawat/core/services/support_service.dart';
+import 'package:rawat/core/services/widget_sync_service.dart';
 import 'package:rawat/core/theme/app_theme.dart';
 import 'package:rawat/features/maintenance/data/datasources/asset_local_datasource.dart';
 import 'package:rawat/features/maintenance/data/datasources/maintenance_local_datasource.dart';
@@ -86,17 +87,73 @@ Future<void> main() async {
           const PlatformFileTransferService(),
         ),
         mediaServiceProvider.overrideWithValue(PlatformMediaService()),
+        widgetSyncServiceProvider.overrideWithValue(
+          const MethodChannelWidgetSyncService(),
+        ),
       ],
       child: const RawatRutinApp(),
     ),
   );
 }
 
-class RawatRutinApp extends ConsumerWidget {
+class RawatRutinApp extends ConsumerStatefulWidget {
   const RawatRutinApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RawatRutinApp> createState() => _RawatRutinAppState();
+}
+
+class _RawatRutinAppState extends ConsumerState<RawatRutinApp>
+    with WidgetsBindingObserver {
+  bool _drainingWidgetQueue = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_drainWidgetPendingCompletions());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_drainWidgetPendingCompletions());
+    }
+  }
+
+  Future<void> _drainWidgetPendingCompletions() async {
+    if (_drainingWidgetQueue) {
+      return;
+    }
+    _drainingWidgetQueue = true;
+    try {
+      final pendingIds = await ref
+          .read(widgetSyncServiceProvider)
+          .consumePendingCompletions();
+      if (pendingIds.isEmpty || !mounted) {
+        return;
+      }
+      final completeUseCase = ref.read(completeMaintenanceTodayProvider);
+      final now = ref.read(clockProvider)();
+      for (final itemId in pendingIds) {
+        await completeUseCase(itemId: itemId, completedAt: now);
+      }
+      if (mounted) {
+        ref.read(dataRevisionProvider.notifier).bump();
+      }
+    } finally {
+      _drainingWidgetQueue = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
     final locale = ref.watch(appLocaleProvider);
     return MaterialApp.router(

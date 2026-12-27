@@ -1092,4 +1092,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get exportCsvButton => 'Ekspor Tabel Riwayat (.csv)';
+
+  @override
+  String get widgetDueTodayLabel => 'Perlu Dirawat Hari Ini';
+
+  @override
+  String get widgetAllClearLabel => 'Semua Terjadwal Aman';
+
+  @override
+  String get widgetTaskOverdue => 'Terlambat!';
+
+  @override
+  String get widgetTaskDueToday => 'Jatuh tempo hari ini';
+
+  @override
+  String widgetTaskDaysLeft(int days) {
+    return '$days hari lagi';
+  }
 }

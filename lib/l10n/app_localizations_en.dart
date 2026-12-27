@@ -1115,4 +1115,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportCsvButton => 'Export Log Table (.csv)';
+
+  @override
+  String get widgetDueTodayLabel => 'Due Today';
+
+  @override
+  String get widgetAllClearLabel => 'All Schedules Healthy';
+
+  @override
+  String get widgetTaskOverdue => 'Overdue!';
+
+  @override
+  String get widgetTaskDueToday => 'Due today';
+
+  @override
+  String widgetTaskDaysLeft(int days) {
+    return '${days}d left';
+  }
 }

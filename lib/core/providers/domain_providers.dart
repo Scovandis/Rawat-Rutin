@@ -5,6 +5,7 @@ import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/services/file_transfer_service.dart';
 import 'package:rawat/core/services/media_service.dart';
 import 'package:rawat/core/services/support_service.dart';
+import 'package:rawat/core/services/widget_sync_service.dart';
 import 'package:rawat/features/maintenance/data/datasources/template_pack_datasource.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
 import 'package:rawat/features/maintenance/domain/repositories/asset_repository.dart';
@@ -63,6 +64,10 @@ final fileTransferServiceProvider = Provider<FileTransferService>((ref) {
 
 final mediaServiceProvider = Provider<MediaService>((ref) {
   return const NoopMediaService();
+});
+
+final widgetSyncServiceProvider = Provider<WidgetSyncService>((ref) {
+  return const NoopWidgetSyncService();
 });
 
 final initialAppLocaleProvider = Provider<Locale?>((ref) => null);

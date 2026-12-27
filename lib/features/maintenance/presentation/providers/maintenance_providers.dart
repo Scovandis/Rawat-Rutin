@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rawat/core/error/failures.dart';
 import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
+import 'package:rawat/core/services/widget_sync_service.dart';
 import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
@@ -183,11 +186,18 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
 
     final allResult = await repo.getAllItems();
 
-    return switch (allResult) {
-      Error<List<MaintenanceItem>>(:final failure) =>
-        throw FailureException(failure),
-      Success<List<MaintenanceItem>>(data: final allItems) =>
-        DashboardState(
+    switch (allResult) {
+      case Error<List<MaintenanceItem>>(:final failure):
+        throw FailureException(failure);
+      case Success<List<MaintenanceItem>>(data: final allItems):
+        final localeCode = ref.read(appLocaleProvider)?.languageCode;
+        final snapshot = WidgetSnapshotBuilder.build(
+          items: allItems,
+          now: now,
+          languageCode: localeCode,
+        );
+        unawaited(ref.read(widgetSyncServiceProvider).syncSnapshot(snapshot));
+        return DashboardState(
           visibleItems: useCase.filterAndSort(
             items: allItems,
             now: now,
@@ -205,8 +215,8 @@ class DashboardNotifier extends AsyncNotifier<DashboardState> {
           referenceDate: now,
           recentCompletion: toast,
           actionFailure: actionFailure,
-        ),
-    };
+        );
+    }
   }
 
   Future<void> setScope(MaintenanceScope scope) async {

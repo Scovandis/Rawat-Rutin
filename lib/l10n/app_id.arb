@@ -588,5 +588,16 @@
   "reportCardTitle": "Buku Riwayat Perawatan",
   "reportCardDesc": "Ekspor catatan servis beserta biaya ke PDF siap cetak/kirim atau CSV untuk spreadsheet.",
   "exportPdfButton": "Ekspor Buku Riwayat (.pdf)",
-  "exportCsvButton": "Ekspor Tabel Riwayat (.csv)"
+  "exportCsvButton": "Ekspor Tabel Riwayat (.csv)",
+
+  "widgetDueTodayLabel": "Perlu Dirawat Hari Ini",
+  "widgetAllClearLabel": "Semua Terjadwal Aman",
+  "widgetTaskOverdue": "Terlambat!",
+  "widgetTaskDueToday": "Jatuh tempo hari ini",
+  "widgetTaskDaysLeft": "{days} hari lagi",
+  "@widgetTaskDaysLeft": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  }
 }

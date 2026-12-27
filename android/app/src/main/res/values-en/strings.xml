@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_small_name">RawatRutin Summary (2x2)</string>
+    <string name="widget_small_description">Shows today due count and your next urgent maintenance task.</string>
+    <string name="widget_medium_name">RawatRutin Quick Checklist (4x2)</string>
+    <string name="widget_medium_description">Shows up to 4 upcoming tasks with 1-tap completion directly from the home screen.</string>
+    <string name="widget_due_today_default">Due Today</string>
+    <string name="widget_empty_default">All Schedules Healthy</string>
+</resources>

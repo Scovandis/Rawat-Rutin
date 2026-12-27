@@ -1957,6 +1957,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ekspor Tabel Riwayat (.csv)'**
   String get exportCsvButton;
+
+  /// No description provided for @widgetDueTodayLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Perlu Dirawat Hari Ini'**
+  String get widgetDueTodayLabel;
+
+  /// No description provided for @widgetAllClearLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua Terjadwal Aman'**
+  String get widgetAllClearLabel;
+
+  /// No description provided for @widgetTaskOverdue.
+  ///
+  /// In id, this message translates to:
+  /// **'Terlambat!'**
+  String get widgetTaskOverdue;
+
+  /// No description provided for @widgetTaskDueToday.
+  ///
+  /// In id, this message translates to:
+  /// **'Jatuh tempo hari ini'**
+  String get widgetTaskDueToday;
+
+  /// No description provided for @widgetTaskDaysLeft.
+  ///
+  /// In id, this message translates to:
+  /// **'{days} hari lagi'**
+  String widgetTaskDaysLeft(int days);
 }
 
 class _AppLocalizationsDelegate

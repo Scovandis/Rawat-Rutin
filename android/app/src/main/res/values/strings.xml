@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_small_name">RawatRutin Ringkas (2x2)</string>
+    <string name="widget_small_description">Menampilkan jumlah tugas perlu dirawat hari ini dan 1 jadwal terdekat.</string>
+    <string name="widget_medium_name">RawatRutin Daftar Tugas (4x2)</string>
+    <string name="widget_medium_description">Menampilkan hingga 4 tugas terdekat lengkap dengan tombol centang Selesai langsung.</string>
+    <string name="widget_due_today_default">Perlu Dirawat Hari Ini</string>
+    <string name="widget_empty_default">Semua Terjadwal Aman</string>
+</resources>

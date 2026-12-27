@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import androidx.core.content.FileProvider
+import com.rawat.rawat.widget.RawatWidgetStore
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -18,6 +19,24 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            WIDGET_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "syncSnapshot" -> {
+                    val json = call.argument<String>("snapshotJson").orEmpty()
+                    if (json.isNotEmpty()) {
+                        RawatWidgetStore.saveSnapshotJson(applicationContext, json)
+                    }
+                    result.success(null)
+                }
+                "consumePendingCompletions" -> {
+                    result.success(RawatWidgetStore.consumePendingCompletions(applicationContext))
+                }
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             SUPPORT_CHANNEL,
@@ -235,6 +254,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val SUPPORT_CHANNEL = "com.rawat.rawat/support"
+        private const val WIDGET_CHANNEL = "com.rawat.rawat/widget"
         private const val REQ_CREATE_DOCUMENT = 9101
     }
 }

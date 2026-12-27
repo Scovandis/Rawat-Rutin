@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rawat/core/error/failures.dart';
@@ -6,6 +8,7 @@ import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
 import 'package:rawat/core/services/notification_service.dart';
+import 'package:rawat/core/services/widget_sync_service.dart';
 import 'package:rawat/features/maintenance/data/datasources/template_pack_datasource.dart';
 import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/template_pack.dart';
@@ -518,6 +521,58 @@ void main() {
         final carOil = IntervalSuggestionEngine.suggest('Oli Mobil Avanza');
         expect(carOil.first.id, 'sug_car_oil');
         expect(carOil.first.intervalValue, 5000);
+      },
+    );
+
+    test(
+      'WidgetSnapshotBuilder membangun snapshot 2x2 & 4x2 urut urgensi dengan JSON valid',
+      () {
+        final now = DateTime(2026, 11, 25);
+        final snapshot = WidgetSnapshotBuilder.build(
+          items: <MaintenanceItem>[
+            MaintenanceItem(
+              id: 'safe_1',
+              name: 'Cuci Gudang',
+              category: MaintenanceCategory.homeElectronics,
+              scope: MaintenanceScope.personal,
+              triggerType: TriggerType.time,
+              intervalValue: 90,
+              unitLabel: 'hari',
+              lastCompletedAt: DateTime(2026, 11, 24),
+            ),
+            MaintenanceItem(
+              id: 'due_1',
+              name: 'Ganti Air Akuarium',
+              category: MaintenanceCategory.hobby,
+              scope: MaintenanceScope.personal,
+              triggerType: TriggerType.time,
+              intervalValue: 7,
+              unitLabel: 'hari',
+              lastCompletedAt: DateTime(2026, 11, 15), // overdue
+            ),
+            MaintenanceItem(
+              id: 'soon_1',
+              name: 'Cek Ban Mobil',
+              category: MaintenanceCategory.vehicle,
+              scope: MaintenanceScope.personal,
+              triggerType: TriggerType.time,
+              intervalValue: 14,
+              unitLabel: 'hari',
+              lastCompletedAt: DateTime(2026, 11, 12), // 1 hari lagi
+            ),
+          ],
+          now: now,
+          languageCode: 'id',
+        );
+
+        expect(snapshot.dueTodayCount, 2);
+        expect(snapshot.tasks.length, 3);
+        expect(snapshot.tasks.first.id, 'due_1');
+        expect(snapshot.tasks.first.isCritical, isTrue);
+
+        final parsed = jsonDecode(snapshot.toJsonString()) as Map<String, dynamic>;
+        expect(parsed['dueTodayCount'], 2);
+        expect((parsed['tasks'] as List<dynamic>).length, 3);
       },
     );
   });
