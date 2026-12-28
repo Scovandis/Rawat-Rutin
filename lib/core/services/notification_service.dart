@@ -126,9 +126,15 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
         '@drawable/ic_stat_rawat',
       );
       const darwinSettings = DarwinInitializationSettings();
+      const windowsSettings = WindowsInitializationSettings(
+        appName: 'RawatRutin',
+        appUserModelId: 'com.rawat.rawat.desktop',
+        guid: '7a9d3c1e-5b2f-4e8a-9c6d-1f4b8e2a3d7c',
+      );
       const initSettings = InitializationSettings(
         android: androidSettings,
         iOS: darwinSettings,
+        windows: windowsSettings,
       );
       await _plugin.initialize(settings: initSettings);
       await _ensureChannelCreated(resolveLocalizations(_preferredLanguageCode));
@@ -280,7 +286,10 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
     return _reconcileQueue;
   }
 
-  NotificationDetails _buildNotificationDetails(AppLocalizations l10n) {
+  NotificationDetails _buildNotificationDetails(
+    AppLocalizations l10n, {
+    bool isAlarm = false,
+  }) {
     return NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
@@ -290,6 +299,17 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
         priority: Priority.high,
       ),
       iOS: const DarwinNotificationDetails(),
+      windows: isAlarm
+          ? WindowsNotificationDetails(
+              scenario: WindowsNotificationScenario.alarm,
+              actions: <WindowsAction>[
+                WindowsAction(
+                  content: l10n.tourDoneButton,
+                  arguments: 'dismiss',
+                ),
+              ],
+            )
+          : const WindowsNotificationDetails(),
     );
   }
 
@@ -407,7 +427,7 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
       final l10n = resolveLocalizations(_preferredLanguageCode);
       await _ensureChannelCreated(l10n);
       final content = buildNotificationContent(item, l10n);
-      final details = _buildNotificationDetails(l10n);
+      final details = _buildNotificationDetails(l10n, isAlarm: true);
       final target = DateTime.now().add(delay);
       // Gunakan ID khusus simulasi terpisah agar jadwal Hari-H item asli tidak tertimpa.
       await _plugin.zonedSchedule(

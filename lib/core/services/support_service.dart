@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -42,6 +44,9 @@ class MethodChannelSupportService implements SupportService {
 
   @override
   Future<bool> openUrl(String url) async {
+    if (!kIsWeb && Platform.isWindows) {
+      return _launchExternalWindowsUri(url);
+    }
     try {
       final launched = await _channel.invokeMethod<bool>(
         'openUrl',
@@ -64,6 +69,20 @@ class MethodChannelSupportService implements SupportService {
     required String deviceInfoHeader,
     required String languageTag,
   }) async {
+    if (!kIsWeb && Platform.isWindows) {
+      final subject = subjectPrefix.trim();
+      final body =
+          '$prompt\n\n\n\n----------\n$deviceInfoHeader\nOS: Windows (${Platform.operatingSystemVersion})\nLanguage: $languageTag\n';
+      final mailto = Uri(
+        scheme: 'mailto',
+        path: address,
+        queryParameters: <String, String>{
+          'subject': subject,
+          'body': body,
+        },
+      );
+      return _launchExternalWindowsUri(mailto.toString());
+    }
     try {
       final launched = await _channel.invokeMethod<bool>(
         'sendFeedbackEmail',
@@ -80,6 +99,25 @@ class MethodChannelSupportService implements SupportService {
       debugPrint('Failed to open feedback email app: $e');
       return false;
     } on MissingPluginException {
+      return false;
+    }
+  }
+
+  Future<bool> _launchExternalWindowsUri(String rawUri) async {
+    final parsed = Uri.tryParse(rawUri);
+    if (parsed == null ||
+        (parsed.scheme != 'https' && parsed.scheme != 'mailto')) {
+      return false;
+    }
+    try {
+      await Process.start(
+        'rundll32',
+        <String>['url.dll,FileProtocolHandler', parsed.toString()],
+        mode: ProcessStartMode.detached,
+      );
+      return true;
+    } on Object catch (e) {
+      debugPrint('Failed to open Windows external URI: $e');
       return false;
     }
   }
