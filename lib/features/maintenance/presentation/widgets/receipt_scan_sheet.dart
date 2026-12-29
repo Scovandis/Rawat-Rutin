@@ -20,6 +20,7 @@ Future<ParsedReceiptData?> showReceiptScanFlow(
       context: context,
       useRootNavigator: true,
       useSafeArea: true,
+      constraints: const BoxConstraints(maxWidth: 600),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),

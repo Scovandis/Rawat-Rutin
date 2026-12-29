@@ -162,15 +162,17 @@ class _SummaryCardsSection extends StatelessWidget {
           );
         }
 
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: cards[0]),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(child: cards[1]),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(child: cards[2]),
-          ],
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: cards[0]),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: cards[1]),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: cards[2]),
+            ],
+          ),
         );
       },
     );

@@ -464,7 +464,7 @@ class _DashboardHeader extends StatelessWidget {
                           child: Text(
                             l10n.localBadge,
                             style: const TextStyle(
-                              fontSize: 10.5,
+                              fontSize: 11.5,
                               fontWeight: FontWeight.w700,
                               color: AppColors.safeGreen,
                             ),
@@ -1010,14 +1010,17 @@ class _CompletionFeedbackCardState extends State<_CompletionFeedbackCard> {
                 ),
                 const SizedBox(width: 6),
                 Flexible(
-                  child: Text(
-                    l10n.resetToastMessage(widget.toast.itemName),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: theme.colorScheme.onInverseSurface,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
+                  child: Tooltip(
+                    message: l10n.resetToastMessage(widget.toast.itemName),
+                    child: Text(
+                      l10n.resetToastMessage(widget.toast.itemName),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: theme.colorScheme.onInverseSurface,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
