@@ -273,6 +273,15 @@ void Win32Window::SetQuitOnClose(bool quit_on_close) {
   quit_on_close_ = quit_on_close;
 }
 
+void Win32Window::SetDarkMode(bool enabled) {
+  if (!window_handle_) {
+    return;
+  }
+  BOOL enable_dark = enabled ? TRUE : FALSE;
+  DwmSetWindowAttribute(window_handle_, DWMWA_USE_IMMERSIVE_DARK_MODE,
+                        &enable_dark, sizeof(enable_dark));
+}
+
 bool Win32Window::OnCreate() {
   // No-op; provided for subclasses.
   return true;

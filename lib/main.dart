@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/app_env.dart';
@@ -113,7 +115,35 @@ class RawatRutinApp extends ConsumerStatefulWidget {
 
 class _RawatRutinAppState extends ConsumerState<RawatRutinApp>
     with WidgetsBindingObserver {
+  static const MethodChannel _windowThemeChannel = MethodChannel(
+    'com.rawat.rawat/window_theme',
+  );
+
   bool _drainingWidgetQueue = false;
+  bool? _lastTitleBarDark;
+
+  void _syncWindowsTitleBar(ThemeMode mode, Brightness platformBrightness) {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.windows) {
+      return;
+    }
+    final isDark =
+        mode == ThemeMode.dark ||
+        (mode == ThemeMode.system && platformBrightness == Brightness.dark);
+    if (_lastTitleBarDark == isDark) {
+      return;
+    }
+    _lastTitleBarDark = isDark;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      unawaited(
+        _windowThemeChannel
+            .invokeMethod<void>('setDarkTitleBar', isDark)
+            .catchError((Object _) {}),
+      );
+    });
+  }
 
   @override
   void initState() {
@@ -165,6 +195,7 @@ class _RawatRutinAppState extends ConsumerState<RawatRutinApp>
     final router = ref.watch(appRouterProvider);
     final locale = ref.watch(appLocaleProvider);
     final themeMode = ref.watch(appThemeModeProvider);
+    _syncWindowsTitleBar(themeMode, MediaQuery.platformBrightnessOf(context));
     return MaterialApp.router(
       title: AppEnv.appTitle,
       debugShowCheckedModeBanner: false,

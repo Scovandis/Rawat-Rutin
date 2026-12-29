@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -102,26 +103,36 @@ class DashboardScreen extends ConsumerWidget {
       },
     );
 
-    return Scaffold(
-      // Disembunyikan saat mode cari agar tidak melayang menutupi hasil di atas keyboard.
-      floatingActionButton: (asyncDashboard.value?.isSearchOpen ?? false)
-          ? null
-          : FeatureShowcaseTarget(
-              showcaseKey: tourKeys.addTemplateFabKey,
-              title: l10n.tourTemplateFabTitle,
-              description: l10n.tourTemplateFabDesc,
-              targetShapeBorder: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(16)),
+    final isSearchOpen = asyncDashboard.value?.isSearchOpen ?? false;
+
+    return _DashboardKeyScope(
+      isSearchOpen: isSearchOpen,
+      onOpenSearch: () => ref
+          .read(dashboardNotifierProvider.notifier)
+          .setSearchOpen(open: true),
+      onCloseSearch: () => ref
+          .read(dashboardNotifierProvider.notifier)
+          .setSearchOpen(open: false),
+      child: Scaffold(
+        // Disembunyikan saat mode cari agar tidak melayang menutupi hasil di atas keyboard.
+        floatingActionButton: isSearchOpen
+            ? null
+            : FeatureShowcaseTarget(
+                showcaseKey: tourKeys.addTemplateFabKey,
+                title: l10n.tourTemplateFabTitle,
+                description: l10n.tourTemplateFabDesc,
+                targetShapeBorder: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(16)),
+                ),
+                child: FloatingActionButton(
+                  onPressed: onOpenAddItem,
+                  tooltip: l10n.addItemTooltip,
+                  backgroundColor: theme.colorScheme.primary,
+                  foregroundColor: theme.colorScheme.onPrimary,
+                  child: const Icon(Icons.add_rounded, size: 28),
+                ),
               ),
-              child: FloatingActionButton(
-                onPressed: onOpenAddItem,
-                tooltip: l10n.addItemTooltip,
-                backgroundColor: theme.colorScheme.primary,
-                foregroundColor: theme.colorScheme.onPrimary,
-                child: const Icon(Icons.add_rounded, size: 28),
-              ),
-            ),
-      body: SafeArea(
+        body: SafeArea(
         child: asyncDashboard.when(
           loading: () => const _DashboardSkeletonView(),
           error: (error, _) => EmptyStateView(
@@ -315,8 +326,62 @@ class DashboardScreen extends ConsumerWidget {
           },
         ),
       ),
+    ),
     );
   }
+}
+
+class _DashboardKeyScope extends StatefulWidget {
+  const _DashboardKeyScope({
+    required this.isSearchOpen,
+    required this.onOpenSearch,
+    required this.onCloseSearch,
+    required this.child,
+  });
+
+  final bool isSearchOpen;
+  final VoidCallback onOpenSearch;
+  final VoidCallback onCloseSearch;
+  final Widget child;
+
+  @override
+  State<_DashboardKeyScope> createState() => _DashboardKeyScopeState();
+}
+
+class _DashboardKeyScopeState extends State<_DashboardKeyScope> {
+  @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(_handleKeyEvent);
+  }
+
+  @override
+  void dispose() {
+    HardwareKeyboard.instance.removeHandler(_handleKeyEvent);
+    super.dispose();
+  }
+
+  bool _handleKeyEvent(KeyEvent event) {
+    if (event is! KeyDownEvent || !mounted) {
+      return false;
+    }
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) {
+      return false;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.keyF &&
+        HardwareKeyboard.instance.isControlPressed) {
+      widget.onOpenSearch();
+      return true;
+    }
+    if (widget.isSearchOpen && event.logicalKey == LogicalKeyboardKey.escape) {
+      widget.onCloseSearch();
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _DashboardHeader extends StatelessWidget {

@@ -1690,6 +1690,40 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'Pintasan keyboard Ctrl+F membuka pencarian Beranda dan Esc menutupnya',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(initialLocale: const Locale('id')),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey<String>('dashboard_search_toggle')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('dashboard_search_field')),
+        findsOneWidget,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('dashboard_search_field')),
+        findsNothing,
+      );
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('dashboard_search_field')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 class _SpyWidgetSyncService implements WidgetSyncService {

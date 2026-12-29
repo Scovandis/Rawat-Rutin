@@ -395,6 +395,9 @@ class _AssetFormScreenState extends ConsumerState<AssetFormScreen> {
                                         ),
                                       ),
                                       IconButton(
+                                        tooltip: MaterialLocalizations.of(
+                                          context,
+                                        ).deleteButtonTooltip,
                                         onPressed: () {
                                           setState(() {
                                             final removed =

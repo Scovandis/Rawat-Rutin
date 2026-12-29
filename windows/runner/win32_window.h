@@ -52,6 +52,9 @@ class Win32Window {
   // If true, closing this window will quit the application.
   void SetQuitOnClose(bool quit_on_close);
 
+  // Updates the DWM immersive dark mode attribute for the window title bar.
+  void SetDarkMode(bool enabled);
+
   // Return a RECT representing the bounds of the current client area.
   RECT GetClientArea();
 
