@@ -476,6 +476,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
+  String get themeCardTitle => 'Appearance Theme';
+
+  @override
+  String get themeCardDesc =>
+      'Choose system default, light mode, or dark mode.';
+
+  @override
+  String get themeSystem => 'System Default';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
   String get offlineCardTitle => '100% Offline-First & Private';
 
   @override

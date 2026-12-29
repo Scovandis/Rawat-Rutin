@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rawat/core/error/result.dart';
@@ -78,6 +79,28 @@ final receiptOcrServiceProvider = Provider<ReceiptOcrService>((ref) {
 
 final initialAppLocaleProvider = Provider<Locale?>((ref) => null);
 
+const String appThemeModeSettingKey = 'app_theme_mode';
+
+ThemeMode parseThemeMode(String? raw) {
+  return switch (raw?.trim().toLowerCase()) {
+    'light' => ThemeMode.light,
+    'dark' => ThemeMode.dark,
+    _ => ThemeMode.system,
+  };
+}
+
+String? serializeThemeMode(ThemeMode mode) {
+  return switch (mode) {
+    ThemeMode.light => 'light',
+    ThemeMode.dark => 'dark',
+    ThemeMode.system => null,
+  };
+}
+
+final initialAppThemeModeProvider = Provider<ThemeMode>(
+  (ref) => ThemeMode.system,
+);
+
 final featureTourEnabledProvider = Provider<bool>((ref) => false);
 
 /// Provider waktu saat ini agar perhitungan Health Bar mudah diuji secara deterministik.
@@ -138,6 +161,30 @@ class AppLocaleNotifier extends Notifier<Locale?> {
 
 final appLocaleProvider = NotifierProvider<AppLocaleNotifier, Locale?>(
   AppLocaleNotifier.new,
+);
+
+/// Mengatur tema tampilan aplikasi (Ikuti Sistem, Terang, atau Gelap)
+/// serta menyimpannya secara persisten ke database lokal.
+class AppThemeModeNotifier extends Notifier<ThemeMode> {
+  Future<void> _themeSyncQueue = Future<void>.value();
+
+  @override
+  ThemeMode build() => ref.watch(initialAppThemeModeProvider);
+
+  Future<void> setThemeMode(ThemeMode mode) {
+    state = mode;
+    final settingsRepo = ref.read(settingsRepositoryProvider);
+    final serialized = serializeThemeMode(mode);
+    final next = _themeSyncQueue
+        .catchError((Object _) {})
+        .then((_) => settingsRepo.saveValue(appThemeModeSettingKey, serialized));
+    _themeSyncQueue = next;
+    return next;
+  }
+}
+
+final appThemeModeProvider = NotifierProvider<AppThemeModeNotifier, ThemeMode>(
+  AppThemeModeNotifier.new,
 );
 
 // UseCase Providers (Pure Domain Wiring)

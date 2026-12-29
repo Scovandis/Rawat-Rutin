@@ -54,6 +54,8 @@ Future<void> main() async {
     'id' || 'en' => Locale(savedLocaleCode!),
     _ => null,
   };
+  final savedThemeRaw = await settingsRepository.getValue(appThemeModeSettingKey);
+  final initialThemeMode = parseThemeMode(savedThemeRaw);
   notificationService.setPreferredLanguageCode(initialLocale?.languageCode);
 
   // Rekonsiliasi pengingat aktif secara non-blocking setelah frame pertama
@@ -80,6 +82,7 @@ Future<void> main() async {
         backupRepositoryProvider.overrideWithValue(backupRepository),
         settingsRepositoryProvider.overrideWithValue(settingsRepository),
         initialAppLocaleProvider.overrideWithValue(initialLocale),
+        initialAppThemeModeProvider.overrideWithValue(initialThemeMode),
         reminderSchedulerProvider.overrideWithValue(notificationService),
         supportServiceProvider.overrideWithValue(
           const MethodChannelSupportService(),
@@ -161,11 +164,13 @@ class _RawatRutinAppState extends ConsumerState<RawatRutinApp>
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
     final locale = ref.watch(appLocaleProvider);
+    final themeMode = ref.watch(appThemeModeProvider);
     return MaterialApp.router(
       title: AppEnv.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
+      themeMode: themeMode,
       locale: locale,
       localizationsDelegates: rawatLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

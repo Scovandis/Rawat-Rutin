@@ -472,6 +472,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get languageEnglish => 'Inggris';
 
   @override
+  String get themeCardTitle => 'Tema Tampilan';
+
+  @override
+  String get themeCardDesc =>
+      'Pilih tampilan mengikuti tema sistem, terang, atau gelap.';
+
+  @override
+  String get themeSystem => 'Ikuti Sistem';
+
+  @override
+  String get themeLight => 'Terang';
+
+  @override
+  String get themeDark => 'Gelap';
+
+  @override
   String get offlineCardTitle => '100% Offline-First & Privasi Terjaga';
 
   @override

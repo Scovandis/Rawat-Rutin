@@ -896,6 +896,36 @@ abstract class AppLocalizations {
   /// **'Inggris'**
   String get languageEnglish;
 
+  /// No description provided for @themeCardTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tema Tampilan'**
+  String get themeCardTitle;
+
+  /// No description provided for @themeCardDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih tampilan mengikuti tema sistem, terang, atau gelap.'**
+  String get themeCardDesc;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In id, this message translates to:
+  /// **'Ikuti Sistem'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In id, this message translates to:
+  /// **'Terang'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In id, this message translates to:
+  /// **'Gelap'**
+  String get themeDark;
+
   /// No description provided for @offlineCardTitle.
   ///
   /// In id, this message translates to:

@@ -513,6 +513,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final selectedLocale = ref.watch(appLocaleProvider);
+    final selectedThemeMode = ref.watch(appThemeModeProvider);
 
     ref.listen<int>(dataRevisionProvider, (_, _) => _refreshPendingCount());
     ref.listen<Locale?>(appLocaleProvider, (_, _) => _refreshPendingCount());
@@ -595,7 +596,77 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
 
-              // 2. Pengingat & Uji Notifikasi
+              // 2. Pengaturan Tema Tampilan (Ikuti Sistem / Terang / Gelap)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.contrast_rounded,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              l10n.themeCardTitle,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        l10n.themeCardDesc,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.7,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          ChoiceChip(
+                            key: const ValueKey<String>('theme_chip_system'),
+                            label: Text(l10n.themeSystem),
+                            selected: selectedThemeMode == ThemeMode.system,
+                            onSelected: (_) => ref
+                                .read(appThemeModeProvider.notifier)
+                                .setThemeMode(ThemeMode.system),
+                          ),
+                          ChoiceChip(
+                            key: const ValueKey<String>('theme_chip_light'),
+                            label: Text(l10n.themeLight),
+                            selected: selectedThemeMode == ThemeMode.light,
+                            onSelected: (_) => ref
+                                .read(appThemeModeProvider.notifier)
+                                .setThemeMode(ThemeMode.light),
+                          ),
+                          ChoiceChip(
+                            key: const ValueKey<String>('theme_chip_dark'),
+                            label: Text(l10n.themeDark),
+                            selected: selectedThemeMode == ThemeMode.dark,
+                            onSelected: (_) => ref
+                                .read(appThemeModeProvider.notifier)
+                                .setThemeMode(ThemeMode.dark),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+
+              // 3. Pengingat & Uji Notifikasi
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),

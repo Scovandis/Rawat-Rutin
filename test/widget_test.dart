@@ -195,7 +195,11 @@ void main() {
       await tester.tap(find.text('Pengaturan'));
       await tester.pumpAndSettle();
       final testNotifBtn = find.text('Kirim Notifikasi Uji');
-      await tester.ensureVisible(testNotifBtn);
+      await tester.scrollUntilVisible(
+        testNotifBtn,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.pumpAndSettle();
       await tester.tap(testNotifBtn);
       await tester.pumpAndSettle();
@@ -204,7 +208,11 @@ void main() {
         findsOneWidget,
       );
       final simBtn = find.text('Simulasi Alarm Item Nyata (5 Detik)');
-      await tester.ensureVisible(simBtn);
+      await tester.scrollUntilVisible(
+        simBtn,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.pumpAndSettle();
       await tester.tap(simBtn);
       await tester.pumpAndSettle();
@@ -1517,6 +1525,74 @@ void main() {
       await tester.tap(find.text('Lewati'));
       await tester.pumpAndSettle();
       expect(find.text('Kartu Identitas Aset & Garansi'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Pengaturan tema tampilan (Ikuti Sistem, Terang, Gelap) mengubah MaterialApp & persisten bebas overflow di 320dp + 1.5x',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+      });
+
+      final settingsRepo = InMemorySettingsRepository();
+      await tester.pumpWidget(
+        _buildTestApp(
+          settingsRepo: settingsRepo,
+          initialLocale: const Locale('id'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Pengaturan'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+        ThemeMode.system,
+      );
+
+      final darkChip = find.byKey(const ValueKey<String>('theme_chip_dark'));
+      await tester.ensureVisible(darkChip);
+      await tester.pumpAndSettle();
+      await tester.tap(darkChip);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+        ThemeMode.dark,
+      );
+      expect(await settingsRepo.getValue(appThemeModeSettingKey), 'dark');
+
+      final lightChip = find.byKey(const ValueKey<String>('theme_chip_light'));
+      await tester.ensureVisible(lightChip);
+      await tester.pumpAndSettle();
+      await tester.tap(lightChip);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+        ThemeMode.light,
+      );
+      expect(await settingsRepo.getValue(appThemeModeSettingKey), 'light');
+
+      final systemChip = find.byKey(const ValueKey<String>('theme_chip_system'));
+      await tester.ensureVisible(systemChip);
+      await tester.pumpAndSettle();
+      await tester.tap(systemChip);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+        ThemeMode.system,
+      );
+      expect(await settingsRepo.getValue(appThemeModeSettingKey), isNull);
       expect(tester.takeException(), isNull);
     },
   );
