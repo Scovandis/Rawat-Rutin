@@ -2,14 +2,15 @@
   <img src="docs/brand/rawat_icon_1024.png" alt="Logo RawatRutin" width="92" />
   <h1>RawatRutin (<code>rawat</code>)</h1>
   <p>
-    <strong>Aplikasi Flutter <em>Offline-First</em> untuk Pencatatan, Pemantauan Kondisi (<em>Health Bar</em>), Pengingat Bertahap, dan Daftar Belanja Suku Cadang Perawatan Barang Pribadi &amp; Rumah Tangga.</strong>
+    <strong>Aplikasi Flutter <em>Offline-First</em> untuk Android &amp; Windows Desktop: Pencatatan Servis, Pemantauan Kondisi (<em>Health Bar</em>), Pengingat Bertahap, Kartu Identitas Aset, Statistik Biaya, &amp; Daftar Belanja Suku Cadang.</strong>
   </p>
   <p>
     <img src="https://img.shields.io/badge/Flutter-Stable-02569B?logo=flutter&logoColor=white" alt="Flutter" />
+    <img src="https://img.shields.io/badge/Platforms-Android%20%7C%20Windows%20Desktop-0D9488" alt="Platforms Android and Windows Desktop" />
     <img src="https://img.shields.io/badge/Dart-%5E3.14.0-0175C2?logo=dart&logoColor=white" alt="Dart ^3.14.0" />
     <img src="https://img.shields.io/badge/Architecture-Feature--First%20Clean-2E7D32" alt="Feature-First Clean Architecture" />
     <img src="https://img.shields.io/badge/State-Riverpod%203-00ACC1" alt="Riverpod 3" />
-    <img src="https://img.shields.io/badge/Storage-SQLite%20%2F%20Drift-1565C0" alt="SQLite Drift" />
+    <img src="https://img.shields.io/badge/Storage-SQLite%20%2F%20Drift%20v3-1565C0" alt="SQLite Drift v3" />
     <img src="https://img.shields.io/badge/i18n-ID%20%7C%20EN-6A1B9A" alt="Localization ID & EN" />
   </p>
 </div>
@@ -18,87 +19,128 @@
 
 ## Ringkasan Produk
 
-**RawatRutin** dirancang sebagai buku servis dan asisten perawatan berkala yang bekerja **100% lokal di perangkat** (tanpa akun, tanpa server, dan tetap instan dibuka di garasi atau ruang mesin tanpa koneksi internet).
+**RawatRutin** dirancang sebagai buku servis dan pengelola perawatan aset berkala yang bekerja **100% lokal di perangkat** (tanpa akun, tanpa server, dan tetap instan dibuka di garasi, bengkel, maupun meja kerja desktop tanpa koneksi internet).
 
-Berbeda dengan aplikasi *to-do list* berjadwal kaku, RawatRutin menggunakan pendekatan:
-- **Dual Trigger (*Time & Usage*):** Mendukung jadwal berbasis rentang hari (mis. Cuci AC tiap 90 hari) sekaligus berbasis pemakaian meter/odometer (mis. Ganti Oli Motor tiap 2.000 km atau Filter Air RO tiap 1.000 liter).
-- **Visual *Health Bar* & Pengurutan Urgensi Otomatis:** Setiap barang memiliki indikator kesehatan `0%–100%` (`Kritis`, `Segera`, `Aman`) dan otomatis diurutkan dari kondisi paling mendesak.
-- **Interval-Based Reset + 1-Tap Undo:** Menekan *Selesai Hari Ini* langsung me-reset siklus dari tanggal/meter aktual pengerjaan, menyimpan riwayat log, dan menyediakan bar *Undo* serta tambah catatan instan.
-- **Daftar Belanja Otomatis:** Suku cadang yang mendekati jadwal servis (`H-7` untuk waktu atau `<= 25%` untuk meter) otomatis terkumpul di tab Belanja lengkap dengan catatan spesifikasi teknisnya.
-- **Portabilitas Data Aman:** Ekspor & Impor cadangan JSON dijalankan pada *background isolate* dengan validasi skema sebelum menyentuh database lokal.
+Kemampuan inti lintas platform (**Android** & **Windows Desktop**):
+- **Dual Trigger (*Time & Usage*):** Jadwal berbasis hari (mis. Cuci AC tiap 90 hari) sekaligus berbasis pemakaian meter/odometer (mis. Ganti Oli Motor tiap 2.000 km atau Filter Air RO tiap 1.000 liter).
+- **Template Paket Perawatan & Saran Interval Lokal:** Tambah jadwal sekali centang dari katalog JSON lokal (`assets/templates/maintenance_packs.json`) maupun saran interval otomatis saat mengetik nama barang.
+- **Kartu Identitas Aset & Pengingat Garansi:** Menyimpan merek/tipe, lokasi, foto aset, spesifikasi *key-value* kustom, salin spesifikasi 1-ketuk, dan pengingat otomatis **H-30 sebelum garansi berakhir**.
+- **Statistik & Prakiraan Biaya:** Ringkasan biaya bulanan/tahunan, rasio kepatuhan jadwal, peringkat pengeluaran per aset, serta perkiraan biaya 30 hari ke depan.
+- **Daftar Belanja Otomatis:** Suku cadang yang mendekati jadwal servis (`H-7` atau `<= 25%`) otomatis terkumpul di tab **Belanja**.
+- **Tema Adaptif & Multi-Bahasa:** Mendukung pilihan tema **Ikuti Sistem / Terang / Gelap** (beserta sinkronisasi *title bar* DWM di Windows) dan bahasa **Indonesia / Inggris** yang tersimpan persisten.
+- **Portabilitas Data & Laporan:** Ekspor/Impor cadangan lengkap **ZIP** (beserta foto lokal) atau **JSON** (*overwrite* / *merge*) di *background isolate*, serta ekspor buku riwayat **PDF** dan **CSV**.
 
 ---
 
 ## Daftar Isi
 
-1. [Tangkapan Layar Aplikasi (Screenshots)](#1-tangkapan-layar-aplikasi-screenshots)
-2. [Alur Penggunaan Pengguna (User Flow)](#2-alur-penggunaan-pengguna-user-flow)
+1. [Bukti Foto & Tangkapan Layar (Windows & Android)](#1-bukti-foto--tangkapan-layar-windows--android)
+2. [Alur Penggunaan & Perbedaan Flow Platform](#2-alur-penggunaan--perbedaan-flow-platform)
 3. [Tech Stack & Sorotan Rekayasa](#3-tech-stack--sorotan-rekayasa)
-4. [Struktur Kerja & Arsitektur Folder](#4-struktur-kerja--arsitektur-folder)
+4. [Struktur Project Lengkap (Android, Windows, & Core)](#4-struktur-project-lengkap-android-windows--core)
 5. [Prinsip Arsitektur & Aturan Ketergantungan](#5-prinsip-arsitektur--aturan-ketergantungan)
-6. [Flow Aplikasi & Alur Data Teknis](#6-flow-aplikasi--alur-data-teknis)
-7. [Skema Database Lokal (SQLite / Drift)](#7-skema-database-lokal-sqlite--drift)
-8. [Alur Kerja Pengembangan, Pengujian & Rilis](#8-alur-kerja-pengembangan-pengujian--rilis)
+6. [Flow Aplikasi & Alur Data Teknis (Windows vs Android)](#6-flow-aplikasi--alur-data-teknis-windows-vs-android)
+7. [Skema Database Lokal (SQLite / Drift v3)](#7-skema-database-lokal-sqlite--drift-v3)
+8. [Build, Verifikasi, & Rilis (Windows & Android)](#8-build-verifikasi--rilis-windows--android)
 
 ---
 
-## 1. Tangkapan Layar Aplikasi (Screenshots)
+## 1. Bukti Foto & Tangkapan Layar (Windows & Android)
 
-### Tampilan Phone — Utama, Mode Rumah, Pencarian, & Mode Gelap
+### A. Bukti Tampilan Windows Desktop (`rawat.exe`)
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/13_windows_desktop_home.png" width="430" alt="Beranda RawatRutin di Windows Desktop 1366x768" /><br />
+      <strong>Beranda Desktop (<code>1366×768</code>)</strong><br />
+      <sub>Extended <code>NavigationRail</code> kiri, ikon desktop &amp; title bar DWM sinkron tema Terang, header &amp; daftar kartu sejajar <code>maxWidth: 760</code></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/14_windows_desktop_stats.png" width="430" alt="Statistik Perawatan di Windows Desktop" /><br />
+      <strong>Statistik &amp; Prakiraan Biaya</strong><br />
+      <sub>3 kartu KPI rata tinggi (<code>IntrinsicHeight</code>), rasio kepatuhan jadwal, &amp; estimasi biaya 30 hari ke depan</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/15_windows_desktop_settings.png" width="430" alt="Pengaturan Bahasa, Tema, & Notifikasi WinRT di Windows" /><br />
+      <strong>Pengaturan Desktop &amp; Notifikasi WinRT</strong><br />
+      <sub>Pilihan tema (Ikuti Sistem/Terang/Gelap), <strong>5 pengingat terjadwal aktif</strong> WinRT, tanpa tip baterai HP &amp; tanpa tombol Share duplikat</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/16_windows_snap_640.png" width="430" alt="Tampilan Snap 50% Windows 640x720" /><br />
+      <strong>Mode Snap 50% (<code>640×720</code>)</strong><br />
+      <sub>Otomatis beralih ke <code>NavigationBar</code> bawah saat lebar <code>&lt; 840px</code> dengan batas minimum window <code>600×560</code></sub>
+    </td>
+  </tr>
+</table>
+
+### B. Bukti Tampilan Android — Phone, Panduan Fitur, & Widget Layar Utama
 
 <table>
   <tr>
     <td align="center" width="25%">
-      <img src="docs/screenshots/01_dashboard_personal.png" width="210" alt="Beranda Mode Pribadi" /><br />
+      <img src="docs/screenshots/01_dashboard_personal.png" width="210" alt="Beranda Android Mode Pribadi" /><br />
       <strong>Beranda (Mode Pribadi)</strong><br />
       <sub>Urut urgensi otomatis, status meter &amp; waktu, chip filter status</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/02_dashboard_household.png" width="210" alt="Beranda Mode Rumah" /><br />
+      <img src="docs/screenshots/02_dashboard_household.png" width="210" alt="Beranda Android Mode Rumah" /><br />
       <strong>Beranda (Mode Rumah)</strong><br />
       <sub>Pemisahan barang keluarga lengkap dengan badge penanggung jawab (PIC)</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/03_dashboard_search.png" width="210" alt="Mode Pencarian dan Filter" /><br />
+      <img src="docs/screenshots/03_dashboard_search.png" width="210" alt="Mode Pencarian dan Filter Android" /><br />
       <strong>Pencarian &amp; Filter Cepat</strong><br />
       <sub>Pencarian nama/sparepart, menu kategori, dan filter status persisten</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/08_dashboard_dark.png" width="210" alt="Beranda Dark Mode" /><br />
+      <img src="docs/screenshots/08_dashboard_dark.png" width="210" alt="Beranda Android Dark Mode" /><br />
       <strong>Mode Gelap (Dark Theme)</strong><br />
-      <sub>Dukungan penuh tema Material 3 Terang &amp; Gelap adaptif</sub>
+      <sub>Palet kontras WCAG 2.1 AA dengan latar struktur gelap <code>#121212</code></sub>
     </td>
   </tr>
-</table>
-
-### Alur Phone — Tambah Barang, Detail & Riwayat, Belanja Otomatis, & Pengaturan
-
-<table>
   <tr>
     <td align="center" width="25%">
-      <img src="docs/screenshots/04_add_item.png" width="210" alt="Tambah Barang dan Template" /><br />
+      <img src="docs/screenshots/04_add_item.png" width="210" alt="Tambah Barang dan Template Android" /><br />
       <strong>Tambah Barang + Template</strong><br />
       <sub>Isi otomatis 1-ketuk dari katalog template populer &amp; dual trigger</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/05_item_detail.png" width="210" alt="Detail Barang dan Riwayat" /><br />
+      <img src="docs/screenshots/05_item_detail.png" width="210" alt="Detail Barang dan Riwayat Android" /><br />
       <strong>Detail, Snooze &amp; Riwayat</strong><br />
       <sub>Tunda 1/3 hari, spesifikasi teknis, &amp; riwayat catatan servis</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/06_shopping_list.png" width="210" alt="Daftar Belanja Sparepart Otomatis" /><br />
+      <img src="docs/screenshots/06_shopping_list.png" width="210" alt="Daftar Belanja Sparepart Otomatis Android" /><br />
       <strong>Belanja Sparepart Otomatis</strong><br />
       <sub>Suku cadang H-7 / &le; 25% terkumpul otomatis lengkap dengan spek</sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/07_settings_backup.png" width="210" alt="Pengaturan Bahasa Notifikasi dan Backup JSON" /><br />
-      <strong>Pengaturan &amp; Backup JSON</strong><br />
-      <sub>Ganti bahasa (ID/EN), uji notifikasi, &amp; ekspor/impor JSON</sub>
+      <img src="docs/screenshots/07_settings_backup.png" width="210" alt="Pengaturan Bahasa Notifikasi dan Backup Android" /><br />
+      <strong>Pengaturan &amp; Backup</strong><br />
+      <sub>Bahasa (ID/EN), uji alarm Android, tip baterai OEM, &amp; ekspor/impor</sub>
     </td>
   </tr>
 </table>
 
-### Tampilan Tablet (Layar Lebar & Landscape — `maxWidth: 760dp`)
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/17_android_showcase_tour.png" width="420" alt="ShowcaseView Panduan Fitur Baru di Tablet Android" /><br />
+      <strong>Panduan Interaktif <code>ShowcaseView</code> (Tablet Android)</strong><br />
+      <sub>Spotlight 4 langkah terlokalisasi untuk fitur Aset, Template, Statistik, &amp; Backup/Widget</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/18_android_home_widget.png" width="240" alt="Home Screen Widget 2x2 dan 4x2 di Android" /><br />
+      <strong>Widget Layar Utama Android (<code>2×2</code> &amp; <code>4×2</code>)</strong><br />
+      <sub>Menampilkan tugas mendesak &amp; antrean check-off langsung dari home screen</sub>
+    </td>
+  </tr>
+</table>
+
+### C. Bukti Tampilan Tablet Android (Layar Lebar & Landscape — `maxWidth: 760dp`)
 
 <table>
   <tr>
@@ -137,20 +179,27 @@ Berbeda dengan aplikasi *to-do list* berjadwal kaku, RawatRutin menggunakan pend
 
 ---
 
-## 2. Alur Penggunaan Pengguna (User Flow)
+## 2. Alur Penggunaan & Perbedaan Flow Platform
 
 ```mermaid
 flowchart LR
-    A["1. Daftarkan Barang<br/>(Pilih Template 1-Ketuk / Manual)"] --> B["2. Pantau Health Bar &amp; Terima Alarm<br/>(H-3 Persiapan &amp; Hari-H 08:30)"]
-    B --> C["3. Siapkan Sparepart<br/>(Otomatis muncul di Tab Belanja)"]
-    C --> D["4. Eksekusi &amp; Reset 1-Ketuk<br/>(Selesai Hari Ini + Catatan / Undo)"]
-    D -->|Siklus baru dimulai 100% dari tanggal aktual| B
+    A["1. Daftarkan Barang &amp; Aset<br/>(Template Paket JSON / Manual / Kartu Aset)"] --> B["2. Pantau Health Bar &amp; Alarm<br/>(Android AlarmManager / Windows WinRT Toast)"]
+    B --> C["3. Siapkan Sparepart &amp; Statistik<br/>(Tab Belanja H-7/&le;25% &amp; Prakiraan Biaya)"]
+    C --> D["4. Eksekusi &amp; Reset 1-Ketuk<br/>(Selesai Hari Ini + Catatan/Biaya + Undo)"]
+    D -->|Siklus baru dihitung 100% dari tanggal aktual| B
 ```
 
-1. **Pendaftaran Cepat:** Pengguna memilih dari katalog template populer (*Cuci AC, Oli Motor, Filter RO, Akuarium, Vitamin, dll.*) atau mengisi form kustom untuk pemicu **Waktu (hari)** maupun **Angka (km/liter)** beserta spesifikasi teknis & nama suku cadang.
-2. **Pemantauan & Pengingat:** Item berbasis waktu mendapat alarm lokal terjadwal pukul **08:30 waktu lokal** pada **H-3 persiapan** dan **Hari-H**. Item berbasis pemakaian diperbarui cepat via tombol odometer instan (`+100`, `+200`, `+500`).
-3. **Persiapan Belanja:** Barang yang memasuki ambang batas jatuh tempo otomatis muncul di tab **Belanja** (ditandai *badge* jumlah aktif pada *Bottom Navigation Bar*) agar suku cadang siap sebelum teknisi/bengkel datang.
-4. **Reset Aktual & Riwayat:** Menekan *Selesai Hari Ini* me-reset *Health Bar* ke `100%`, mengarsipkan riwayat log servis, dan membersihkan centang belanja siklus sebelumnya—dengan opsi *Undo* instan maupun *Snooze* (1–3 hari) jika sedang sibuk.
+### Matriks Perbandingan Flow Windows Desktop vs Android
+
+| Area Flow | Android (Mobile & Tablet) | Windows Desktop (`.exe`) |
+| :--- | :--- | :--- |
+| **Navigasi Utama** | `NavigationBar` bawah pada Phone; `NavigationRail` otomatis pada Tablet lebar `>= 840dp` | `NavigationRail` kiri (`>= 840px` compact, `>= 1120px` extended); otomatis jadi `NavigationBar` saat Snap `< 840px` |
+| **Kontrol Window & Keyboard** | *Back gesture* sistem, tap sentuh `>= 48dp`, keyboard lunak (`viewInsets`) | Batas ukuran minimum **`600×560` DIP** (DPI-aware), pintasan **`Ctrl+F`** (buka cari) & **`Esc`** (tutup cari), serta *tooltip* hover |
+| **Notifikasi & Alarm** | `flutter_local_notifications` + `AlarmManager` + `RECEIVE_BOOT_COMPLETED` (tahan reboot & OEM) + tip baterai Samsung/Xiaomi | [`WindowsToastScheduler`](lib/core/services/windows_toast_scheduler.dart) via WinRT `ToastNotificationManager` & `ScheduledToastNotification` (HKCU AUMID `com.rawat.rawat.desktop`, tanpa ATL); tip baterai HP disembunyikan |
+| **Sinkronisasi Tema** | `ThemeMode` (Sistem / Terang / Gelap) mengikuti tema sistem Android & *Material You* | `ThemeMode` menyinkronkan warna **title bar Win32** secara langsung lewat `DWMWA_USE_IMMERSIVE_DARK_MODE` |
+| **Ekspor / Bagikan File** | *Save As* + *Share Sheet* (`ACTION_SEND` via MethodChannel `MainActivity.kt`) | *File Save / Open Dialog* (`file_selector_windows`); tombol duplikat *Bagikan ZIP/JSON* disembunyikan |
+| **Foto Aset & Scan Struk** | Galeri, Kamera (`ImagePicker`), dan OCR nota on-device (`google_mlkit_text_recognition`) | Pilih gambar via Explorer (`ImageSource.gallery`); tombol kamera disembunyikan & Scan Struk memakai dialog tempel teks [`ReceiptParser`](lib/features/maintenance/domain/services/receipt_parser.dart) |
+| **Home Screen Widget** | Widget native `2×2` (`RawatSmallWidgetProvider`) & `4×2` (`RawatMediumWidgetProvider`) dengan *check-off* ke app | Tidak berlaku di Windows; `WidgetSyncService` berjalan *no-op* aman |
 
 ---
 
@@ -160,67 +209,70 @@ flowchart LR
 | :--- | :--- | :--- |
 | **Framework & Bahasa** | Flutter & Dart (`^3.14.0`) | Strict type-safety (`strict-casts`, `strict-inference`, `strict-raw-types`) |
 | **State Management & DI** | `flutter_riverpod` (`^3.5.0`) | Unidirectional Data Flow (`AsyncNotifier`, `Notifier`, `FutureProvider`) & Override DI |
-| **Navigasi** | `go_router` (`^18.1.4`) | Navigasi deklaratif berbasis `StatefulShellRoute.indexedStack` + *root routes* |
-| **Database Lokal** | `drift` & `drift_flutter` | SQLite lokal (`schemaVersion: 2`), transaksi atomik & `PRAGMA foreign_keys = ON` |
-| **Notifikasi Lokal** | `flutter_local_notifications` & `timezone` | Pengingat lokal H-3 & Hari-H pukul 08:30 dengan ID deterministik 32-bit & *queue lock* |
-| **Immutability** | `equatable` (`^3.0.0`) | Value equality pada Entity, Model, dan State |
-| **Lokalisasi (i18n)** | `flutter_localizations` & `intl` | Dukungan penuh multi-bahasa Indonesia (`id`) & Inggris (`en`) yang persisten |
+| **Navigasi** | `go_router` (`^18.2.1`) | Navigasi deklaratif berbasis `StatefulShellRoute.indexedStack` + *root routes* |
+| **Database Lokal** | `drift` & `drift_flutter` | SQLite lokal (`schemaVersion: 3`), transaksi atomik & `PRAGMA foreign_keys = ON` |
+| **Notifikasi & Alarm** | `flutter_local_notifications` + WinRT Toast Bridge | Alarm H-3 & Hari-H pukul 08:30 + garansi H-30 dengan ID deterministik 32-bit FNV-1a |
+| **Backup, Arsip & Laporan** | `archive`, `pdf`, `file_selector` | Cadangan ZIP+foto terisolasi path-traversal, ekspor buku servis PDF & CSV anti-injeksi |
+| **Panduan Interaktif** | `showcaseview` (`^5.1.0`) | Tur 4 langkah terlokalisasi (`id`/`en`) dengan status persisten & tombol putar ulang |
+| **OCR & Media (Android)** | `google_mlkit_text_recognition`, `image_picker` | Scan struk on-device (offline) dengan fallback parser teks manual di desktop |
 | **CI & Quality Gate** | GitHub Actions & `tool/verify.ps1` | Otomatisasi `gen-l10n`, cek kamus kosong, `flutter analyze`, dan `flutter test` |
 
 ---
 
-## 4. Struktur Kerja & Arsitektur Folder
+## 4. Struktur Project Lengkap (Android, Windows, & Core)
 
-Project menerapkan **Feature-First Clean Architecture**, memisahkan infrastruktur lintas-fitur di `lib/core/` dan modul bisnis mandiri di `lib/features/`:
+Project menerapkan **Feature-First Clean Architecture**, memisahkan runner native **Android** (`android/`), runner native **Windows** (`windows/`), infrastruktur lintas-fitur (`lib/core/`), dan modul bisnis mandiri (`lib/features/`):
 
 ```text
 Rawat/
-├── .agents/skills/                  # SOP & standar kerja tim/AI (Arsitektur, UI, QA, PM, Risiko)
-├── .github/workflows/ci.yml         # Pipeline CI otomatis: gen-l10n, untranslated check, analyze, test
-├── docs/
-│   ├── brand/                       # Aset ikon resmi, brand guidelines, & peta workflow UI
-│   ├── screenshots/                 # Galeri tangkapan layar aplikasi untuk dokumentasi & portofolio
-│   ├── PRIVACY_POLICY.md            # Kebijakan privasi aplikasi 100% offline-first (ID & EN)
-│   ├── RELEASE_CHECKLIST.md         # Panduan Gate 3 rilis Google Play Store (keystore, R8, rollout)
-│   └── ROADMAP.md                   # Backlog terstruktur, jalur eksekusi 3-tier, & Decision Log
-├── integration_test/
-│   └── notification_alarm_e2e_test.dart # Pengujian E2E penjadwalan notifikasi pada perangkat nyata
+├── android/                         # Native Android Runner, Widgets, & Konfigurasi Gradle
+│   └── app/src/main/
+│       ├── AndroidManifest.xml      # Izin alarm eksak, BOOT_COMPLETED, & provider file
+│       ├── kotlin/com/rawat/rawat/
+│       │   ├── MainActivity.kt      # MethodChannel: share/save SAF, buka URL/email, sync widget
+│       │   └── widget/              # Native AppWidget Android (SharedPreferences + RemoteViews)
+│       │       ├── RawatSmallWidgetProvider.kt  # Widget ringkas 2x2
+│       │       ├── RawatMediumWidgetProvider.kt # Widget daftar tugas + check-off 4x2
+│       │       └── RawatWidgetStore.kt          # Penyimpanan snapshot & antrean aksi widget
+│       └── res/                     # Ikon adaptif, layout XML widget 2x2 & 4x2, colors/strings
+├── windows/                         # Native Windows Desktop Runner (Win32 + CMake)
+│   ├── CMakeLists.txt               # Deteksi ATL otomatis (fallback no-ATL memakai WinRT PS)
+│   └── runner/
+│       ├── main.cpp                 # Entrypoint wWinMain dengan ukuran awal 1280x720
+│       ├── win32_window.cpp/.h      # PerMonitorV2 DPI, WM_DPICHANGED, WM_GETMINMAXINFO (600x560), SetDarkMode
+│       ├── flutter_window.cpp/.h    # MethodChannel com.rawat.rawat/window_theme (sync DWM title bar)
+│       ├── runner.exe.manifest      # DPI Awareness PerMonitorV2 untuk Windows 10/11
+│       ├── Runner.rc                # Metadata aplikasi & resource IDI_APP_ICON
+│       └── resources/app_icon.ico   # Ikon multi-resolusi (16..256px) sama dengan Android
+├── assets/
+│   └── templates/
+│       └── maintenance_packs.json   # Katalog preset paket perawatan siap pakai
 ├── lib/
-│   ├── main.dart                    # Entrypoint: inisialisasi DB/Settings/Notifikasi, rekonsiliasi alarm, ProviderScope
+│   ├── main.dart                    # Inisialisasi DB, locale, tema + title bar Windows, rekonsiliasi pengingat
 │   ├── core/                        # Modul inti lintas-fitur
 │   │   ├── constants/               # AppEnv (flavor dev/staging/prod), spacing tokens, RawatFormatters
 │   │   ├── database/
-│   │   │   ├── app_database.dart    # Skema SQLite v2, migrasi, foreign keys, & seed data per flavor
-│   │   │   └── models/              # Shared SQLite DTOs (MaintenanceItemModel, MaintenanceLogModel)
-│   │   ├── error/                   # Sealed Result<T> (Success/Error) & Failure/FailureCode terlokalisasi
+│   │   │   ├── app_database.dart    # Skema SQLite v3, migrasi v1->v2->v3, foreign keys, & seed per flavor
+│   │   │   └── models/              # DTO SQLite bersama (Item, Log, Asset)
+│   │   ├── error/                   # Sealed Result<T> (Success/Error) & FailureCode terlokalisasi
 │   │   ├── l10n/                    # Ekstensi BuildContext (context.l10n) & helper terjemahan
-│   │   ├── providers/               # Kontrak DI, clockProvider, sinyal revisi data, & preview_fakes
-│   │   ├── router/                  # GoRouter & Bottom Navigation Shell 3 tab
-│   │   ├── services/                # LocalNotificationServiceImpl & NoopReminderScheduler
-│   │   ├── theme/                   # Palet warna (app_colors.dart) & tema Light/Dark (app_theme.dart)
-│   │   └── widgets/                 # Komponen bersama (RawatLogoMark, HealthProgressBar, StatusBadge, EmptyStateView)
+│   │   ├── providers/               # DI providers, AppLocaleNotifier, AppThemeModeNotifier, FeatureTourNotifier
+│   │   ├── router/                  # GoRouter & _MainNavigationShell adaptif (NavigationBar <-> NavigationRail)
+│   │   ├── services/                # NotificationService, WindowsToastScheduler (WinRT), FileTransfer, Media, OCR, WidgetSync, Support
+│   │   ├── theme/                   # AppColors (60-30-10 WCAG 2.1 AA) & AppTheme (Light/Dark)
+│   │   └── widgets/                 # RawatLogoMark, HealthProgressBar, StatusBadge, FeatureShowcaseTarget, EmptyStateView
 │   ├── features/                    # Modul fitur bisnis terisolasi
-│   │   ├── maintenance/             # Fitur perawatan: dashboard, filter/search, reset, meter, snooze, riwayat
-│   │   │   ├── data/                # MaintenanceLocalDataSource & MaintenanceRepositoryImpl
-│   │   │   ├── domain/              # Entities, ItemTemplateCatalog, MaintenanceRepository, UseCases
-│   │   │   └── presentation/        # DashboardNotifier, itemDetailProvider, Screens & Widgets
-│   │   ├── shopping/                # Fitur daftar belanja otomatis suku cadang / bahan habis pakai
-│   │   │   ├── data/                # ShoppingRepositoryImpl (tabel shopping_checks)
-│   │   │   ├── domain/              # ShoppingEntry & kontrak ShoppingRepository
-│   │   │   └── presentation/        # ShoppingNotifier & ShoppingScreen
-│   │   └── settings/                # Fitur preferensi bahasa, uji alarm, & backup/restore JSON
-│   │       ├── data/                # BackupRepositoryImpl (Isolate & upgrader v1->v2) & SettingsRepositoryImpl
-│   │       ├── domain/              # BackupSummary & kontrak SettingsRepository
-│   │       └── presentation/        # BackupScreen & modal restore JSON
-│   └── l10n/                        # Kamus ARB (app_id.arb, app_en.arb) & hasil generate AppLocalizations
-├── test/
-│   ├── core/                        # Pengujian formatter & utilitas inti
-│   ├── data/                        # Pengujian SQLite in-memory (Backup/Restore JSON, Undo, Settings)
-│   ├── domain/                      # Pengujian aturan bisnis, dual-trigger, & lokalisasi notifikasi/error
-│   └── widget_test.dart             # Pengujian integrasi UI & audit responsif (320dp + 1.5x font, landscape, tablet)
-├── tool/verify.ps1                  # Skrip verifikasi 1 perintah (gen-l10n -> l10n check -> analyze -> test)
-├── analysis_options.yaml            # Konfigurasi strict analyzer & aturan linter
-└── l10n.yaml                        # Konfigurasi generator lokalisasi Flutter
+│   │   ├── maintenance/             # Perawatan, Kartu Identitas Aset, Template Paket, & Scan Struk
+│   │   ├── shopping/                # Daftar belanja otomatis suku cadang (tabel shopping_checks)
+│   │   ├── statistics/              # Dashboard statistik biaya, kepatuhan, ranking aset, & forecast 30 hari
+│   │   └── settings/                # Pengaturan bahasa, tema, uji pengingat, backup/restore ZIP/JSON, laporan PDF/CSV
+│   └── l10n/                        # Kamus app_id.arb, app_en.arb, & hasil AppLocalizations
+├── test/                            # Unit, SQLite in-memory, WindowsToastScheduler, & Widget Audit tests
+├── integration_test/                # Pengujian E2E notifikasi pada perangkat Android nyata
+├── docs/                            # Dokumentasi, aset brand, kebijakan privasi, checklist rilis, & screenshots
+├── tool/verify.ps1                  # Quality Gate 1 perintah (gen-l10n -> l10n check -> analyze -> test)
+├── .gitattributes                   # Konsistensi line-ending (LF default, CRLF untuk .ps1/.bat/.rc)
+└── analysis_options.yaml            # Aturan strict analyzer & lint
 ```
 
 ---
@@ -230,9 +282,9 @@ Rawat/
 ```mermaid
 flowchart TD
     UI["Presentation Layer<br/>(Screens, Widgets, Riverpod Notifiers)"]
-    CORE_PROV["Core Providers<br/>(domain_providers.dart)"]
-    DOMAIN["Domain Layer (Pure Dart)<br/>(Entities, UseCases, Repository & Scheduler Interfaces)"]
-    DATA["Data & Infrastructure Layer<br/>(Repositories Impl, Drift SQLite, Local Notifications)"]
+    CORE_PROV["Core Providers<br/>(domain_providers.dart & feature_tour_provider.dart)"]
+    DOMAIN["Domain Layer (Pure Dart)<br/>(Entities, UseCases, Repository & Service Interfaces)"]
+    DATA["Data & Platform Layer<br/>(Drift SQLite, Android MethodChannel, WinRT Toast, File/Media)"]
 
     UI --> CORE_PROV
     UI --> DOMAIN
@@ -240,139 +292,110 @@ flowchart TD
     DATA -. "Implements Interfaces &<br/>Injected in main.dart" .-> DOMAIN
 ```
 
-1. **Domain Layer Murni (*Pure Dart*):**
-   - Bebas dari ketergantungan Flutter UI, plugin OS, maupun SQLite.
-   - Seluruh operasi mengembalikan `Result<T>` (`Success<T>` / `Error<T>`) dengan `FailureCode` yang dipetakan secara konsisten ke pesan terlokalisasi (`id`/`en`) tanpa *silent catch*.
-2. **Presentation Terisolasi dari Data/`dart:io`:**
-   - Kontrak `maintenanceRepositoryProvider`, `shoppingRepositoryProvider`, `backupRepositoryProvider`, `settingsRepositoryProvider`, dan `reminderSchedulerProvider` didefinisikan di [domain_providers.dart](lib/core/providers/domain_providers.dart) lalu di-*override* pada `ProviderScope` di [main.dart](lib/main.dart).
-   - Model DTO SQLite bersama ditempatkan di `lib/core/database/models/` agar `BackupRepositoryImpl` di fitur `settings` tidak melanggar isolasi dengan mengimpor folder internal fitur `maintenance`.
-   - Seluruh layar dapat dirender langsung pada *Widget Test* maupun *Flutter Widget Preview* memakai [preview_fakes.dart](lib/core/providers/preview_fakes.dart) dan `clockProvider`.
-3. **Sinkronisasi Reaktif Lintas Fitur:**
-   - Fitur `shopping` dan `settings` tidak saling mengimpor internal `presentation` milik `maintenance`.
-   - Perubahan data disinkronkan melalui sinyal integer ringan di `core`: `dataRevisionProvider` (memicu pembaruan tab Belanja & jumlah pengingat aktif) dan `backupRestoreRevisionProvider` (memuat ulang Dashboard setelah *restore* JSON).
+1. **Domain Layer Murni (*Pure Dart*):** Bebas dari ketergantungan Flutter UI, plugin OS, maupun SQLite. Semua operasi mengembalikan `Result<T>` (`Success<T>` / `Error<T>`) dengan `FailureCode` yang dipetakan ke pesan terlokalisasi tanpa *silent catch*.
+2. **Presentation Terisolasi dari `dart:io` & Implementasi Platform:** Penyesuaian UI Windows vs Android di Presentation hanya memakai `kIsWeb` dan `defaultTargetPlatform` (`package:flutter/foundation.dart`), sedangkan seluruh interaksi OS didelegasikan lewat kontrak service di `lib/core/services/`.
+3. **Sinkronisasi Reaktif Lintas Fitur:** Fitur `shopping`, `statistics`, dan `settings` berkomunikasi melalui sinyal `dataRevisionProvider` dan `backupRestoreRevisionProvider` di `core` tanpa saling mengimpor folder internal fitur lain.
 
 ---
 
-## 6. Flow Aplikasi & Alur Data Teknis
+## 6. Flow Aplikasi & Alur Data Teknis (Windows vs Android)
 
-### A. Alur Navigasi Aplikasi (`GoRouter`)
+### A. Alur Navigasi Adaptif & Ergonomi Desktop (`GoRouter`)
 
-Menggunakan `StatefulShellRoute.indexedStack` di [app_router.dart](lib/core/router/app_router.dart) agar state guliran dan input tiap tab tetap terjaga:
+Menggunakan `StatefulShellRoute.indexedStack` di [app_router.dart](lib/core/router/app_router.dart) dengan 4 tab utama (`/beranda`, `/belanja`, `/statistik`, `/backup`) serta root routes (`/barang/baru`, `/barang/template`, `/barang/:id`, `/aset`, `/aset/baru`, `/aset/:id`):
 
-- **Main Navigation Shell (Bottom Navigation Bar):**
-  1. `/beranda` (`DashboardScreen`) — Header *scrollable*, toggle cakupan *Pribadi | Rumah*, pencarian *live* (menyembunyikan baris brand & FAB saat aktif agar ruang hasil tetap lega di atas keyboard), menu kategori, filter status (*Mendesak / Segera / Aman*), serta daftar kartu perawatan.
-  2. `/belanja` (`ShoppingScreen`) — Daftar belanja suku cadang otomatis dilengkapi *badge* angka merah pada ikon keranjang tab bar.
-  3. `/backup` (`BackupScreen` / Tab Pengaturan) — Pengaturan bahasa (*Sistem / ID / EN*), jumlah pengingat terjadwal & tes notifikasi (simulasi alarm 5 detik otomatis disembunyikan pada build `prod`), tips pengecualian baterai OEM, serta Ekspor/Impor JSON.
-- **Root Routes (di atas Navigation Shell):**
-  - `/barang/baru` (`AddItemScreen`) — Tambah barang baru lewat katalog template atau input manual.
-  - `/barang/:id` (`ItemDetailScreen`) — Metrik kondisi detail, tombol *Snooze* (1 atau 3 hari), spesifikasi teknis, serta riwayat pengerjaan (*maintenance logs*) yang dapat disunting catatannya.
-  - `/barang/:id/edit` (`AddItemScreen`) — Sunting konfigurasi barang yang sudah ada.
+```mermaid
+flowchart TD
+    START["_MainNavigationShell (LayoutBuilder)"] --> CHECK{"Lebar Jendela >= 840px?"}
+    CHECK -- "Tidak (Phone & Windows Snap 50%)" --> NAV_BAR["Bottom NavigationBar"]
+    CHECK -- "Ya" --> EXT{"Lebar >= 1120px?"}
+    EXT -- "Tidak (Tablet / Desktop Sempit)" --> RAIL_COMPACT["NavigationRail Kiri (Compact + Label)"]
+    EXT -- "Ya (Laptop / Desktop FHD+)" --> RAIL_EXT["NavigationRail Kiri (Extended 184px)"]
+```
 
-### B. Alur Inisialisasi & Rekonsiliasi Pengingat (`Startup & Alarm Flow`)
+- Pada Windows Desktop, [`Win32Window`](windows/runner/win32_window.cpp) membatasi ukuran minimum jendela **`600×560` DIP** melalui `WM_GETMINMAXINFO` (mengikuti DPI monitor) agar elemen Beranda dan tombol CTA tidak terpotong saat di-resize ekstrem.
+- Di layar Beranda, `Ctrl+F` membuka kotak pencarian dan `Esc` menutupnya via [`_DashboardKeyScope`](lib/features/maintenance/presentation/screens/dashboard_screen.dart).
 
-1. Saat `main()` berjalan, `AppDatabase` dan `SettingsRepositoryImpl` membaca preferensi bahasa tersimpan sebelum `runApp()` agar UI serta notifikasi langsung tampil dalam bahasa pilihan pengguna.
-2. Secara *non-blocking* (`unawaited`), `reconcileAll()` pada [notification_service.dart](lib/core/services/notification_service.dart) mencocokkan seluruh item aktif dengan jadwal sistem Android/iOS (aman terhadap *reboot* via `RECEIVE_BOOT_COMPLETED` maupun *OEM task killer*).
-3. Eksekusi `reconcileAll()` dilindungi *serial queue lock* (`_reconcileQueue`) agar tidak terjadi *race condition* ketika pengguna mengganti bahasa atau memulihkan backup berdekatan.
-4. Setiap item memiliki ID notifikasi 32-bit deterministik berbasis hash **FNV-1a** (`deterministicBaseId`). Untuk item `TriggerType.time`, sistem menjadwalkan dua notifikasi terlokalisasi pada pukul **08:30 waktu lokal**:
-   - **H-3 Persiapan** (khusus siklus `>= 5` hari): Pengingat menyiapkan suku cadang atau menghubungi teknisi.
-   - **Hari-H Eksekusi:** Pengingat pengerjaan perawatan pada `effectiveDueDate`.
+### B. Alur Inisialisasi Tema, Bahasa, & Rekonsiliasi Pengingat
 
-### C. Alur *Health Bar*, Filter Persisten & Pencarian In-Memory
+```mermaid
+flowchart LR
+    BOOT["main() Startup"] --> READ_PREF["Baca app_locale & app_theme_mode<br/>dari SettingsRepositoryImpl (SQLite)"]
+    READ_PREF --> SYNC_WIN{"Platform Windows?"}
+    SYNC_WIN -- Ya --> DWM["Sinkron DWM Title Bar<br/>(setDarkTitleBar via MethodChannel)"]
+    SYNC_WIN -- Tidak --> RUNAPP["runApp(ProviderScope)"]
+    DWM --> RUNAPP
+    RUNAPP --> RECONCILE["reconcileAll() Non-Blocking<br/>(Queue Lock + Hash ID FNV-1a)"]
+    RECONCILE --> ANDROID_ALM["Android: AlarmManager<br/>(H-3, Hari-H 08:30, Garansi H-30)"]
+    RECONCILE --> WIN_TOAST["Windows: WindowsToastScheduler<br/>(WinRT ScheduledToastNotification + AUMID)"]
+```
 
-- **Perhitungan Kondisi (`MaintenanceItem`):**
-  - `TriggerType.time`: Rasio sisa hari dari `lastCompletedAt` menuju `effectiveDueDate` (`rawNextDueDate` atau `snoozedUntil` jika ditunda).
-  - `TriggerType.usage`: Rasio sisa pemakaian `(currentMeter - lastCompletedMeter)` terhadap `intervalValue` menuju `targetMeter`.
-- **Level Kondisi (`HealthLevel`):**
-  - `critical`: Sudah lewat jadwal (*overdue*) atau rasio `<= 20%`.
-  - `soon`: Rasio `<= 45%`.
-  - `safe`: Rasio `> 45%`.
-- **Efisiensi Query & Persistensi Filter:**
-  - `DashboardNotifier` memuat seluruh item dari SQLite dalam satu query, menghitung jumlah per status (`statusCounts`), lalu menyaring berdasarkan cakupan, kategori, status, serta kata kunci pencarian (*nama barang* / *nama sparepart*) secara *in-memory* tanpa query ulang per ketikan.
-  - Pilihan filter terakhir (`dashboard_scope`, `dashboard_category`, `dashboard_status`) disimpan otomatis ke tabel `app_settings`.
+1. **Android:** Menjadwalkan notifikasi melalui `flutter_local_notifications` + `AlarmManager` (`exactAllowWhileIdle`) agar tahan terhadap restart perangkat (`RECEIVE_BOOT_COMPLETED`).
+2. **Windows Desktop:** Jika library `atlbase.h` tidak terpasang saat build CMake, [CMakeLists.txt](windows/CMakeLists.txt) otomatis melewati plugin native `flutter_local_notifications_windows` dan [NotificationService](lib/core/services/notification_service.dart) mendelegasikan seluruh jadwal H-3, Hari-H `08:30`, garansi H-30, notifikasi uji, dan simulasi alarm 5 detik ke [`WindowsToastScheduler`](lib/core/services/windows_toast_scheduler.dart) menggunakan WinRT `ToastNotificationManager` (`ScheduledToastNotification`, termasuk `scenario='alarm'`) dengan AUMID `com.rawat.rawat.desktop` di Registry `HKCU`.
 
-### D. Alur Penyelesaian Perawatan, Undo, Snooze & Update Meter
+### C. Alur Penyelesaian Perawatan, Undo, Widget Android, & Backup
 
 ```mermaid
 sequenceDiagram
     actor User as Pengguna
-    participant UI as Dashboard / Detail Screen
+    participant UI as Dashboard / Android Widget
     participant Notifier as DashboardNotifier
-    participant UC as UseCase (Domain)
     participant Repo as MaintenanceRepositoryImpl
-    participant DB as AppDatabase (SQLite)
-    participant Notif as NotificationService
+    participant DB as AppDatabase (SQLite v3)
+    participant Notif as ReminderScheduler
 
-    User->>UI: Ketuk "Selesai Hari Ini"
-    UI->>Notifier: completeItemToday(item, meter, note)
-    Note over Notifier: Guard multi-tap via _inFlightItemIds
-    Notifier->>UC: CompleteMaintenanceToday(...)
-    UC->>Repo: completeToday(...)
-    Repo->>DB: Transaksi: Simpan MaintenanceLog (snapshot lama) + Reset jadwal/meter & hapus snooze/shopping_checks
+    User->>UI: Ketuk "Selesai Hari Ini" (atau centang di Widget 4x2 Android)
+    UI->>Notifier: completeItemToday(item, meter, note, costAmount)
+    Notifier->>Repo: completeToday(...)
+    Repo->>DB: Transaksi: Simpan MaintenanceLog (snapshot + biaya) + Reset jadwal/meter & hapus snooze/shopping_checks
     DB-->>Repo: Sukses
-    UC->>Notif: scheduleForItem(updatedItem)
-    UC-->>Notifier: Success((updatedItem, newLog))
-    Notifier->>Notifier: bump dataRevisionProvider & muat ulang state + Toast Undo (6 detik)
-    UI-->>User: Tampilkan konfirmasi "+ Catatan" & "Urungkan (Undo)"
+    Notifier->>Notif: scheduleForItem(updatedItem)
+    Notifier->>Notifier: bump dataRevisionProvider & sinkron HomeWidgetSnapshot (Android)
+    UI-->>User: Tampilkan konfirmasi "+ Catatan" & "Urungkan (Undo)" 6 detik
 ```
 
-- **Undo Instan:** Setiap baris `maintenance_logs` menyimpan `previous_last_completed_at_ms` dan `previous_last_completed_meter`. Jika pengguna menekan *Urungkan*, `UndoMaintenanceCompletion` memulihkan kondisi sebelumnya, menghapus log terkait, dan menjadwalkan ulang notifikasi.
-- **Tunda (*Snooze*):** `SnoozeMaintenanceReminder` menunda jatuh tempo antara **1 s.d. 7 hari** ke depan dan memperbarui alarm lokal.
-
-### E. Alur Otomatisasi Daftar Belanja (`Shopping Flow`)
-
-Sebuah barang otomatis masuk ke Daftar Belanja (`needsSparePartPurchase`) jika `sparePartName` terisi **dan** memenuhi:
-- **Time-Based:** Sudah *overdue* **atau** sisa waktu `<= 7 hari` **dan** rasio kondisi `<= 45%` (mencegah barang bersiklus pendek `<= 7 hari` terus muncul di daftar belanja ketika baru saja dirawat).
-- **Usage-Based:** Rasio kondisi `<= 25%` atau sudah *overdue*.
-
-Status centang pembelian dikelola di tabel `shopping_checks` melalui `ShoppingRepositoryImpl` (dan direset otomatis ketika barang ditandai selesai dirawat).
-
-### F. Alur Cadangan & Pemulihan Data (`Backup & Restore JSON Flow`)
-
-1. **Ekspor JSON:** Mengambil isi `maintenance_items`, `maintenance_logs`, dan `shopping_checks`, lalu mengenkode JSON berindentasi (`schema_version: 2`) melalui `Isolate.run` di helper statis (bebas tangkapan pointer `FfiDatabase`).
-2. **Impor / Restore JSON:**
-   - Memvalidasi ukuran payload (maksimal **5 MB**), tag aplikasi (`RawatRutin`), dan rentang versi skema (`1..2`).
-   - Jika payload berasal dari `schema_version: 1`, `BackupRepositoryImpl` menjalankan *schema upgrader* (`v1 -> v2`) secara otomatis sebelum pemrosesan.
-   - Seluruh item dan log divalidasi penuh di memori terlebih dahulu sebelum membuka transaksi.
-   - Penghapusan dan penyisipan ulang data dijalankan secara atomik dalam satu blok `_db.transaction(...)` tanpa menghapus preferensi di `app_settings`.
-   - Rekonsiliasi notifikasi (`reconcileAll`) dijalankan **hanya setelah** transaksi berhasil *commit*, diikuti pemanggilan `backupRestoreRevisionProvider.notifier.bump()`.
+- **Backup & Laporan:** Ekspor/Impor ZIP (`BackupZipCodec`), JSON (`schema_version` v1–v3, mode *Overwrite* atau *Merge* dijalankan di *Isolate*), PDF, dan CSV memakai [`PlatformFileTransferService`](lib/core/services/file_transfer_service.dart) — lewat SAF/`ACTION_SEND` di Android dan pemilih file native (`file_selector_windows`) di Windows.
 
 ---
 
-## 7. Skema Database Lokal (SQLite / Drift)
+## 7. Skema Database Lokal (SQLite / Drift v3)
 
-Database berada pada **`schemaVersion: 2`**, mengaktifkan `PRAGMA foreign_keys = ON` di setiap pembukaan koneksi, dan memiliki 4 tabel utama:
+Database berada pada **`schemaVersion: 3`**, mengaktifkan `PRAGMA foreign_keys = ON` di setiap pembukaan koneksi, dan memiliki 5 tabel utama:
 
-1. **`maintenance_items`**: Definisi barang, kategori (`vehicle`, `homeElectronics`, `hobby`, `personalHealth`), cakupan (`personal`, `household`), penanggung jawab (`assignee_name`), jenis pemicu (`time`, `usage`), interval siklus, catatan spesifikasi teknis (`tech_spec_note`), nama suku cadang (`spare_part_name`), serta cap waktu perawatan/snooze.
-2. **`maintenance_logs`**: Riwayat servis (`FOREIGN KEY (item_id) REFERENCES maintenance_items(id) ON DELETE CASCADE`), pembacaan meter, catatan pengerjaan, serta snapshot nilai sebelumnya untuk *Undo*.
-3. **`shopping_checks`**: Status centang pembelian suku cadang (`item_id` & `is_purchased`).
-4. **`app_settings`**: Penyimpanan preferensi lokal berbasis `key`-`value` (kode bahasa `app_locale` serta filter dashboard terakhir `dashboard_scope`, `dashboard_category`, `dashboard_status`).
+1. **`maintenance_items`**: Definisi barang, kategori, cakupan (`personal` / `household`), PIC (`assignee_name`), pemicu (`time` / `usage`), interval siklus, catatan spesifikasi, suku cadang, status snooze, dan relasi opsional `asset_id`.
+2. **`maintenance_logs`**: Riwayat servis (`FOREIGN KEY (item_id) ... ON DELETE CASCADE`), pembacaan meter, catatan, nominal biaya (`cost_amount`), jatuh tempo saat selesai (`due_at_completion_ms`), status tunda (`was_snoozed`), serta snapshot nilai sebelumnya untuk *Undo*.
+3. **`assets`**: Kartu identitas aset (nama, kategori, merek/model, lokasi penyimpanan, path foto aset, spesifikasi kustom JSON, tanggal & harga beli, penjual, nomor seri, tanggal habis garansi, dan foto struk).
+4. **`shopping_checks`**: Status centang pembelian suku cadang (`item_id` & `is_purchased`).
+5. **`app_settings`**: Preferensi lokal `key`-`value` (`app_locale`, `app_theme_mode`, filter dashboard terakhir, serta status selesainya `ShowcaseView` tur fitur).
 
-> **Seed Data Berbasis Flavor:** Mode `dev` dan `staging` otomatis mengisi 5 barang contoh dan 1 riwayat awal saat instalasi baru untuk memudahkan pengujian visual; mode `prod` dimulai dengan database bersih.
+> **Seed Data Berbasis Flavor:** Mode `dev` dan `staging` otomatis mengisi data contoh awal (`5` item & log contoh); mode `prod` dimulai dengan database bersih.
 
 ---
 
-## 8. Alur Kerja Pengembangan, Pengujian & Rilis
+## 8. Build, Verifikasi, & Rilis (Windows & Android)
 
-### A. Menjalankan Aplikasi & Build Flavors
+### A. Menjalankan & Build Aplikasi (Windows & Android)
 
-Konfigurasi `AppEnv` dan Android Gradle Flavors memisahkan package ID, nama aplikasi, ikon, dan nama database SQLite (`rawat_rutin_dev`, `rawat_rutin_staging`, `rawat_rutin`):
-
-```bash
+```powershell
 # 1. Unduh dependensi & generate lokalisasi
 flutter pub get
 flutter gen-l10n
 
-# 2. Jalankan mode Development (default, terpisah dengan seed 5 contoh)
-flutter run --flavor dev --dart-define=FLAVOR=dev
+# 2. Jalankan langsung di Windows Desktop (mode dev)
+flutter run -d windows --dart-define=FLAVOR=dev
 
-# 3. Jalankan mode Staging / Production (database bersih)
-flutter run --flavor staging --dart-define=FLAVOR=staging
-flutter run --flavor prod --dart-define=FLAVOR=prod --dart-define=APP_TITLE="RawatRutin"
+# 3. Build .exe Release Windows Desktop (dev atau prod)
+flutter build windows --release --dart-define=FLAVOR=dev
+flutter build windows --release --dart-define=FLAVOR=prod --dart-define=APP_TITLE="RawatRutin"
+
+# 4. Jalankan & Build Android (APK / Play Store .aab)
+flutter run --flavor dev --dart-define=FLAVOR=dev
+flutter build appbundle --flavor prod --release --dart-define=FLAVOR=prod --dart-define=APP_TITLE="RawatRutin"
 ```
 
 ### B. Verifikasi Kualitas Satu Perintah (*Quality Gate*)
 
-Sebelum melakukan *commit*, jalankan skrip [verify.ps1](tool/verify.ps1) yang menjalankan 4 pengecekan secara berurutan (juga dijalankan otomatis di [GitHub Actions CI](.github/workflows/ci.yml)):
+Sebelum melakukan *commit*, jalankan skrip [verify.ps1](tool/verify.ps1) yang menjalankan 4 pengecekan secara berurutan (juga berjalan otomatis di [GitHub Actions CI](.github/workflows/ci.yml)):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\tool\verify.ps1
@@ -382,10 +405,10 @@ Cakupan pemeriksaan:
 1. `flutter gen-l10n` (regenerasi kode lokalisasi `id` & `en`).
 2. Validasi `lib/l10n/untranslated.json` wajib kosong (`0 untranslated keys`).
 3. `flutter analyze` dengan aturan ketat (`strict-casts`, `strict-inference`, `strict-raw-types`).
-4. `flutter test` mencakup unit test domain/usecase/formatter, test SQLite *in-memory* (Backup/Restore, Undo, Settings), serta widget test audit responsivitas (`320x568` + font `1.5x`, landscape `640x320`, tablet `1024x768`, dan pergantian bahasa langsung).
+4. `flutter test` mencakup unit test domain/formatter/WinRT scheduler, test SQLite *in-memory* (Backup/Restore ZIP/JSON, Undo, Settings), serta widget test audit responsivitas (`320×568` + font `1.5x`, landscape `640×320`, tablet `1024×768`, navigasi desktop `NavigationRail`, tema & pintasan keyboard).
 
 ### C. Dokumen Pendukung Proyek
 
-- **[docs/ROADMAP.md](docs/ROADMAP.md)** — Backlog prioritas menuju rilis, *Tiered Workflow* (*Fast / Standard / Critical Track*), parkir ide *Out-of-Scope*, dan *Decision Log*.
-- **[docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md)** — Panduan eksekusi Gate 3 rilis Google Play Store (*Upload Keystore*, AAB `--flavor prod`, R8/ProGuard, *Data Safety*, dan *Staged Rollout*).
+- **[docs/ROADMAP.md](docs/ROADMAP.md)** — Backlog prioritas menuju rilis, *Tiered Workflow*, & *Decision Log*.
+- **[docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md)** — Panduan eksekusi Gate 3 rilis Google Play Store (*Upload Keystore*, AAB `--flavor prod`, R8/ProGuard, *Data Safety*, & *Staged Rollout*).
 - **[docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md)** — Kebijakan privasi bilingual untuk publikasi toko aplikasi.
