@@ -330,75 +330,140 @@ class _MainNavigationShellState extends ConsumerState<_MainNavigationShell> {
       isDashboardReady: isDashboardReady,
     );
 
+    void selectBranch(int index) {
+      widget.navigationShell.goBranch(
+        index,
+        initialLocation: index == widget.navigationShell.currentIndex,
+      );
+    }
+
     return FeatureTourScope(
       scope: _tourKeys.scope,
-      child: Scaffold(
-        body: widget.navigationShell,
-        bottomNavigationBar: MediaQuery(
-          data: MediaQuery.of(context).copyWith(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final useRail = constraints.maxWidth >= 840;
+          final extendRail = constraints.maxWidth >= 1120;
+          final theme = Theme.of(context);
+          final clampedMedia = MediaQuery.of(context).copyWith(
             textScaler: MediaQuery.textScalerOf(context).clamp(
               maxScaleFactor: 1.15,
             ),
-          ),
-          child: NavigationBar(
-            selectedIndex: widget.navigationShell.currentIndex,
-            onDestinationSelected: (index) {
-              widget.navigationShell.goBranch(
-                index,
-                initialLocation: index == widget.navigationShell.currentIndex,
-              );
-            },
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Icons.grid_view_outlined),
-                selectedIcon: const Icon(Icons.grid_view_rounded),
-                label: l10n.navHome,
-              ),
-              NavigationDestination(
-                icon: Badge(
-                  isLabelVisible: shoppingBadgeCount > 0,
-                  label: Text('$shoppingBadgeCount'),
-                  child: const Icon(Icons.shopping_cart_outlined),
-                ),
-                selectedIcon: Badge(
-                  isLabelVisible: shoppingBadgeCount > 0,
-                  label: Text('$shoppingBadgeCount'),
-                  child: const Icon(Icons.shopping_cart_rounded),
-                ),
-                label: l10n.navShopping,
-              ),
-              NavigationDestination(
-                icon: FeatureShowcaseTarget(
-                  showcaseKey: _tourKeys.statsTabKey,
-                  title: l10n.tourStatsTitle,
-                  description: l10n.tourStatsDesc,
-                  targetPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 6,
+          );
+
+          final shoppingIcon = Badge(
+            isLabelVisible: shoppingBadgeCount > 0,
+            label: Text('$shoppingBadgeCount'),
+            child: const Icon(Icons.shopping_cart_outlined),
+          );
+          final shoppingSelectedIcon = Badge(
+            isLabelVisible: shoppingBadgeCount > 0,
+            label: Text('$shoppingBadgeCount'),
+            child: const Icon(Icons.shopping_cart_rounded),
+          );
+          final statsIcon = FeatureShowcaseTarget(
+            showcaseKey: _tourKeys.statsTabKey,
+            title: l10n.tourStatsTitle,
+            description: l10n.tourStatsDesc,
+            targetPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 6,
+            ),
+            child: const Icon(Icons.bar_chart_outlined),
+          );
+          final backupIcon = FeatureShowcaseTarget(
+            showcaseKey: _tourKeys.backupTabKey,
+            title: l10n.tourBackupTitle,
+            description: l10n.tourBackupDesc,
+            isLastStep: true,
+            targetPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 6,
+            ),
+            child: const Icon(Icons.settings_outlined),
+          );
+
+          if (useRail) {
+            return Scaffold(
+              body: Row(
+                children: [
+                  MediaQuery(
+                    data: clampedMedia,
+                    child: SafeArea(
+                      right: false,
+                      child: NavigationRail(
+                        extended: extendRail,
+                        minExtendedWidth: 184,
+                        labelType: extendRail
+                            ? NavigationRailLabelType.none
+                            : NavigationRailLabelType.all,
+                        backgroundColor: theme.colorScheme.surface,
+                        selectedIndex: widget.navigationShell.currentIndex,
+                        onDestinationSelected: selectBranch,
+                        destinations: [
+                          NavigationRailDestination(
+                            icon: const Icon(Icons.grid_view_outlined),
+                            selectedIcon: const Icon(Icons.grid_view_rounded),
+                            label: Text(l10n.navHome),
+                          ),
+                          NavigationRailDestination(
+                            icon: shoppingIcon,
+                            selectedIcon: shoppingSelectedIcon,
+                            label: Text(l10n.navShopping),
+                          ),
+                          NavigationRailDestination(
+                            icon: statsIcon,
+                            selectedIcon: const Icon(Icons.bar_chart_rounded),
+                            label: Text(l10n.navStats),
+                          ),
+                          NavigationRailDestination(
+                            icon: backupIcon,
+                            selectedIcon: const Icon(Icons.settings_rounded),
+                            label: Text(l10n.navBackup),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  child: const Icon(Icons.bar_chart_outlined),
-                ),
-                selectedIcon: const Icon(Icons.bar_chart_rounded),
-                label: l10n.navStats,
+                  const VerticalDivider(width: 1),
+                  Expanded(child: widget.navigationShell),
+                ],
               ),
-              NavigationDestination(
-                icon: FeatureShowcaseTarget(
-                  showcaseKey: _tourKeys.backupTabKey,
-                  title: l10n.tourBackupTitle,
-                  description: l10n.tourBackupDesc,
-                  isLastStep: true,
-                  targetPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 6,
+            );
+          }
+
+          return Scaffold(
+            body: widget.navigationShell,
+            bottomNavigationBar: MediaQuery(
+              data: clampedMedia,
+              child: NavigationBar(
+                selectedIndex: widget.navigationShell.currentIndex,
+                onDestinationSelected: selectBranch,
+                destinations: [
+                  NavigationDestination(
+                    icon: const Icon(Icons.grid_view_outlined),
+                    selectedIcon: const Icon(Icons.grid_view_rounded),
+                    label: l10n.navHome,
                   ),
-                  child: const Icon(Icons.settings_outlined),
-                ),
-                selectedIcon: const Icon(Icons.settings_rounded),
-                label: l10n.navBackup,
+                  NavigationDestination(
+                    icon: shoppingIcon,
+                    selectedIcon: shoppingSelectedIcon,
+                    label: l10n.navShopping,
+                  ),
+                  NavigationDestination(
+                    icon: statsIcon,
+                    selectedIcon: const Icon(Icons.bar_chart_rounded),
+                    label: l10n.navStats,
+                  ),
+                  NavigationDestination(
+                    icon: backupIcon,
+                    selectedIcon: const Icon(Icons.settings_rounded),
+                    label: l10n.navBackup,
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }
