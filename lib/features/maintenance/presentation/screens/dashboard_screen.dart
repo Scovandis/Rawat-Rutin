@@ -221,8 +221,32 @@ class DashboardScreen extends ConsumerWidget {
                 // font besar, dan keyboard tetap menyisakan ruang untuk kartu.
                 CustomScrollView(
                   slivers: [
-                    SliverToBoxAdapter(child: header),
-                    SliverToBoxAdapter(child: filterSection),
+                    SliverToBoxAdapter(
+                      child: ColoredBox(
+                        color: theme.colorScheme.surface,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 760,
+                                ),
+                                child: header,
+                              ),
+                            ),
+                            Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 760,
+                                ),
+                                child: filterSection,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                     const SliverToBoxAdapter(child: Divider()),
                     if (emptyState != null)
                       SliverFillRemaining(
@@ -265,19 +289,25 @@ class DashboardScreen extends ConsumerWidget {
                     left: AppSpacing.md,
                     right: 84,
                     bottom: AppSpacing.md,
-                    child: _CompletionFeedbackCard(
-                      toast: state.recentCompletion!,
-                      onAddNote: () => _handleAddNoteForRecentLog(
-                        context,
-                        ref,
-                        state.recentCompletion!,
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 760),
+                        child: _CompletionFeedbackCard(
+                          toast: state.recentCompletion!,
+                          onAddNote: () => _handleAddNoteForRecentLog(
+                            context,
+                            ref,
+                            state.recentCompletion!,
+                          ),
+                          onUndo: () => ref
+                              .read(dashboardNotifierProvider.notifier)
+                              .undoRecentCompletion(state.recentCompletion!.log),
+                          onDismiss: () => ref
+                              .read(dashboardNotifierProvider.notifier)
+                              .dismissToast(),
+                        ),
                       ),
-                      onUndo: () => ref
-                          .read(dashboardNotifierProvider.notifier)
-                          .undoRecentCompletion(state.recentCompletion!.log),
-                      onDismiss: () => ref
-                          .read(dashboardNotifierProvider.notifier)
-                          .dismissToast(),
                     ),
                   ),
               ],
