@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rawat/core/constants/rawat_formatters.dart';
@@ -216,6 +217,8 @@ class _AssetFormScreenState extends ConsumerState<AssetFormScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final isWindowsDesktop =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
 
     return Scaffold(
       appBar: AppBar(
@@ -333,17 +336,18 @@ class _AssetFormScreenState extends ConsumerState<AssetFormScreen> {
                                         '${l10n.assetPhotoLabel}: ${l10n.assetPickGallery}',
                                       ),
                                     ),
-                                    OutlinedButton.icon(
-                                      onPressed: () => _pickPhoto(
-                                        isReceipt: false,
-                                        source: MediaPickSource.camera,
+                                    if (!isWindowsDesktop)
+                                      OutlinedButton.icon(
+                                        onPressed: () => _pickPhoto(
+                                          isReceipt: false,
+                                          source: MediaPickSource.camera,
+                                        ),
+                                        icon: const Icon(
+                                          Icons.photo_camera_outlined,
+                                          size: 18,
+                                        ),
+                                        label: Text(l10n.assetTakePhoto),
                                       ),
-                                      icon: const Icon(
-                                        Icons.photo_camera_outlined,
-                                        size: 18,
-                                      ),
-                                      label: Text(l10n.assetTakePhoto),
-                                    ),
                                   ],
                                 ),
                               ],

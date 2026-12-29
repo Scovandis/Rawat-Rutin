@@ -515,6 +515,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     final theme = Theme.of(context);
     final selectedLocale = ref.watch(appLocaleProvider);
     final selectedThemeMode = ref.watch(appThemeModeProvider);
+    final isWindowsDesktop =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
 
     ref.listen<int>(dataRevisionProvider, (_, _) => _refreshPendingCount());
     ref.listen<Locale?>(appLocaleProvider, (_, _) => _refreshPendingCount());
@@ -732,8 +734,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                           ),
                         ),
                       ],
-                      if (kIsWeb ||
-                          defaultTargetPlatform != TargetPlatform.windows) ...[
+                      if (!isWindowsDesktop) ...[
                         const SizedBox(height: AppSpacing.sm),
                         Container(
                           padding: const EdgeInsets.all(AppSpacing.sm),
@@ -815,18 +816,22 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                           label: Text(l10n.saveZipFileButton),
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.xs),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          key: const ValueKey<String>('settings_share_zip_button'),
-                          onPressed: _isWorking
-                              ? null
-                              : () => _exportZip(share: true),
-                          icon: const Icon(Icons.share_rounded),
-                          label: Text(l10n.shareZipFileButton),
+                      if (!isWindowsDesktop) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            key: const ValueKey<String>(
+                              'settings_share_zip_button',
+                            ),
+                            onPressed: _isWorking
+                                ? null
+                                : () => _exportZip(share: true),
+                            icon: const Icon(Icons.share_rounded),
+                            label: Text(l10n.shareZipFileButton),
+                          ),
                         ),
-                      ),
+                      ],
                       const SizedBox(height: AppSpacing.xs),
                       Text(
                         l10n.zipPhotosIncludedLabel,
@@ -848,18 +853,22 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                           label: Text(l10n.saveJsonFileButton),
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.xs),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          key: const ValueKey<String>('settings_share_json_button'),
-                          onPressed: _isWorking
-                              ? null
-                              : () => _exportToFile(share: true),
-                          icon: const Icon(Icons.share_outlined),
-                          label: Text(l10n.shareJsonFileButton),
+                      if (!isWindowsDesktop) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            key: const ValueKey<String>(
+                              'settings_share_json_button',
+                            ),
+                            onPressed: _isWorking
+                                ? null
+                                : () => _exportToFile(share: true),
+                            icon: const Icon(Icons.share_outlined),
+                            label: Text(l10n.shareJsonFileButton),
+                          ),
                         ),
-                      ),
+                      ],
                       const SizedBox(height: AppSpacing.xs),
                       SizedBox(
                         width: double.infinity,

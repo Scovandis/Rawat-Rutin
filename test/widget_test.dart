@@ -1621,6 +1621,37 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Samsung/Xiaomi'), findsNothing);
+
+      final saveZipBtn = find.byKey(
+        const ValueKey<String>('settings_save_zip_button'),
+      );
+      await tester.scrollUntilVisible(
+        saveZipBtn,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+
+      expect(saveZipBtn, findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('settings_share_zip_button')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('settings_share_json_button')),
+        findsNothing,
+      );
+
+      // Pastikan tombol Ambil Foto (kamera) disembunyikan pada form aset di Windows.
+      await tester.tap(find.text('Beranda'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('dashboard_assets_button')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tambah Aset'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ambil Foto'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
