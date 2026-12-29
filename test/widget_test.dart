@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1593,6 +1594,33 @@ void main() {
         ThemeMode.system,
       );
       expect(await settingsRepo.getValue(appThemeModeSettingKey), isNull);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Pengaturan menyembunyikan tips baterai HP Samsung/Xiaomi khusus di Windows',
+    (WidgetTester tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      await tester.pumpWidget(
+        _buildTestApp(initialLocale: const Locale('id')),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Pengaturan'));
+      await tester.pumpAndSettle();
+
+      final notifBtn = find.text('Kirim Notifikasi Uji');
+      await tester.scrollUntilVisible(
+        notifBtn,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Samsung/Xiaomi'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
