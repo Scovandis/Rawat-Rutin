@@ -1,7 +1,9 @@
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:rawat/core/services/windows_toast_scheduler.dart';
 import 'package:rawat/features/maintenance/domain/entities/asset_identity.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_enums.dart';
 import 'package:rawat/features/maintenance/domain/entities/maintenance_item.dart';
@@ -51,19 +53,24 @@ class NoopReminderScheduler implements MaintenanceReminderScheduler {
 
 /// Implementasi pengingat bertahap H-3 (persiapan) & Hari-H (eksekusi) via LocalNotifications.
 class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
-  LocalNotificationServiceImpl([FlutterLocalNotificationsPlugin? plugin])
-      : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+  LocalNotificationServiceImpl([
+    FlutterLocalNotificationsPlugin? plugin,
+    WindowsToastScheduler? windowsScheduler,
+  ])  : _plugin = plugin ?? FlutterLocalNotificationsPlugin(),
+        _windowsScheduler = windowsScheduler ?? WindowsToastScheduler();
 
   static const String _channelId = 'rawat_maintenance_channel';
-  // Di luar rentang maksimum baseId * 2 + 1 (1..1.800.000.001) agar 0% bentrok.
   static const int testNotificationId = 2000000001;
   static const int sampleAlarmNotificationId = 2000000002;
 
   final FlutterLocalNotificationsPlugin _plugin;
+  final WindowsToastScheduler _windowsScheduler;
   bool _initialized = false;
   bool _permissionRequested = false;
   String? _preferredLanguageCode;
   Future<void> _reconcileQueue = Future<void>.value();
+
+  bool get _useWindowsToast => !kIsWeb && Platform.isWindows;
 
   @override
   void setPreferredLanguageCode(String? languageCode) {
@@ -118,6 +125,10 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
 
   Future<void> ensureInitialized() async {
     if (_initialized) {
+      return;
+    }
+    if (_useWindowsToast) {
+      _initialized = await _windowsScheduler.ensureInitialized();
       return;
     }
     try {
@@ -202,8 +213,12 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
     if (!_initialized) {
       return;
     }
+    final baseId = deterministicBaseId(itemId);
+    if (_useWindowsToast) {
+      await _windowsScheduler.cancelIds(<int>[baseId * 2, baseId * 2 + 1]);
+      return;
+    }
     try {
-      final baseId = deterministicBaseId(itemId);
       await _plugin.cancel(id: baseId * 2);
       await _plugin.cancel(id: baseId * 2 + 1);
     } on Object catch (e) {
@@ -217,8 +232,13 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
     if (!_initialized) {
       return;
     }
+    final id = deterministicWarrantyId(assetId);
+    if (_useWindowsToast) {
+      await _windowsScheduler.cancelIds(<int>[id]);
+      return;
+    }
     try {
-      await _plugin.cancel(id: deterministicWarrantyId(assetId));
+      await _plugin.cancel(id: id);
     } on Object catch (e) {
       debugPrint('Warranty notification cancel failed for $assetId: $e');
     }
@@ -244,6 +264,15 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
     }
     final l10n = resolveLocalizations(_preferredLanguageCode);
     final content = buildWarrantyNotificationContent(asset, l10n);
+    if (_useWindowsToast) {
+      await _windowsScheduler.scheduleToast(
+        id: deterministicWarrantyId(asset.id),
+        title: content.title,
+        body: content.body,
+        scheduledAt: h30Morning,
+      );
+      return;
+    }
     final details = _buildNotificationDetails(l10n);
     try {
       await _plugin.zonedSchedule(
@@ -267,6 +296,64 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
     _reconcileQueue = _reconcileQueue.then((_) async {
       await ensureInitialized();
       if (!_initialized) {
+        return;
+      }
+      if (_useWindowsToast) {
+        final now = DateTime.now();
+        final l10n = resolveLocalizations(_preferredLanguageCode);
+        final batch = <WindowsScheduledToastEntry>[];
+        for (final item in items) {
+          if (item.triggerType != TriggerType.time) {
+            continue;
+          }
+          final due = item.effectiveDueDate;
+          final dueMorning = DateTime(due.year, due.month, due.day, 8, 30);
+          final prepMorning = dueMorning.subtract(const Duration(days: 3));
+          final content = buildNotificationContent(item, l10n);
+          final baseId = deterministicBaseId(item.id);
+          if (prepMorning.isAfter(now) && item.intervalValue >= 5) {
+            batch.add((
+              id: baseId * 2,
+              title: content.prep.title,
+              body: content.prep.body,
+              scheduledAt: prepMorning,
+              isAlarm: false,
+            ));
+          }
+          if (dueMorning.isAfter(now)) {
+            batch.add((
+              id: baseId * 2 + 1,
+              title: content.due.title,
+              body: content.due.body,
+              scheduledAt: dueMorning,
+              isAlarm: false,
+            ));
+          }
+        }
+        for (final asset in assets) {
+          final expiry = asset.warrantyExpiresAt;
+          if (expiry == null) {
+            continue;
+          }
+          final h30Morning = DateTime(
+            expiry.year,
+            expiry.month,
+            expiry.day,
+            8,
+            30,
+          ).subtract(const Duration(days: 30));
+          if (h30Morning.isAfter(now)) {
+            final content = buildWarrantyNotificationContent(asset, l10n);
+            batch.add((
+              id: deterministicWarrantyId(asset.id),
+              title: content.title,
+              body: content.body,
+              scheduledAt: h30Morning,
+              isAlarm: false,
+            ));
+          }
+        }
+        await _windowsScheduler.reconcileBatch(batch);
         return;
       }
       await _requestPermissionOnce();
@@ -319,6 +406,14 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
     if (!_initialized) {
       return false;
     }
+    final l10n = resolveLocalizations(_preferredLanguageCode);
+    if (_useWindowsToast) {
+      return _windowsScheduler.showToast(
+        id: testNotificationId,
+        title: l10n.notifTestTitle,
+        body: l10n.notifTestBody,
+      );
+    }
     try {
       final androidImpl = _plugin.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
@@ -327,7 +422,6 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
       if (enabled == false) {
         return false;
       }
-      final l10n = resolveLocalizations(_preferredLanguageCode);
       await _ensureChannelCreated(l10n);
       await _plugin.show(
         id: testNotificationId,
@@ -347,6 +441,9 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
     await ensureInitialized();
     if (!_initialized) {
       return 0;
+    }
+    if (_useWindowsToast) {
+      return _windowsScheduler.pendingCount();
     }
     try {
       final requests = await _plugin.pendingNotificationRequests();
@@ -373,12 +470,31 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
 
     final l10n = resolveLocalizations(_preferredLanguageCode);
     final content = buildNotificationContent(item, l10n);
-    final details = _buildNotificationDetails(l10n);
-
     final baseId = deterministicBaseId(item.id);
 
+    if (_useWindowsToast) {
+      if (prepMorning.isAfter(now) && item.intervalValue >= 5) {
+        await _windowsScheduler.scheduleToast(
+          id: baseId * 2,
+          title: content.prep.title,
+          body: content.prep.body,
+          scheduledAt: prepMorning,
+        );
+      }
+      if (dueMorning.isAfter(now)) {
+        await _windowsScheduler.scheduleToast(
+          id: baseId * 2 + 1,
+          title: content.due.title,
+          body: content.due.body,
+          scheduledAt: dueMorning,
+        );
+      }
+      return;
+    }
+
+    final details = _buildNotificationDetails(l10n);
+
     try {
-      // 1. Notifikasi H-3: Persiapan beli sparepart / hubungi teknisi
       if (prepMorning.isAfter(now) && item.intervalValue >= 5) {
         await _plugin.zonedSchedule(
           id: baseId * 2,
@@ -390,7 +506,6 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
         );
       }
 
-      // 2. Notifikasi Hari-H: Waktunya eksekusi
       if (dueMorning.isAfter(now)) {
         await _plugin.zonedSchedule(
           id: baseId * 2 + 1,
@@ -406,7 +521,6 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
     }
   }
 
-  /// Menjadwalkan notifikasi item nyata via [zonedSchedule] untuk simulasi/pengujian AlarmManager.
   @override
   Future<bool> scheduleSampleItemReminder(
     MaintenanceItem item, {
@@ -416,6 +530,19 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
     if (!_initialized) {
       return false;
     }
+    final l10n = resolveLocalizations(_preferredLanguageCode);
+    final content = buildNotificationContent(item, l10n);
+    final target = DateTime.now().add(delay);
+    if (_useWindowsToast) {
+      return _windowsScheduler.scheduleToast(
+        id: sampleAlarmNotificationId,
+        title: content.due.title,
+        body: content.due.body,
+        scheduledAt: target,
+        isAlarm: true,
+        dismissLabel: l10n.tourDoneButton,
+      );
+    }
     try {
       final androidImpl = _plugin.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
@@ -424,12 +551,8 @@ class LocalNotificationServiceImpl implements MaintenanceReminderScheduler {
       if (enabled == false) {
         return false;
       }
-      final l10n = resolveLocalizations(_preferredLanguageCode);
       await _ensureChannelCreated(l10n);
-      final content = buildNotificationContent(item, l10n);
       final details = _buildNotificationDetails(l10n, isAlarm: true);
-      final target = DateTime.now().add(delay);
-      // Gunakan ID khusus simulasi terpisah agar jadwal Hari-H item asli tidak tertimpa.
       await _plugin.zonedSchedule(
         id: sampleAlarmNotificationId,
         title: content.due.title,

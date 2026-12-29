@@ -54,8 +54,19 @@ add_subdirectory("runner")
 
 
 # Generated plugin build rules, which manage building the plugins and adding
-# them to the application.
-include(flutter/generated_plugins.cmake)
+# them to the application. Skip ATL-dependent notification plugin when ATL
+# headers are unavailable locally; WinRT Toast handles Windows notifications.
+include(CheckIncludeFileCXX)
+check_include_file_cxx("atlbase.h" RAWAT_HAVE_ATL)
+if(RAWAT_HAVE_ATL)
+  include(flutter/generated_plugins.cmake)
+else()
+  file(READ "${CMAKE_CURRENT_SOURCE_DIR}/flutter/generated_plugins.cmake" _RAWAT_GENERATED_PLUGINS)
+  string(REPLACE "  flutter_local_notifications_windows\r\n" "" _RAWAT_GENERATED_PLUGINS "${_RAWAT_GENERATED_PLUGINS}")
+  string(REPLACE "  flutter_local_notifications_windows\n" "" _RAWAT_GENERATED_PLUGINS "${_RAWAT_GENERATED_PLUGINS}")
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/generated_plugins_no_atl.cmake" "${_RAWAT_GENERATED_PLUGINS}")
+  include("${CMAKE_CURRENT_BINARY_DIR}/generated_plugins_no_atl.cmake")
+endif()
 
 
 # === Installation ===
