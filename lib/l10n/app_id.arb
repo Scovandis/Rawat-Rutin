@@ -448,6 +448,7 @@
   "supportCardDesc": "Kelola laporan crash otomatis, kirim saran perbaikan ke pengembang, atau baca kebijakan privasi.",
   "crashReportingToggleTitle": "Laporan Crash Otomatis",
   "crashReportingToggleDesc": "Kirim diagnostik error teknis via Firebase Crashlytics agar bug cepat diperbaiki (tanpa catatan, jadwal, atau foto pribadi).",
+  "crashTestButton": "Simulasi Crash Uji (Dev)",
   "feedbackButton": "Masukan & Saran",
   "feedbackEmailSubject": "Masukan RawatRutin",
   "feedbackEmailPrompt": "Tulis masukan, saran, atau kendala yang Anda alami di sini:",

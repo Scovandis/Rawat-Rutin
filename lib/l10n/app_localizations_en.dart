@@ -832,6 +832,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Send technical crash diagnostics via Firebase Crashlytics to help fix bugs (never includes personal logs, schedules, or photos).';
 
   @override
+  String get crashTestButton => 'Simulate Test Crash (Dev)';
+
+  @override
   String get feedbackButton => 'Feedback & Suggestions';
 
   @override

@@ -1454,6 +1454,12 @@ abstract class AppLocalizations {
   /// **'Kirim diagnostik error teknis via Firebase Crashlytics agar bug cepat diperbaiki (tanpa catatan, jadwal, atau foto pribadi).'**
   String get crashReportingToggleDesc;
 
+  /// No description provided for @crashTestButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Simulasi Crash Uji (Dev)'**
+  String get crashTestButton;
+
   /// No description provided for @feedbackButton.
   ///
   /// In id, this message translates to:

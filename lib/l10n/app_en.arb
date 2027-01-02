@@ -242,6 +242,7 @@
   "supportCardDesc": "Manage automatic crash reports, send suggestions to the developer, or read the privacy policy.",
   "crashReportingToggleTitle": "Automatic Crash Reports",
   "crashReportingToggleDesc": "Send technical crash diagnostics via Firebase Crashlytics to help fix bugs (never includes personal logs, schedules, or photos).",
+  "crashTestButton": "Simulate Test Crash (Dev)",
   "feedbackButton": "Feedback & Suggestions",
   "feedbackEmailSubject": "RawatRutin Feedback",
   "feedbackEmailPrompt": "Write your feedback, suggestions, or issue here:",

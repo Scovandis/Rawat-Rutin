@@ -805,6 +805,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Kirim diagnostik error teknis via Firebase Crashlytics agar bug cepat diperbaiki (tanpa catatan, jadwal, atau foto pribadi).';
 
   @override
+  String get crashTestButton => 'Simulasi Crash Uji (Dev)';
+
+  @override
   String get feedbackButton => 'Masukan & Saran';
 
   @override

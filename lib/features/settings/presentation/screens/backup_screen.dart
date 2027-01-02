@@ -1018,6 +1018,24 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                                   .read(appCrashReportingProvider.notifier)
                                   .setEnabled(enabled),
                         ),
+                        if (!AppEnv.isProd && isCrashReportingEnabled) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              key: const ValueKey<String>(
+                                'settings_test_crash_button',
+                              ),
+                              onPressed: _isWorking
+                                  ? null
+                                  : () => ref
+                                      .read(crashReportingServiceProvider)
+                                      .triggerTestCrash(),
+                              icon: const Icon(Icons.bug_report_outlined),
+                              label: Text(l10n.crashTestButton),
+                            ),
+                          ),
+                        ],
                       ],
                       const SizedBox(height: AppSpacing.sm),
                       SizedBox(

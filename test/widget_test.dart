@@ -1775,6 +1775,15 @@ void main() {
         tester.widget<SwitchListTile>(crashSwitch).value,
         isTrue,
       );
+      final crashTestBtn = find.byKey(
+        const ValueKey<String>('settings_test_crash_button'),
+      );
+      await tester.scrollUntilVisible(
+        crashTestBtn,
+        150,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(crashTestBtn, findsOneWidget);
 
       await tester.tap(crashSwitch);
       await tester.pumpAndSettle();
@@ -1783,6 +1792,7 @@ void main() {
         tester.widget<SwitchListTile>(crashSwitch).value,
         isFalse,
       );
+      expect(crashTestBtn, findsNothing);
       expect(
         await settingsRepo.getValue(appCrashReportingSettingKey),
         'false',
