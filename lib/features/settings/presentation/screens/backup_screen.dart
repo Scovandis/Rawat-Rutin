@@ -516,6 +516,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     final theme = Theme.of(context);
     final selectedLocale = ref.watch(appLocaleProvider);
     final selectedThemeMode = ref.watch(appThemeModeProvider);
+    final isCrashReportingEnabled = ref.watch(appCrashReportingProvider);
     final isWindowsDesktop =
         !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
 
@@ -989,6 +990,35 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                           ),
                         ),
                       ),
+                      if (!isWindowsDesktop) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        SwitchListTile.adaptive(
+                          key: const ValueKey<String>(
+                            'settings_crash_reporting_switch',
+                          ),
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            l10n.crashReportingToggleTitle,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          subtitle: Text(
+                            l10n.crashReportingToggleDesc,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: 0.72,
+                              ),
+                            ),
+                          ),
+                          value: isCrashReportingEnabled,
+                          onChanged: _isWorking
+                              ? null
+                              : (enabled) => ref
+                                  .read(appCrashReportingProvider.notifier)
+                                  .setEnabled(enabled),
+                        ),
+                      ],
                       const SizedBox(height: AppSpacing.sm),
                       SizedBox(
                         width: double.infinity,

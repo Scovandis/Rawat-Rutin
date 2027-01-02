@@ -749,6 +749,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('on-device'), findsOneWidget);
       expect(find.textContaining('H-30 garansi'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.textContaining('Firebase Crashlytics'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Baca Versi Lengkap (Web)'), findsOneWidget);
 
       await tester.tap(find.text('Baca Versi Lengkap (Web)'));
@@ -1634,6 +1641,10 @@ void main() {
 
       expect(saveZipBtn, findsOneWidget);
       expect(
+        find.byKey(const ValueKey<String>('settings_crash_reporting_switch')),
+        findsNothing,
+      );
+      expect(
         find.byKey(const ValueKey<String>('settings_share_zip_button')),
         findsNothing,
       );
@@ -1720,6 +1731,61 @@ void main() {
       expect(
         find.byKey(const ValueKey<String>('dashboard_search_field')),
         findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Pengaturan menampilkan switch Laporan Crash Otomatis di Android bebas overflow 320dp + 1.5x dan persisten',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+      });
+
+      final settingsRepo = InMemorySettingsRepository();
+      await tester.pumpWidget(
+        _buildTestApp(
+          settingsRepo: settingsRepo,
+          initialLocale: const Locale('id'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Pengaturan'));
+      await tester.pumpAndSettle();
+
+      final crashSwitch = find.byKey(
+        const ValueKey<String>('settings_crash_reporting_switch'),
+      );
+      await tester.scrollUntilVisible(
+        crashSwitch,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+
+      expect(crashSwitch, findsOneWidget);
+      expect(
+        tester.widget<SwitchListTile>(crashSwitch).value,
+        isTrue,
+      );
+
+      await tester.tap(crashSwitch);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<SwitchListTile>(crashSwitch).value,
+        isFalse,
+      );
+      expect(
+        await settingsRepo.getValue(appCrashReportingSettingKey),
+        'false',
       );
       expect(tester.takeException(), isNull);
     },

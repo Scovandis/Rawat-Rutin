@@ -1439,8 +1439,20 @@ abstract class AppLocalizations {
   /// No description provided for @supportCardDesc.
   ///
   /// In id, this message translates to:
-  /// **'Kirim saran perbaikan ke pengembang atau baca kebijakan privasi aplikasi.'**
+  /// **'Kelola laporan crash otomatis, kirim saran perbaikan ke pengembang, atau baca kebijakan privasi.'**
   String get supportCardDesc;
+
+  /// No description provided for @crashReportingToggleTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan Crash Otomatis'**
+  String get crashReportingToggleTitle;
+
+  /// No description provided for @crashReportingToggleDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim diagnostik error teknis via Firebase Crashlytics agar bug cepat diperbaiki (tanpa catatan, jadwal, atau foto pribadi).'**
+  String get crashReportingToggleDesc;
 
   /// No description provided for @feedbackButton.
   ///
@@ -1493,7 +1505,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacySummaryFeedback.
   ///
   /// In id, this message translates to:
-  /// **'Izin notifikasi & mulai ulang dipakai untuk pengingat lokal H-3, Hari-H pukul 08:30, dan H-30 garansi. Akses kamera, galeri, serta ekspor/restore (.json/.zip/.pdf/.csv) hanya aktif saat Anda memilihnya; Masukan & Saran mengisi draf email yang baru terkirim bila Anda menekan kirim.'**
+  /// **'Di Android, Firebase Crashlytics aktif secara default untuk mengirim diagnostik error teknis tanpa data pribadi (bisa dimatikan di Pengaturan). Izin notifikasi & mulai ulang dipakai untuk pengingat lokal H-3, Hari-H pukul 08:30, dan H-30 garansi; Masukan & Saran mengisi draf email yang baru terkirim bila Anda menekan kirim.'**
   String get privacySummaryFeedback;
 
   /// No description provided for @privacyReadOnlineButton.

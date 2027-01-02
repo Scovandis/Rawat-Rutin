@@ -822,7 +822,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportCardDesc =>
-      'Send suggestions to the developer or read the app privacy policy.';
+      'Manage automatic crash reports, send suggestions to the developer, or read the privacy policy.';
+
+  @override
+  String get crashReportingToggleTitle => 'Automatic Crash Reports';
+
+  @override
+  String get crashReportingToggleDesc =>
+      'Send technical crash diagnostics via Firebase Crashlytics to help fix bugs (never includes personal logs, schedules, or photos).';
 
   @override
   String get feedbackButton => 'Feedback & Suggestions';
@@ -854,7 +861,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacySummaryFeedback =>
-      'Notification and startup permissions power local 08:30 AM H-3, due-day, and 30-day warranty reminders. Camera, gallery, and export/restore (.json/.zip/.pdf/.csv) access run only on your tap; Feedback pre-fills an email draft sent only if you tap send.';
+      'On Android, Firebase Crashlytics is enabled by default solely for technical crash diagnostics without personal records (toggleable anytime in Settings). Notification and startup permissions power local 08:30 AM H-3, due-day, and 30-day warranty reminders; Feedback pre-fills an email draft sent only if you tap send.';
 
   @override
   String get privacyReadOnlineButton => 'Read Full Policy (Web)';

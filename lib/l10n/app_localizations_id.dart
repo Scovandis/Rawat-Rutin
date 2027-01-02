@@ -795,7 +795,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get supportCardDesc =>
-      'Kirim saran perbaikan ke pengembang atau baca kebijakan privasi aplikasi.';
+      'Kelola laporan crash otomatis, kirim saran perbaikan ke pengembang, atau baca kebijakan privasi.';
+
+  @override
+  String get crashReportingToggleTitle => 'Laporan Crash Otomatis';
+
+  @override
+  String get crashReportingToggleDesc =>
+      'Kirim diagnostik error teknis via Firebase Crashlytics agar bug cepat diperbaiki (tanpa catatan, jadwal, atau foto pribadi).';
 
   @override
   String get feedbackButton => 'Masukan & Saran';
@@ -827,7 +834,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get privacySummaryFeedback =>
-      'Izin notifikasi & mulai ulang dipakai untuk pengingat lokal H-3, Hari-H pukul 08:30, dan H-30 garansi. Akses kamera, galeri, serta ekspor/restore (.json/.zip/.pdf/.csv) hanya aktif saat Anda memilihnya; Masukan & Saran mengisi draf email yang baru terkirim bila Anda menekan kirim.';
+      'Di Android, Firebase Crashlytics aktif secara default untuk mengirim diagnostik error teknis tanpa data pribadi (bisa dimatikan di Pengaturan). Izin notifikasi & mulai ulang dipakai untuk pengingat lokal H-3, Hari-H pukul 08:30, dan H-30 garansi; Masukan & Saran mengisi draf email yang baru terkirim bila Anda menekan kirim.';
 
   @override
   String get privacyReadOnlineButton => 'Baca Versi Lengkap (Web)';
