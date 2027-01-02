@@ -5,13 +5,20 @@ project(runner LANGUAGES CXX)
 # top-level CMakeLists.txt, not the value here, or `flutter run` will no longer
 # work.
 #
+file(READ "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc" _RAWAT_REGISTRANT)
+string(REPLACE "#include <firebase_core/firebase_core_plugin_c_api.h>\r\n" "" _RAWAT_REGISTRANT "${_RAWAT_REGISTRANT}")
+string(REPLACE "#include <firebase_core/firebase_core_plugin_c_api.h>\n" "" _RAWAT_REGISTRANT "${_RAWAT_REGISTRANT}")
+string(REPLACE "  FirebaseCorePluginCApiRegisterWithRegistrar(\r\n      registry->GetRegistrarForPlugin(\"FirebaseCorePluginCApi\"));\r\n" "" _RAWAT_REGISTRANT "${_RAWAT_REGISTRANT}")
+string(REPLACE "  FirebaseCorePluginCApiRegisterWithRegistrar(\n      registry->GetRegistrarForPlugin(\"FirebaseCorePluginCApi\"));\n" "" _RAWAT_REGISTRANT "${_RAWAT_REGISTRANT}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/generated_plugin_registrant_desktop.cc" "${_RAWAT_REGISTRANT}")
+
 # Any new source files that you add to the application should be added here.
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "main.cpp"
   "utils.cpp"
   "win32_window.cpp"
-  "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
+  "${CMAKE_CURRENT_BINARY_DIR}/generated_plugin_registrant_desktop.cc"
   "Runner.rc"
   "runner.exe.manifest"
 )
@@ -34,7 +41,7 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
-target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
+target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}" "${FLUTTER_MANAGED_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)
