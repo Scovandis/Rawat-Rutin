@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/providers/preview_fakes.dart';
+import 'package:rawat/core/services/crash_reporting_service.dart';
 import 'package:rawat/core/services/file_transfer_service.dart';
 import 'package:rawat/core/services/media_service.dart';
 import 'package:rawat/core/services/receipt_ocr_service.dart';
@@ -77,6 +78,10 @@ final receiptOcrServiceProvider = Provider<ReceiptOcrService>((ref) {
   return const NoopReceiptOcrService();
 });
 
+final crashReportingServiceProvider = Provider<CrashReportingService>((ref) {
+  return const NoopCrashReportingService();
+});
+
 final initialAppLocaleProvider = Provider<Locale?>((ref) => null);
 
 const String appThemeModeSettingKey = 'app_theme_mode';
@@ -100,6 +105,25 @@ String? serializeThemeMode(ThemeMode mode) {
 final initialAppThemeModeProvider = Provider<ThemeMode>(
   (ref) => ThemeMode.system,
 );
+
+const String appCrashReportingSettingKey = 'app_crash_reporting_enabled';
+
+/// Default aktif agar error fatal di produksi tertangkap otomatis,
+/// dan pengguna dapat mematikannya kapan saja lewat Pengaturan.
+bool parseCrashReportingEnabled(String? raw) {
+  if (raw == null) {
+    return true;
+  }
+  return switch (raw.trim().toLowerCase()) {
+    'false' || '0' || 'off' || 'no' => false,
+    _ => true,
+  };
+}
+
+String serializeCrashReportingEnabled(bool enabled) =>
+    enabled ? 'true' : 'false';
+
+final initialCrashReportingEnabledProvider = Provider<bool>((ref) => true);
 
 final featureTourEnabledProvider = Provider<bool>((ref) => false);
 
@@ -186,6 +210,33 @@ class AppThemeModeNotifier extends Notifier<ThemeMode> {
 final appThemeModeProvider = NotifierProvider<AppThemeModeNotifier, ThemeMode>(
   AppThemeModeNotifier.new,
 );
+
+/// Mengatur izin pengumpulan laporan crash teknis secara persisten dan langsung
+/// menyinkronkan statusnya ke CrashReportingService.
+class AppCrashReportingNotifier extends Notifier<bool> {
+  Future<void> _syncQueue = Future<void>.value();
+
+  @override
+  bool build() => ref.watch(initialCrashReportingEnabledProvider);
+
+  Future<void> setEnabled(bool enabled) {
+    state = enabled;
+    final settingsRepo = ref.read(settingsRepositoryProvider);
+    final crashService = ref.read(crashReportingServiceProvider);
+    final serialized = serializeCrashReportingEnabled(enabled);
+    final next = _syncQueue.catchError((Object _) {}).then((_) async {
+      await settingsRepo.saveValue(appCrashReportingSettingKey, serialized);
+      await crashService.setEnabled(enabled);
+    });
+    _syncQueue = next;
+    return next;
+  }
+}
+
+final appCrashReportingProvider =
+    NotifierProvider<AppCrashReportingNotifier, bool>(
+      AppCrashReportingNotifier.new,
+    );
 
 // UseCase Providers (Pure Domain Wiring)
 final getSortedDashboardItemsProvider = Provider<GetSortedDashboardItems>((

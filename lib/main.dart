@@ -11,6 +11,7 @@ import 'package:rawat/core/error/result.dart';
 import 'package:rawat/core/l10n/l10n_extensions.dart';
 import 'package:rawat/core/providers/domain_providers.dart';
 import 'package:rawat/core/router/app_router.dart';
+import 'package:rawat/core/services/crash_reporting_service.dart';
 import 'package:rawat/core/services/file_transfer_service.dart';
 import 'package:rawat/core/services/media_service.dart';
 import 'package:rawat/core/services/notification_service.dart';
@@ -32,15 +33,6 @@ import 'package:rawat/l10n/app_localizations.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  FlutterError.onError = (FlutterErrorDetails details) {
-    FlutterError.presentError(details);
-  };
-
-  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
-    debugPrint('Unhandled platform error: $error\n$stack');
-    return true;
-  };
-
   final database = AppDatabase();
   final localDataSource = MaintenanceLocalDataSource(database);
   final assetDataSource = AssetLocalDataSource(database);
@@ -49,7 +41,33 @@ Future<void> main() async {
   final shoppingRepository = ShoppingRepositoryImpl(database);
   final settingsRepository = SettingsRepositoryImpl(database);
   final notificationService = LocalNotificationServiceImpl();
+  final crashReportingService = FirebaseCrashReportingService();
   final backupRepository = BackupRepositoryImpl(database, notificationService);
+
+  final savedCrashRaw = await settingsRepository.getValue(
+    appCrashReportingSettingKey,
+  );
+  final initialCrashEnabled = parseCrashReportingEnabled(savedCrashRaw);
+  await crashReportingService.initialize(
+    enabled: initialCrashEnabled,
+    flavorName: AppEnv.flavor.name,
+    isProd: AppEnv.isProd,
+  );
+
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+    unawaited(
+      crashReportingService.recordFlutterError(details, fatal: true),
+    );
+  };
+
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    debugPrint('Unhandled platform error: $error\n$stack');
+    unawaited(
+      crashReportingService.recordError(error, stack, fatal: true),
+    );
+    return true;
+  };
 
   final savedLocaleCode = await settingsRepository.getSavedLocaleCode();
   final initialLocale = switch (savedLocaleCode) {
@@ -85,6 +103,10 @@ Future<void> main() async {
         settingsRepositoryProvider.overrideWithValue(settingsRepository),
         initialAppLocaleProvider.overrideWithValue(initialLocale),
         initialAppThemeModeProvider.overrideWithValue(initialThemeMode),
+        initialCrashReportingEnabledProvider.overrideWithValue(
+          initialCrashEnabled,
+        ),
+        crashReportingServiceProvider.overrideWithValue(crashReportingService),
         reminderSchedulerProvider.overrideWithValue(notificationService),
         supportServiceProvider.overrideWithValue(
           const MethodChannelSupportService(),
